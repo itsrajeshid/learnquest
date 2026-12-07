@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnQuest – Learn by Playing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dff4ff;--card:#fff;--ink:#1d2a4d;--line:#1d2a4d;--pri:#ff6b4a;--sun:#ffc93c;--ok:#22b573;--bad:#e5484d;--soft:#eef3ff;--teal:#19b6a6}
+@media (prefers-color-scheme:dark){:root{--bg:#141b36;--card:#232c52;--ink:#f3f6ff;--line:#0a0f22;--soft:#2f3a6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-size:18px;min-height:100vh}
+#app{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+h1,h2,h3,p{margin:0}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:18px;margin:14px 0}
+.btn{font:inherit;font-weight:800;font-size:1.1rem;background:var(--pri);color:#fff;border:3px solid var(--line);border-radius:16px;box-shadow:0 5px 0 var(--line);padding:10px 20px;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn.alt{background:var(--sun);color:#1d2a4d}.btn.teal{background:var(--teal)}.btn.ghost{background:var(--card);color:var(--ink)}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,.av:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}.center{text-align:center;justify-content:center}
+.hero{text-align:center;padding:10px 0}.hero .big{font-size:4rem;line-height:1}
+.hero h1{font-size:2.6rem;font-weight:800;letter-spacing:-.5px}
+.pill{background:var(--sun);color:#1d2a4d;border:3px solid var(--line);border-radius:99px;padding:2px 14px;font-weight:800}
+.bar{height:18px;background:var(--soft);border:3px solid var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .5s}
+.bar.weak i{background:var(--pri)}.bar.growing i{background:var(--sun)}.bar.strong i{background:var(--ok)}
+.avs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.av{font-size:2.2rem;background:var(--soft);border:3px solid var(--line);border-radius:16px;padding:4px 10px;cursor:pointer}.av.on{background:var(--sun);transform:scale(1.12)}
+input{font:inherit;font-size:1.3rem;padding:10px 14px;border:3px solid var(--line);border-radius:14px;width:100%;background:var(--card);color:var(--ink);text-align:center}
+.q{text-align:center}.q .qt{font-size:2.2rem;font-weight:800;margin:8px 0}
+.vis{background:var(--soft);border-radius:16px;padding:14px;margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:70px;font-size:2rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{font:inherit;font-weight:800;font-size:1.7rem;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:14px 6px;cursor:pointer}
+.opt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.opt.good{background:var(--ok);color:#fff;animation:pop .4s}.opt.no{background:var(--bad);color:#fff;opacity:.55}
+@keyframes pop{50%{transform:scale(1.12)}}
+.lesson{background:#fff6d6;color:#1d2a4d;border:3px dashed #b88a00;border-radius:18px;padding:14px;margin-top:14px;text-align:center}
+.lesson .vis{background:#fff;color:#1d2a4d}
+.blk{display:inline-flex;gap:3px;align-items:flex-end;flex-wrap:wrap;max-width:270px;vertical-align:middle}
+.blk .t{width:10px;height:44px;background:var(--teal);border:2px solid #1d2a4d;border-radius:3px}
+.blk .o{width:10px;height:10px;background:var(--sun);border:2px solid #1d2a4d;border-radius:3px}.blk .h{width:44px;height:44px;background:#9b7bff;border:2px solid #1d2a4d;border-radius:4px}.av.gr{font-family:inherit;font-weight:800;font-size:1.1rem;color:var(--ink)}
+.op{font-size:2rem;font-weight:800}
+.grid{display:grid;gap:4px}.grid span{background:var(--pri);border:2px solid #1d2a4d;border-radius:50%;width:var(--d);height:var(--d)}
+.pie{width:120px;height:120px;border-radius:50%;border:3px solid #1d2a4d}
+.big{font-size:3.5rem}
+.sk{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:12px 0}
+.tag{font-size:.9rem;font-weight:800;border-radius:99px;padding:0 10px;border:2px solid var(--line)}
+.tag.weak{background:var(--pri);color:#fff}.tag.growing{background:var(--sun);color:#1d2a4d}.tag.strong{background:var(--ok);color:#fff}.tag.new{background:var(--soft)}
+.stars{font-size:3rem;letter-spacing:6px}
+.sd{display:grid;width:min(92vw,420px);margin:12px auto;border:5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.sc{font:inherit;font-weight:800;font-size:clamp(1.3rem,7vw,2rem);aspect-ratio:1;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0}.sc.fx{background:var(--soft)}.sc.sl{background:var(--sun);color:#1d2a4d}.sc.bd{background:#ffd0d0;color:#b3202a}.sc:focus-visible{outline:4px solid var(--sun);outline-offset:-4px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:14px 0}.scard{font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer}.scard:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.scard:focus-visible,summary:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.inv{display:flex;gap:12px;align-items:center;margin:10px 0}.inv .big{font-size:2.4rem}details{background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:800}details p{margin-top:8px}.card ul{padding-left:22px;margin:6px 0}.card li{margin:6px 0}.card p{line-height:1.5}
+small{opacity:.8}
+@media(max-width:480px){.sk{grid-template-columns:1fr}.hero h1{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const T={add:{n:'Adding',e:'➕'},sub:{n:'Subtracting',e:'➖'},mul:{n:'Times Tables',e:'✖️'},frac:{n:'Fractions',e:'🍕'},pat:{n:'Patterns',e:'🔷'},word:{n:'Spelling',e:'🔤'},vow:{n:'Vowel Sounds',e:'🅰️'},dig:{n:'Digraphs',e:'🗣️'},sci:{n:'Science',e:'🔬'}};
+const AVS=['🦊','🐼','🦄','🐙','🐸','🚀'];
+const K='learnquest_v1';
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const GR=['K','1','2','3','4','5'],LV=[1,1,2,3,4,5];
+const gname=i=>GR[i]==='K'?'Kinder':'Grade '+GR[i];
+const fresh=(g=0)=>({name:'',av:'🦊',grade:null,xp:0,placed:false,st:Object.fromEntries(Object.keys(T).map(k=>[k,{lvl:LV[g]||1,rec:[],run:0}]))});
+const KP='learnquest_players';
+function norm(s){if(!s||!s.st)return fresh();const f=fresh(s.grade||0);for(const k in T)if(!s.st[k])s.st[k]=f.st[k];s.hist=s.hist||[];s.read=s.read||{};s.name=String(s.name||'').replace(/[<>&"'`]/g,'');return s}
+function loadAll(){try{const a=JSON.parse(localStorage.getItem(KP));if(a&&a.list){a.cur=null;return a}}catch(e){}
+ let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}return{cur:null,list:o&&o.st&&o.name?{[o.name.toLowerCase().replace(/[^a-z0-9]/g,'')||'player']:norm(o)}:{}}}
+function persist(){try{localStorage.setItem(KP,JSON.stringify(P))}catch(e){}}
+function save(){if(P.cur){S.u=Date.now();P.list[P.cur]=S}persist()}
+let P=loadAll(),S=fresh(),G=null;
+const $=id=>document.getElementById(id);
+const app=$('app');
+
+/* ---------- skill analysis ---------- */
+const acc=t=>{const r=S.st[t].rec;return r.length?r.reduce((a,b)=>a+b,0)/r.length:null};
+const status=t=>{const a=acc(t);if(a===null)return'new';if(a>=.8&&S.st[t].rec.length>=2)return'strong';return a>=.55?'growing':'weak'};
+const label={new:'Not tried',weak:'Needs practice',growing:'Getting there',strong:'Super strong!'};
+function record(t,ok){const s=S.st[t];s.rec.push(ok?1:0);if(s.rec.length>8)s.rec.shift();
+ if(ok){s.run++;if(s.run>=2&&s.lvl<5){s.lvl++;s.run=0}}else{s.run=0;if(s.lvl>1&&s.rec.slice(-2).every(x=>!x))s.lvl--}}
+function weakest(){return Object.keys(T).sort((a,b)=>(acc(a)??.5)-(acc(b)??.5))}
+
+/* ---------- visual helpers ---------- */
+const blocks=n=>`<span class="blk" aria-label="${n}">${'<i class="h"></i>'.repeat(Math.floor(n/100))}${'<i class="t"></i>'.repeat(Math.floor(n%100/10))}${'<i class="o"></i>'.repeat(n%10)}</span>`;
+function fracHard(l){if(l==4){const d=[2,3,4,5][R(0,3)],n=R(1,d-1),m=R(2,3),ans=n*m;
+ return{q:`${n}/${d} = ?/${d*m}`,vis:pie(n,d)+'<span class="op">=</span>'+pie(ans,d*m),ans:String(ans),opts:numOpts(ans),
+ lesson:`Cut each part into ${m} smaller pieces. The colored amount stays the same, but now there are ${d*m} pieces and ${ans} are colored.<div class="vis">${pie(n,d)}<span class="op">=</span>${pie(ans,d*m)}</div><b>${n}/${d} = ${ans}/${d*m}</b>`}}
+ const d=R(4,10),a=R(1,d-2),b=R(1,d-a-1),ans=`${a+b}/${d}`;
+ return{q:`${a}/${d} + ${b}/${d} = ?`,vis:pie(a,d)+'<span class="op">+</span>'+pie(b,d),ans,opts:shuf([ans,`${a+b}/${2*d}`,`${a+b+1}/${d}`,`${a+b-1}/${d}`]),
+ lesson:`The pieces are the same size, so add the top numbers and keep the bottom number.<div class="vis">${pie(a,d)}<span class="op">+</span>${pie(b,d)}<span class="op">=</span>${pie(a+b,d)}</div><b>${a}/${d} + ${b}/${d} = ${ans}</b>`}}
+function patHard(l){if(l==4){const k=[2,3,4,5][R(0,3)],s=k*R(6,10),arr=[0,1,2,3].map(i=>s-k*i),a=s-k*4;
+ return{q:'What number comes next?',vis:arr.join(', ')+', ❓',ans:String(a),opts:numOpts(a),lesson:`The numbers go <b>down</b> by ${k} each time.<div class="vis">${arr.join(' → ')} → ${a}</div>${arr[3]} − ${k} = <b>${a}</b>`}}
+ const r=R(2,3),s=R(1,4),arr=[0,1,2,3].map(i=>s*r**i),a=s*r**4;
+ return{q:'What number comes next?',vis:arr.join(', ')+', ❓',ans:String(a),opts:numOpts(a),lesson:`Each number is <b>${r} times</b> the one before it.<div class="vis">${arr.join(' → ')} → ${a}</div>${arr[3]} × ${r} = <b>${a}</b>`}}
+const emo=(n,e)=>e.repeat(n);
+function numOpts(ans){const s=new Set([ans]);for(const d of shuf([1,-1,2,-2,10,-10,3,-3])){if(s.size>=4)break;if(ans+d>=0)s.add(ans+d)}return shuf([...s].map(String))}
+const pie=(n,d)=>`<div class="pie" role="img" aria-label="${n} of ${d} parts shaded" style="background:repeating-conic-gradient(#1d2a4d 0 3deg,transparent 0 ${360/d}deg),conic-gradient(#ff6b4a 0 ${n/d*360}deg,#ffe0d6 0)"></div>`;
+const WORDS=[['🐱','cat'],['🐶','dog'],['🌞','sun'],['🐟','fish'],['🚗','car'],['🐸','frog'],['⭐','star'],['🍎','apple'],['🌳','tree'],['🏠','house'],['🐘','elephant'],['🍌','banana'],['🌈','rainbow'],['🦋','butterfly'],['🐑','sheep'],['🐴','horse'],['🦁','lion'],['🐢','turtle'],['🍕','pizza'],['🚌','bus'],['🌙','moon'],['🍓','strawberry'],['🚀','rocket']];
+function misspell(w){const o=new Set();let n=0;while(o.size<3&&n++<60){let a=w.split(''),i=R(0,a.length-2),m=R(0,2);
+ if(m==0)[a[i],a[i+1]]=[a[i+1],a[i]];else if(m==1&&a.length>3)a.splice(i,1);else{const v='aeiou';const j=a.findIndex(c=>v.includes(c));a[j<0?0:j]=v[R(0,4)]}
+ const s=a.join('');if(s!==w)o.add(s)}return[...o]}
+
+/* ---------- question generators ---------- */
+function makeQ(t){const l=S.st[t].lvl;let q;
+ if(t=='add'){const mx=[10,20,50,100,500][l-1],a=R(1,mx-1),b=R(1,mx-a),ans=a+b;
+  q={q:`${a} + ${b} = ?`,vis:`${blocks(a)}<span class="op">➕</span>${blocks(b)}`,ans:String(ans),opts:numOpts(ans),
+  lesson:`Put them together! Tens are tall bars, ones are little squares.<div class="vis">${blocks(a)}<span class="op">+</span>${blocks(b)}<span class="op">=</span>${blocks(ans)}</div><b>${a} + ${b} = ${ans}</b><br><small>Trick: start at the bigger number and count up.</small>`}}
+ if(t=='sub'){const mx=[10,20,50,100,500][l-1],a=R(2,mx),b=R(1,a-1),ans=a-b;
+  q={q:`${a} − ${b} = ?`,vis:`${blocks(a)}<span class="op">➖</span>${blocks(b)}`,ans:String(ans),opts:numOpts(ans),
+  lesson:`Start with ${a}, then take away ${b}.<div class="vis">${blocks(a)}<span class="op">−</span>${blocks(b)}<span class="op">=</span>${blocks(ans)}</div><b>${a} − ${b} = ${ans}</b><br><small>Trick: count backwards ${b} steps from ${a}.</small>`}}
+ if(t=='mul'){const mx=[5,9,12][Math.min(l,3)-1],a=l==5?R(12,25):l==4?R(6,12):R(2,mx),b=l==5?R(3,9):l==4?R(6,12):R(2,mx),ans=a*b,d=l>=3?'11px':'16px';
+  const g=l==5?`${blocks(a)}<span class="op">× ${b}</span>`:`<div class="grid" style="--d:${d};grid-template-columns:repeat(${b},var(--d))">${'<span></span>'.repeat(a*b)}</div>`;
+  q={q:`${a} × ${b} = ?`,vis:g,ans:String(ans),opts:numOpts(ans),
+  lesson:l==5?`Break it apart! ${a} = ${a-a%10} + ${a%10}.<br>${a-a%10} × ${b} = ${(a-a%10)*b} and ${a%10} × ${b} = ${a%10*b}<br><b>${(a-a%10)*b} + ${a%10*b} = ${ans}</b>`:`Times means equal rows! ${a} rows with ${b} in each row.<div class="vis">${g}</div>Skip count by ${b}: ${Array.from({length:a},(_,i)=>b*(i+1)).join(', ')}<br><b>${a} × ${b} = ${ans}</b>`}}
+ if(t=='frac'&&l>=4)q=fracHard(l);
+ if(t=='frac'&&l<4){const d=[[2,4],[2,3,4,6],[3,4,5,6,8]][l-1];const dd=d[R(0,d.length-1)],n=R(1,dd-1);
+  const all=[];for(let i=1;i<dd;i++)all.push(`${i}/${dd}`);const alt=[`${n}/${dd+1}`,`${n+1}/${dd}`,`${dd}/${n}`].filter(x=>x!==`${n}/${dd}`);
+  const o=new Set([`${n}/${dd}`]);for(const x of shuf(all.concat(alt))){if(o.size>=4)break;o.add(x)}
+  q={q:'What fraction is colored?',vis:pie(n,dd),ans:`${n}/${dd}`,opts:shuf([...o]),
+  lesson:`The circle is cut into <b>${dd}</b> equal parts (the bottom number). <b>${n}</b> parts are colored (the top number).<div class="vis">${pie(n,dd)}</div><b>${n}/${dd}</b> — "${n} out of ${dd}"`}}
+ if(t=='pat'){const E=shuf(['🍎','🍌','🍇','⭐','🐶','🐱','🚗','🌈']);let seq,ans,opts,lesson;
+  if(l<3){const u=l==1?[E[0],E[1]]:shuf([[E[0],E[1],E[2]],[E[0],E[0],E[1]],[E[0],E[1],E[1]]])[0];
+   const len=u.length*2+R(1,u.length-1);seq=Array.from({length:len},(_,i)=>u[i%u.length]);ans=u[len%u.length];
+   opts=shuf([...new Set([ans,...u,...E.slice(3)])].slice(0,4).concat(ans)).filter((v,i,a)=>a.indexOf(v)==i).slice(0,4);if(!opts.includes(ans))opts[0]=ans;
+   lesson=`Find the part that repeats: <div class="vis">${u.join(' ')}</div>Keep going and the next one is <b>${ans}</b>!`;
+   q={q:'What comes next?',vis:seq.join(' ')+' ❓',ans,opts,lesson}}
+  else if(l>=4)q=patHard(l);
+  else{const k=[2,3,5,10][R(0,3)],s=R(0,3)*k,arr=[0,1,2,3].map(i=>s+k*i),a=s+k*4;
+   q={q:'What number comes next?',vis:arr.join(', ')+', ❓',ans:String(a),opts:numOpts(a),
+   lesson:`Look at the jumps between numbers: each time we add <b>${k}</b>.<div class="vis">${arr.join(' → ')} → ${a}</div>${arr[3]} + ${k} = <b>${a}</b>`}}}
+ if(t=='word'){const rg=[[0,3],[4,4],[5,5],[6,7],[8,99]][l-1],pool=WORDS.filter(w=>w[1].length>=rg[0]&&w[1].length<=rg[1]);const [e,w]=pool[R(0,pool.length-1)];
+  q={q:'Which spelling is right?',vis:`<span class="big">${e}</span>`,ans:w,opts:shuf([w,...misspell(w)]),
+  lesson:`Say it slowly and tap each sound:<div class="vis"><b>${w.split('').join(' · ')}</b></div>${e} = <b>${w}</b>`}}
+ if(t=='vow'||t=='dig')q=phon(t,l);if(t=='sci')q=sci(l);
+ q.t=t;return q}
+
+/* ---------- language + science banks ---------- */
+const PH={vow:[
+['🐱 c[a]t','🐶 d[o]g','🌞 s[u]n','🐷 p[i]g','🐔 h[e]n','🛏️ b[e]d','🚌 b[u]s','🦊 f[o]x'],
+['🎂 c[a]ke','🚲 b[i]ke','🪁 k[i]te','🦴 b[o]ne','🧊 c[u]be','🐍 sn[a]ke','🏠 h[o]me','🌹 r[o]se'],
+['⛵ b[oa]t','🌳 tr[ee]','🌧️ r[ai]n','🌙 m[oo]n','🍃 l[ea]f','🦶 f[ee]t','🐐 g[oa]t','🐝 b[ee]'],
+['🚗 c[ar]','🐦 b[ir]d','⭐ st[ar]','🍴 f[or]k','🐢 t[ur]tle','🌽 c[or]n','👕 sh[ir]t','🦈 sh[ar]k'],
+['🏠 h[ou]se','🐮 c[ow]','🪙 c[oi]n','🧸 t[oy]','🐾 p[aw]','🐭 m[ou]se','🤡 cl[ow]n','👦 b[oy]']],
+dig:[
+['🚢 [sh]ip','🪑 [ch]air','👍 [th]umb','🐋 [wh]ale','👟 [sh]oe','🧀 [ch]eese'],
+['🐟 fi[sh]','🍽️ di[sh]','🦷 tee[th]','🍱 lun[ch]','🍑 pea[ch]','🦆 du[ck]','🕐 clo[ck]','🛁 ba[th]'],
+['🐬 dol[ph]in','🔪 [kn]ife','✍️ [wr]ite','💍 ri[ng]','🪢 [kn]ot','🎁 [wr]ap','🐘 ele[ph]ant','👻 [gh]ost'],
+['⌚ wa[tch]','🌉 bri[dge]','💡 l[igh]t','🍊 ora[nge]','🏅 ba[dge]','🌃 n[igh]t'],
+['3️⃣ [thr]ee','🥤 [str]aw','🌸 [spr]ing','🦐 [shr]imp','🔩 [scr]ew','💦 [spl]ash']]};
+const PP={vow:[['a','e','i','o','u'],['a','e','i','o','u'],['ai','ee','oa','oo','ea','ie'],['ar','er','ir','or','ur'],['ou','ow','oi','oy','aw','au']],
+dig:[['sh','ch','th','wh'],['sh','ch','th','ck','ng'],['ph','kn','wr','ng','gh'],['tch','dge','igh','nge'],['thr','str','spr','shr','scr','spl']]};
+const PHINT={vow:['Short vowels are quick sounds: a, e, i, o, u.','Magic e! The silent e at the end makes the vowel say its name.','When two vowels go walking, the first one does the talking!','A vowel plus r makes a new sound, like ar in car.','These letter pairs glide into one sound, like ow in cow.'],
+dig:['Two letters, one sound! Like sh in ship.','Digraphs can come at the end of a word, too.','Sneaky pairs: the k in kn and the w in wr are silent!','tch says "ch" and dge says "j". Three letters, one sound.','Three letters can blend together: str, spr, thr.']};
+function phon(t,l){const A=PH[t][l-1],[em,w]=A[R(0,A.length-1)].split(' '),m=w.match(/(.*)\[(.*)\](.*)/),a=m[2];
+ const o=shuf(PP[t][l-1].filter(x=>x!==a)).slice(0,3);
+ return{q:'Look at the picture. Which letters finish the word?',vis:`<span class="big">${em}</span><b style="font-size:2.4rem;letter-spacing:4px">${m[1]}__${m[3]}</b>`,ans:a,opts:shuf([a,...o]),
+ lesson:`${PHINT[t][l-1]}<div class="vis"><span class="big">${em}</span><b style="font-size:2.2rem">${m[1]}<u>${a}</u>${m[3]}</b></div>Say it slowly: <b>${(m[1]+a+m[3]).split('').join(' · ')}</b>`}}
+const SC=[
+[1,'🐦🐶🐟','Which animal can fly?','Bird','Dog,Fish,Cow','Birds have wings and feathers, so they can fly.'],
+[1,'☀️','What gives us light and heat in the day?','The Sun','The Moon,A cloud,A tree','The Sun is a star. Its light and heat warm the Earth.'],
+[1,'🌧️','What falls from clouds when it rains?','Water','Sand,Leaves,Rocks','Rain is drops of water that fall from clouds.'],
+[1,'🌱','What do plants need to grow?','Water and sunlight','Candy,Soda,Only sand','Plants drink water and use sunlight to make their food.'],
+[1,'👃','Which body part do we smell with?','Nose','Ear,Eye,Hand','Your nose senses smells. Ears hear and eyes see.'],
+[1,'🧊☀️','What happens to ice in the sun?','It melts','It grows,It turns blue,It floats away','Heat turns ice back into water. That is melting.'],
+[2,'🐛','A caterpillar grows into a...','Butterfly','Beetle,Bee,Bird','A caterpillar makes a chrysalis and changes into a butterfly.'],
+[2,'🌍','What planet do we live on?','Earth','Mars,Jupiter,The Moon','Earth is the third planet from the Sun.'],
+[2,'🧲','What do magnets pick up?','Iron paper clips','Paper,Wood,Plastic cups','Magnets attract things made of iron or steel.'],
+[2,'🌡️','Which tool tells how hot or cold it is?','Thermometer','Ruler,Clock,Scale','A thermometer measures temperature.'],
+[2,'🦴','What do our bones do?','Hold up our body','Help us smell,Make light,Grow leaves','Your skeleton gives your body shape and protects your insides.'],
+[2,'🌈','What two things make a rainbow?','Sunlight and rain','Wind and snow,Moon and stars,Ice and fire','Sunlight bends through raindrops and splits into colors.'],
+[3,'🧊💧💨','Solid, liquid and ___ are the 3 states of matter.','Gas','Sound,Light,Metal','A gas, like steam or air, spreads out to fill its space.'],
+[3,'🌙','The Moon travels around the...','Earth','Sun,Mars,Stars','The Moon orbits Earth about once a month.'],
+[3,'🌿☀️','How do plants make their food?','Photosynthesis','Evaporation,Hibernation,Migration','Leaves use sunlight, water and air to make sugar.'],
+[3,'🐸','Baby frogs are called...','Tadpoles','Caterpillars,Cubs,Chicks','Tadpoles live in water and grow legs to become frogs.'],
+[3,'💧☀️','Water turning into vapor is called...','Evaporation','Freezing,Melting,Digging','Heat makes liquid water rise into the air as vapor.'],
+[3,'🦁🥩','An animal that eats only meat is a...','Carnivore','Herbivore,Omnivore,Producer','Carnivores eat meat. Herbivores eat plants.'],
+[4,'🪐','Which planet is closest to the Sun?','Mercury','Venus,Mars,Earth','Mercury is the smallest planet and the closest to the Sun.'],
+[4,'⚡','Which material lets electricity flow easily?','Copper wire','Rubber,Plastic,Wood','Metals like copper are conductors. Rubber and plastic are insulators.'],
+[4,'🍎⬇️','Gravity is a force that...','Pulls things toward Earth','Pushes things into space,Makes things glow,Stops the wind','Gravity is why dropped things fall down.'],
+[4,'🌬️🌍','The layer of gases around Earth is the...','Atmosphere','Ocean,Crust,Volcano','The atmosphere gives us air to breathe and protects us.'],
+[4,'🌋','Rock made from cooled lava is called...','Igneous','Sedimentary,Metamorphic,Fossil','Igneous rocks form when melted rock cools and hardens.'],
+[4,'🌳💨','Plants take in ___ from the air.','Carbon dioxide','Oxygen,Helium,Smoke','Plants breathe in carbon dioxide and give out oxygen.'],
+[5,'⚛️','What is at the center of an atom?','Nucleus','Cell,Orbit,Shell','The nucleus holds protons and neutrons.'],
+[5,'🧬','The "powerhouse" of the cell is the...','Mitochondria','Nucleus,Cell wall,Vacuole','Mitochondria release energy the cell can use.'],
+[5,'🛷','Which force slows a sliding object?','Friction','Magnetism,Light,Sound','Rubbing surfaces create friction, which slows things down.'],
+[5,'☀️🔋','Energy that comes from the Sun is called...','Solar energy','Nuclear energy,Wind energy,Coal','Solar panels turn sunlight into electricity.'],
+[5,'🌱🐛🦅','A food chain always starts with a...','Plant (producer)','Predator,Decomposer,Herbivore','Plants make their own food, so they are the first link.'],
+[5,'🌍📐','What causes the seasons on Earth?','Earth is tilted','The Moon,Earth speed,Clouds','Earth tilts as it orbits the Sun, so sunlight changes through the year.']];
+function sci(l){const a=SC.filter(x=>x[0]==l),x=a[R(0,a.length-1)];
+ return{q:x[2],vis:`<span class="big">${x[1]}</span>`,ans:x[3],opts:shuf([x[3],...x[4].split(',')]),lesson:`🔬 ${x[5]}`}}
+
+/* ---------- sessions ---------- */
+function start(mode,topic){let queue;
+ if(mode=='place')queue=shuf(Object.keys(T).flatMap(t=>[t,t]));
+ else if(topic)queue=Array(8).fill(topic);
+ else{const w=weakest();queue=Array.from({length:8},()=>Math.random()<.65?w[R(0,3)]:w[R(0,8)])}
+ G={mode,queue,i:0,right:0,stat:{}};next()}
+function next(){if(G.i>=G.queue.length)return finish();G.q=makeQ(G.queue[G.i]);G.tries=0;game()}
+function game(){const q=G.q,n=G.queue.length;
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><span class="pill">${T[q.t].e} ${T[q.t].n} · Lv ${S.st[q.t].lvl}</span><span class="pill">${G.i+1}/${n}</span></div>
+ <div class="bar" style="margin-top:14px"><i style="width:${G.i/n*100}%"></i></div>
+ <div class="card q"><div class="vis">${q.vis}</div><div class="qt">${q.q}</div>
+ <div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})">${o}</button>`).join('')}</div><div id="fb"></div></div>`}
+function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
+ if(b.textContent===q.ans){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');
+  const lv0=S.st[q.t].lvl;if(G.tries==0){record(q.t,1);G.right++;S.xp+=10}else S.xp+=3;
+  const up=S.st[q.t].lvl>lv0;$('fb').innerHTML=up?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':'<p class="big">🎉</p>';save();G.i++;setTimeout(next,up?1500:G.tries?600:900)}
+ else{b.classList.add('no');b.disabled=true;
+  if(G.tries==0){record(q.t,0);const s=G.stat[q.t]=G.stat[q.t]||0;G.stat[q.t]++;save()}
+  G.tries++;$('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;$('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function finish(){const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:1;
+ S.xp+=st*5;if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();save();cloudSync();
+ const ks=Object.keys(T),strong=ks.filter(k=>status(k)=='strong'),weak=ks.filter(k=>status(k)=='weak');
+ app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${G.mode=='place'?'Your Skill Map is ready!':'Mission complete!'}</h2>
+ <p>${G.right} of ${n} right on the first try</p></div>
+ ${strong.length?`<div class="card"><h3>💪 Your superpowers</h3><p>${strong.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:''}
+ ${weak.length?`<div class="card"><h3>🌱 Let's grow these next</h3><p>${weak.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:'<div class="card"><h3>🌟 Wow, no weak spots right now!</h3></div>'}
+ <div class="row center"><button class="btn" onclick="start('practice')">Play again</button><button class="btn alt" onclick="skills()">My skills</button><button class="btn teal" onclick="progress()">📈 Progress</button><button class="btn ghost" onclick="home()">Home</button></div>`}
+
+/* ---------- screens ---------- */
+function setup(){app.innerHTML=`<div class="hero"><div class="big">🎮</div><h1>LearnQuest</h1><p>Games that find what you're great at, and help you get even better!</p></div>
+ <div class="card"><label for="nm"><b>What's your name?</b></label><input id="nm" maxlength="14" placeholder="Type here" autocomplete="off" value="${S.name}">
+ <p style="margin:14px 0 8px" class="center"><b>Pick your buddy</b></p><div class="avs">${AVS.map(a=>`<button class="av ${a==S.av?'on':''}" data-a="${a}" onclick="selAv(this,'av')">${a}</button>`).join('')}</div>
+ <p style="margin:14px 0 8px" class="center"><b>What grade are you in?</b></p><div class="avs">${GR.map((g,i)=>`<button class="av gr ${i===S.grade?'on':''}" data-g="${i}" onclick="selAv(this,'gr')">${gname(i)}</button>`).join('')}</div>
+ <p class="center" style="margin-top:18px"><button class="btn" onclick="go()">Let's go!</button></p></div>`}
+function selAv(b,k){document.querySelectorAll(k=='gr'?'.av.gr':'.av:not(.gr)').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function go(){const g=document.querySelector('.av.gr.on');if(!g){alert('Please pick your grade 🙂');return}
+ const gi=+g.dataset.g;S.name=($('nm').value||'').replace(/[<>&"'`]/g,'').trim()||'Explorer';if(!P.cur)P.cur=uid(S.name);S.av=document.querySelector('.av:not(.gr).on').dataset.a;
+ if(S.grade!==gi){S.st=fresh(gi).st;S.placed=false;S.grade=gi}save();home()}
+function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();const lv=Math.floor(S.xp/100)+1,w=weakest()[0];
+ app.innerHTML=`<div class="row between"><span class="pill">${S.av} ${S.name} · ${gname(S.grade)}</span><span class="pill">Level ${lv} · ${S.xp} XP</span></div>
+ <div class="bar" style="margin-top:10px"><i style="width:${S.xp%100}%"></i></div>
+ <div class="hero"><div class="big">${S.placed?'🗺️':'🚀'}</div><h1>${S.placed?'Ready for a mission?':'Hi '+S.name+'!'}</h1>
+ <p>${S.placed?`Today we'll practice ${T[w].e} <b>${T[w].n}</b> and more.`:'First, a quick Explorer Quest (18 questions) shows us your strengths.'}</p></div>
+ <div class="row center">${S.placed?`<button class="btn" onclick="start('practice')">▶ Start mission</button>`:''}
+ <button class="btn ${S.placed?'teal':''}" onclick="start('place')">${S.placed?'Re-take Explorer Quest':'▶ Start Explorer Quest'}</button>
+ ${S.placed?'<button class="btn alt" onclick="skills()">📊 My skills</button>':''}
+ <button class="btn teal" onclick="progress()">📈 My progress</button><button class="btn alt" onclick="sudoku()">🧩 Sudoku</button>
+ <button class="btn" onclick="scientists()">🔭 Scientists (${SCN.filter(x=>rd()[x.n]).length}/${SCN.length})</button>
+ <button class="btn ghost" onclick="logout()">👋 Switch player</button></div>
+ <p class="center" style="margin-top:30px"><small>Progress is saved on this device. <a href="#" onclick="setup();return false" style="color:inherit">Change name or grade</a> | <a href="#" onclick="reset();return false" style="color:inherit">Reset my progress</a> | <a href="#" onclick="grown();return false" style="color:inherit">Grown-ups</a></small></p>`}
+function skills(){const ks=weakest();
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>My Skill Map</h2><span></span></div>
+ <div class="card">${ks.map(k=>{const a=acc(k),s=status(k);return`<div class="sk"><div><b>${T[k].e} ${T[k].n}</b><br><span class="tag ${s}">${label[s]}</span></div>
+ <div><div class="bar ${s}"><i style="width:${(a??0)*100}%"></i></div><div class="row between" style="margin-top:6px"><small>Level ${S.st[k].lvl} of 5</small>
+ <button class="btn ${s=='weak'?'':'ghost'}" style="font-size:.95rem;padding:4px 14px" onclick="start('practice','${k}')">Practice</button></div></div></div>`}).join('')}</div>
+ <p class="center"><small>Orange = needs practice · Yellow = getting there · Green = super strong. Skills level up as you play!</small></p>`}
+const MODE={place:'🗺️ Explorer Quest',practice:'🎯 Mission',sudoku:'🧩 Sudoku solved'};
+function progress(){const h=S.hist||[],g=h.filter(x=>x.m!='sudoku'),pc=x=>Math.round(x.r/x.n*100),last=g.slice(-12);
+ const pts=last.map((x,i)=>[last.length>1?12+i*276/(last.length-1):150,72-pc(x)*.64]);
+ const avg=g.length?Math.round(g.reduce((a,x)=>a+pc(x),0)/g.length):0,best=g.length?Math.max(...g.map(pc)):0;
+ const tr=g.length>=4?(()=>{const a=g.slice(0,Math.ceil(g.length/2)),b=g.slice(Math.floor(g.length/2)),m=z=>z.reduce((s,x)=>s+pc(x),0)/z.length;return m(b)>m(a)+3?'📈 You are getting better! Keep it up!':m(b)<m(a)-3?'💪 Harder questions can mean lower scores. Keep going!':'😊 Nice and steady!'})():'Play a few more games to see your trend.';
+ const sd=h.filter(x=>x.m=='sudoku').length;
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>My Progress</h2><span></span></div>
+ ${g.length||sd?`<div class="row center" style="margin-top:12px"><div class="card center" style="flex:1;margin:0"><div class="big">${g.length}</div><small>games</small></div><div class="card center" style="flex:1;margin:0"><div class="big">${avg}%</div><small>average</small></div><div class="card center" style="flex:1;margin:0"><div class="big">${best}%</div><small>best</small></div></div>
+ <div class="card"><h3>Scores over time</h3>${pts.length?`<svg viewBox="0 0 300 80" width="100%" role="img" aria-label="Score chart"><line x1="0" y1="72" x2="300" y2="72" stroke="currentColor" opacity=".3"/><polyline fill="none" stroke="#19b6a6" stroke-width="4" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#ff6b4a" stroke="#1d2a4d" stroke-width="2"/>`).join('')}</svg>`:'<p>No games yet.</p>'}<p><b>${tr}</b></p></div>
+ <div class="card"><h3>Where I am now</h3><div class="row">${Object.keys(T).map(k=>`<span class="tag ${status(k)}">${T[k].e} ${T[k].n} · Lv ${S.st[k].lvl}</span>`).join('')}</div></div>
+ <div class="card"><h3>Past games</h3>${h.slice(-10).reverse().map(x=>`<div class="sk" style="margin:8px 0"><div><b>${MODE[x.m]||x.m}</b><br><small>${new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></div>${x.m=='sudoku'?'<div>🎉 Puzzle solved!</div>':`<div><b>${x.r}/${x.n}</b><div class="bar"><i style="width:${pc(x)}%"></i></div></div>`}</div>`).join('')}</div>`
+ :'<div class="card center"><div class="big">📭</div><p>No games yet. Play a mission and your scores will show up here!</p><p style="margin-top:12px"><button class="btn" onclick="start(\'practice\')">▶ Start mission</button></p></div>'}`}
+
+/* ---------- sudoku ---------- */
+let SD=null;const SY=['🍎','🍌','🍇','⭐','🐶','🐱'];
+function sudoku(N){N=N||SD?.N||(S.grade!=null&&S.grade<=2?4:6);const br=2,bc=N/2,rg=n=>[...Array(n).keys()];
+ const pat=(r,c)=>(bc*(r%br)+Math.floor(r/br)+c)%N,nums=shuf(rg(N)),
+ rows=shuf(rg(N/br)).flatMap(b=>shuf(rg(br)).map(i=>b*br+i)),cols=shuf(rg(N/bc)).flatMap(s=>shuf(rg(bc)).map(i=>s*bc+i));
+ const sol=rows.map(r=>cols.map(c=>nums[pat(r,c)]+1)),g=sol.map(r=>r.map(v=>Math.random()<(N==4?.55:.6)?v:0));
+ SD={N,br,bc,sol,g,fix:g.map(r=>r.map(v=>v>0)),sel:null,hints:0,won:0,sym:SD?SD.sym:N==4};sdRender()}
+function sdBad(r,c){const{N,br,bc,g}=SD,v=g[r][c];if(!v)return false;
+ for(let i=0;i<N;i++){if(i!=c&&g[r][i]==v)return true;if(i!=r&&g[i][c]==v)return true}
+ const r0=r-r%br,c0=c-c%bc;for(let i=0;i<br;i++)for(let j=0;j<bc;j++)if((r0+i!=r||c0+j!=c)&&g[r0+i][c0+j]==v)return true;return false}
+function sdRender(){const{N,br,bc,g,fix,sel}=SD,d=v=>v?(SD.sym?SY[v-1]:v):'';
+ const done=g.every((row,r)=>row.every((v,c)=>v&&!sdBad(r,c)));
+ if(done&&!SD.won){SD.won=1;S.xp+=30;(S.hist=S.hist||[]).push({t:Date.now(),m:'sudoku',r:1,n:1});save();cloudSync()}
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>🧩 Sudoku</h2><button class="btn ghost" onclick="SD.sym=!SD.sym;sdRender()" aria-label="Switch numbers and pictures">${SD.sym?'🔢':'🍎'}</button></div>
+ <p class="center" style="margin-top:8px">Fill every box so each <b>row</b>, <b>column</b> and <b>${br}×${bc} box</b> has ${SD.sym?'each picture':'each number'} from 1 to ${N} just once.</p>
+ <div class="sd" style="grid-template-columns:repeat(${N},1fr)">${g.map((row,r)=>row.map((v,c)=>`<button class="sc${fix[r][c]?' fx':''}${sel&&sel[0]==r&&sel[1]==c?' sl':''}${sdBad(r,c)?' bd':''}" style="border-right-width:${(c+1)%bc==0&&c<N-1?5:1}px;border-bottom-width:${(r+1)%br==0&&r<N-1?5:1}px" onclick="sdSel(${r},${c})" aria-label="row ${r+1} column ${c+1}">${d(v)}</button>`).join('')).join('')}</div>
+ ${done?`<div class="card center"><div class="big">🎉</div><h3>You solved it! +30 XP</h3><p>${SD.hints?SD.hints+' hint'+(SD.hints>1?'s':'')+' used':'No hints. Amazing!'}</p></div>`:`<div class="row center pad">${Array.from({length:N},(_,i)=>`<button class="btn alt" onclick="sdSet(${i+1})">${d(i+1)}</button>`).join('')}<button class="btn ghost" onclick="sdSet(0)" aria-label="Erase">🧽</button></div>
+ <p class="center" style="margin-top:6px"><small>Tap a box, then tap what to put in. Red means a repeat in the row, column or box.</small></p>`}
+ <div class="row center" style="margin-top:12px">${done?'':'<button class="btn teal" onclick="sdHint()">💡 Hint</button>'}<button class="btn" onclick="sudoku(${N})">🔄 New puzzle</button><button class="btn ghost" onclick="sudoku(${N==4?6:4})">${N==4?'Try 6×6':'Try 4×4'}</button></div>`}
+function sdSel(r,c){SD.sel=[r,c];sdRender()}
+function sdSet(v){if(!SD.sel)return;const[r,c]=SD.sel;if(SD.fix[r][c])return;SD.g[r][c]=v;sdRender()}
+function sdHint(){const o=[];SD.g.forEach((row,r)=>row.forEach((v,c)=>{if(!SD.fix[r][c]&&v!=SD.sol[r][c])o.push([r,c])}));if(!o.length)return;
+ const[r,c]=o[R(0,o.length-1)];SD.g[r][c]=SD.sol[r][c];SD.fix[r][c]=true;SD.hints++;SD.sel=null;sdRender()}
+/* ---------- meet the scientists ---------- */
+const SCN=[
+{n:'Isaac Newton',e:'🍎',y:'1643–1727',w:'England',f:'Gravity and motion',
+bio:'Isaac was a curious boy who loved building things, like model windmills and sundials. When he grew up he wondered why things fall, why the Moon stays in the sky, and what light is made of. He asked "why?" about everything, and then he did experiments to find answers.',
+inv:[['⬇️','Law of gravity','He explained that the same pull that makes an apple fall also keeps the Moon circling Earth.'],['🚀','Laws of motion','Three rules that explain how things start moving, speed up, slow down and stop.'],['🔭','Reflecting telescope','He built a telescope with a curved mirror so far-away stars looked clearer.'],['🌈','Colors of light','He used a glass prism to show that white sunlight is made of all the colors of the rainbow.']],
+help:['Engineers use his laws to send rockets and satellites into orbit.','Seat belts and airbags exist because moving things keep moving (inertia) until something stops them.','Many big telescopes today use mirrors, an idea he helped start.'],
+wonder:[['Why does your body lurch forward when a car stops suddenly?','Your body wants to keep moving! Newton called this inertia. A seat belt gently stops you.'],['If you jumped on the Moon, would you float away forever?','No! The Moon has gravity too, just weaker than Earth. You would jump higher, then come back down.']],
+act:'Drop a pencil and a sheet of paper. Which lands first? Now crumple the paper and drop both again. What changed?',fun:'Stories say an apple helped inspire his big idea about gravity.'},
+{n:'Thomas Edison',e:'💡',y:'1847–1931',w:'United States',f:'Electric light and inventions',
+bio:'Thomas had very little time in school, so his mother taught him at home and he read lots of books. As a kid he made a science lab in his basement. When he grew up he built one of the first big invention labs, where his team tried idea after idea, even when they failed.',
+inv:[['💡','Practical light bulb','He and his team tested thousands of materials to find one that glowed for a long time.'],['🎵','Phonograph','The first machine that could record sound and play it back.'],['🎬','Movie camera','His team built a camera and viewer for moving pictures, an early step toward movies.'],['🏭','Invention lab','A place where many people work together to invent, like labs today.']],
+help:['Electric lights let us read, study and stay safe at night.','Recorded sound led to music players, voice recorders and podcasts.','Teams in labs today still work together the way his team did.'],
+wonder:[['Why do you think he tried thousands of materials for the bulb?','Each try that did not work taught him something. Inventors treat mistakes as clues.'],['What would your evening look like with no electric lights?','Think about reading, cooking and walking outside. Light changed how everyone lives.']],
+act:'Look around your home. How many things use electricity? Draw five of them and imagine life without them.',fun:'He earned more than 1,000 patents for his inventions.'},
+{n:'Marie Curie',e:'⚗️',y:'1867–1934',w:'Poland and France',f:'Radioactivity and X-rays',
+bio:'Marie loved science and had a great memory as a girl in Poland. Girls were not allowed at university there, so she moved to Paris to study. She and her husband Pierre worked in a tiny, cold workshop to study a mysterious invisible energy that she named radioactivity.',
+inv:[['☢️','Radioactivity','She found that some materials give off invisible rays, and she gave this a name.'],['🧪','Two new elements','She discovered polonium (named for Poland) and radium.'],['🚑','Mobile X-ray cars','In World War I she helped build X-ray trucks so doctors could see injuries near the battlefield.'],['🏅','Two Nobel Prizes','She was the first woman to win a Nobel Prize, and the only person to win in two different sciences: Physics and Chemistry.']],
+help:['X-rays help doctors see broken bones and look inside the body safely.','Radiation treatments help doctors fight cancer.','She showed girls everywhere that they can be great scientists.'],
+wonder:[['How can a doctor see your bones without cutting you open?','X-rays pass through soft skin but are blocked by hard bones, so the bones show up in the picture.'],['What would you do if people said you were not allowed to learn something?','Marie kept going and found a way. What helps you keep trying?']],
+act:'In a dark room, shine a flashlight through your hand. What do you see? Light passes through some things and is blocked by others, a bit like X-rays.',fun:'Her notebooks are still so radioactive that they are kept in special boxes.'},
+{n:'Alexander Graham Bell',e:'☎️',y:'1847–1922',w:'Scotland, Canada and the United States',f:'Sound and the telephone',
+bio:'Alexander grew up in Scotland, where his mother could not hear well. He became fascinated by sound and how people talk, and he taught deaf students to speak. While trying to send voices along wires, he and his helper Thomas Watson built the telephone.',
+inv:[['☎️','Telephone','In 1876 he made a machine that turns your voice into electric signals and back into sound.'],['🪁','Giant kites','He built huge kites to study how things fly.'],['🚤','Hydrofoil boat','A boat with underwater wings that lifts above the water to go very fast.']],
+help:['Phones let families far apart hear each other right away.','Phone ideas grew into cell phones, video calls and the internet.','His work with deaf students helped people learn new ways to communicate.'],
+wonder:[['How does your voice get from one phone to another?','Your voice makes the air wiggle (vibrate). The phone turns the wiggles into electric signals, sends them, and the other phone turns them back into sound.'],['How could you send a message to a friend without any phone?','People use letters, drums, flags, sign language and more. Can you think of another way?']],
+act:'Make a string phone: connect two paper cups with a long string, pull it tight, talk into one cup while a friend listens to the other.',fun:'He liked to answer the phone by saying "ahoy!" instead of "hello".'},
+{n:'George Washington Carver',e:'🥜',y:'about 1864–1943',w:'United States',f:'Plants and healthy soil',
+bio:'George was born into slavery in Missouri and loved plants so much that neighbors called him the "plant doctor". He worked hard to go to school and became a teacher and scientist at Tuskegee Institute. He taught farmers how to grow more food.',
+inv:[['🔄','Crop rotation lessons','He taught farmers to change crops each year. Peanuts, soybeans and sweet potatoes put nutrients back into tired soil.'],['🥜','Peanut uses','He found hundreds of ways to use peanuts and other crops. He did not invent peanut butter, but he made people curious about peanuts!'],['🚜','Classroom on a wagon','He helped design a wagon that carried lessons right to farms.']],
+help:['Farmers still rotate crops so soil stays healthy.','Healthy soil means more food for families.','Finding new uses for crops helps reduce waste.'],
+wonder:[['Why does soil get tired if you grow the same plant over and over?','The plant uses up the same nutrients every time. Some plants, like peanuts, add nutrients back.'],['What could you make from a plant you grow?','Plants give us food, paper, cloth, dyes and medicines. Which would you try?']],
+act:'Plant one bean seed in soil and one in a cup of cotton balls. Water both. Which grows better? Why do you think so?',fun:'He liked to walk in the woods early in the morning to study plants.'},
+{n:'Alexander Fleming',e:'🍄',y:'1881–1955',w:'Scotland',f:'Germs and medicine',
+bio:'Alexander was a doctor and scientist who saw how many people got very sick from germs called bacteria. One day in 1928 he came back from vacation and noticed that a mold on a dish had cleared away the bacteria around it. He did not throw the dish away. He got curious!',
+inv:[['🍄','Penicillin','He found that a mold called Penicillium makes a substance that stops bacteria from growing.'],['👁️','Lysozyme','Years earlier he found a natural germ-fighter in tears and saliva.'],['👩‍🔬','A team effort','Scientists Howard Florey and Ernst Chain later turned penicillin into a real medicine.']],
+help:['Antibiotics, which began with penicillin, treat infections that used to be deadly.','Surgery and hospital care are much safer today.','His story reminds us to notice surprises in science.'],
+wonder:[['Why do doctors say antibiotics do not help a cold?','Antibiotics fight bacteria. Colds are caused by viruses, which are different germs.'],['What if Alexander had thrown the dish away?','Many discoveries start when someone notices something odd. Have you ever noticed something strange?']],
+act:'Wash your hands for 20 seconds while singing a song. Soap helps wash germs away.',fun:'His lab was a bit messy, and a messy dish led to one of the biggest medicine discoveries ever.'},
+{n:'Katherine Johnson',e:'🚀',y:'1918–2020',w:'United States',f:'Math and space travel',
+bio:'Katherine loved numbers so much as a girl in West Virginia that she counted everything, even steps and dishes. She finished high school at 14 and college at 18. At NASA she worked as a "human computer", doing math that guided spacecraft.',
+inv:[['🚀','Path to space','She calculated the flight path for Alan Shepard, the first American in space, in 1961.'],['🌍','Orbit checking','Before John Glenn orbited Earth in 1962, he asked her to double-check the computer numbers.'],['🌙','Moon missions','Her math helped the Apollo 11 and Apollo 13 crews.'],['🏅','Medal of Freedom','In 2015 she received the Presidential Medal of Freedom.']],
+help:['Careful math keeps astronauts safe and sends satellites where they should go.','Her work is part of the math behind many space missions.','She inspires girls and boys to love math.'],
+wonder:[['How do you aim a rocket at the Moon when the Moon is moving?','You aim where the Moon WILL be, not where it is now. That takes careful math!'],['Where do you use math every day?','Cooking, building, games, sports and saving money all use math.']],
+act:'Toss a ball to a friend who is walking. Aim where they will be, not where they are. Rockets need that kind of aiming!',fun:'She was so good at math that she skipped several grades.'},
+{n:'Ada Lovelace',e:'💻',y:'1815–1852',w:'England',f:'The first computer programs',
+bio:'Ada lived nearly 200 years ago. Her mother made sure she studied math and science. As a girl she studied bird wings and dreamed up a flying machine. Later she met Charles Babbage, who designed an early mechanical computer.',
+inv:[['📝','First computer program','She wrote step-by-step instructions, called an algorithm, for Charles Babbage’s Analytical Engine.'],['🎶','A big idea','She imagined that machines could one day make music and art, not just solve math.'],['🔢','Seeing the future','She guessed that computers could follow any instructions if we describe them with symbols.']],
+help:['Every app, game and website is made with code, and code is made of step-by-step instructions.','Computers now help doctors, farmers and scientists solve huge problems.','Programmers still use her idea: break a big problem into small steps.'],
+wonder:[['What are the steps to brush your teeth? Could a robot follow them?','That list is an algorithm! Computers need clear steps in the right order.'],['If a computer could make anything, what would you ask it to make?','Ada imagined computers making music. What would you imagine?']],
+act:'Write steps for making a sandwich for a robot who knows nothing. Have a friend follow them exactly. Did it work?',fun:'A computer language named Ada is named after her.'},
+{n:'Jane Goodall',e:'🦍',y:'born 1934',w:'England and Tanzania',f:'Chimpanzees and nature',
+bio:'Jane loved animals as a little girl in England and dreamed of living in Africa. In 1960, when she was 26, she traveled to Tanzania to watch wild chimpanzees. She sat quietly for hours, day after day, and gave the chimps names instead of numbers.',
+inv:[['🛠️','Chimps use tools','She saw chimpanzees poke grass stems into termite nests to "fish" for snacks. Before that, many people thought only humans made tools.'],['🧠','Animal feelings and families','She showed that chimps have personalities, feelings and strong family bonds.'],['🌱','Roots & Shoots','A program that helps kids around the world do projects to help animals, people and the planet.']],
+help:['We protect forests and animals better because we understand them.','Kids in Roots & Shoots plant trees and clean up their communities.','Her patience shows that watching quietly is a scientist superpower.'],
+wonder:[['What could you learn by watching a squirrel or a bird for ten quiet minutes?','Scientists observe carefully. What does it eat? How does it move? Does it have friends?'],['Why is it important to protect forests where animals live?','Animals need homes, food and water. Forests also help clean our air.']],
+act:'Sit quietly outside for 10 minutes and watch one animal. Draw what it does and write three questions about it.',fun:'She gave chimps names like David Greybeard, and scientists were surprised!'}];
+const rd=()=>S.read=S.read||{};
+function scientists(){window.speechSynthesis&&speechSynthesis.cancel();const r=rd(),n=SCN.filter(x=>r[x.n]).length;
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>🔭 Meet Scientists</h2><span></span></div>
+ <p class="center" style="margin-top:10px">Meet people who asked big questions and changed the world.<br><b>${n} of ${SCN.length} read</b></p>
+ <div class="sg">${SCN.map((x,i)=>`<button class="scard" onclick="scPage(${i})"><span class="big">${x.e}</span><b>${x.n}</b><small>${x.f}</small>${r[x.n]?'<span class="tag strong">✅ Read</span>':''}</button>`).join('')}</div>`}
+function scPage(i){window.speechSynthesis&&speechSynthesis.cancel();const x=SCN[i],r=rd();
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="scientists()" aria-label="Back to scientists">⬅️</button><button class="btn alt" onclick="speak(${i})">🔊 Read to me</button></div>
+ <div class="hero"><div class="big">${x.e}</div><h1 style="font-size:2.1rem">${x.n}</h1><p>${x.y} · ${x.w}</p><span class="pill">${x.f}</span></div>
+ <div class="card"><h3>👋 Meet ${x.n.split(' ')[0]}</h3><p>${x.bio}</p></div>
+ <div class="card"><h3>💡 Inventions and discoveries</h3>${x.inv.map(v=>`<div class="inv"><span class="big">${v[0]}</span><div><b>${v[1]}</b><br>${v[2]}</div></div>`).join('')}</div>
+ <div class="card"><h3>🌍 How it helps the world today</h3><ul>${x.help.map(h=>`<li>${h}</li>`).join('')}</ul></div>
+ <div class="card"><h3>🤔 Let's wonder!</h3><p><small>Think about each question first. Then tap it to see an idea.</small></p>${x.wonder.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>
+ <div class="card"><h3>🧪 Try it yourself</h3><p>${x.act}</p></div>
+ <div class="card"><h3>⭐ Fun fact</h3><p>${x.fun}</p></div>
+ <div class="row center">${r[x.n]?'<span class="pill">✅ Badge earned!</span>':`<button class="btn" onclick="scDone(${i})">I read it! +15 XP</button>`}<button class="btn ghost" onclick="scPage(${(i+1)%SCN.length})">Next scientist ➡️</button></div>`;window.scrollTo(0,0)}
+function scDone(i){rd()[SCN[i].n]=1;S.xp+=15;save();cloudSync();scPage(i)}
+function speak(i){const x=SCN[i];if(!window.speechSynthesis)return alert('Read-aloud is not available on this device.');speechSynthesis.cancel();
+ speechSynthesis.speak(new SpeechSynthesisUtterance(`${x.n}. ${x.bio} ${x.inv.map(v=>v[1]+'. '+v[2]).join(' ')}`))}
+/* ---------- players + GitHub sync ---------- */
+const uid=n=>{let b=(n.toLowerCase().replace(/[^a-z0-9]/g,'')||'player'),i=b,k=2;while(P.list[i])i=b+k++;return i};
+function pickP(id){P.cur=id;S=P.list[id]=norm(P.list[id]);save();home()}
+function newP(){P.cur=null;S=fresh();setup()}
+function logout(){save();cloudSync();P.cur=null;S=fresh();persist();home()}
+function players(){const ids=Object.keys(P.list);
+ app.innerHTML=`<div class="hero"><div class="big">👋</div><h1>Who's playing?</h1></div>
+ <div class="sg">${ids.map(id=>{const p=P.list[id];return`<button class="scard" onclick="pickP('${id}')"><span class="big">${p.av||'🙂'}</span><b>${p.name}</b><small>${p.grade!=null?gname(p.grade):''} · ${p.xp||0} XP</small></button>`}).join('')}
+ <button class="scard" onclick="newP()"><span class="big">➕</span><b>New player</b></button></div>
+ <p class="center"><small><a href="#" onclick="grown();return false" style="color:inherit">Grown-ups</a></small></p>`}
+const LC=typeof location=='undefined'?{hostname:'',pathname:'/'}:location;
+function cfg(){let c={};try{c=JSON.parse(localStorage.getItem('lq_cfg'))||{}}catch(e){}const h=LC.hostname.endsWith('github.io');
+ return{owner:c.owner||(h?LC.hostname.split('.')[0]:''),repo:c.repo||(h?LC.pathname.split('/')[1]||'':''),token:c.token||''}}
+function merge(rem){let n=0;for(const id in rem){const r=rem[id];if(!r||!r.st)continue;
+ if(!P.list[id]||(r.u||0)>(P.list[id].u||0)){P.list[id]=norm(r);if(id===P.cur)S=P.list[id];n++}}return n}
+const API=c=>`https://api.github.com/repos/${c.owner}/${c.repo}/contents/data/players.json`;
+async function getRemote(c,tok){const H={Accept:'application/vnd.github+json'};if(tok)H.Authorization='Bearer '+tok;
+ const r=await fetch(API(c),{headers:H,cache:'no-store'});if(r.status==404)return{sha:null,players:{}};if(!r.ok)throw new Error(r.status);
+ const j=await r.json();return{sha:j.sha,players:JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))) ).players||{}}}
+async function cloudPull(){const c=cfg();if(!c.owner||!c.repo)return 0;try{const r=await getRemote(c,'');const n=merge(r.players);if(n)persist();return n}catch(e){return 0}}
+async function cloudSync(){const c=cfg(),say=t=>{const e=$('pm');if(e)e.textContent=t};if(!c.token){say('Add a token first.');return}
+ say('Saving...');try{const r=await getRemote(c,c.token);merge(r.players);persist();
+  const body={message:'LearnQuest progress update',content:btoa(unescape(encodeURIComponent(JSON.stringify({players:P.list})))),...(r.sha?{sha:r.sha}:{})};
+  const w=await fetch(API(c),{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token},body:JSON.stringify(body)});
+  if(!w.ok)throw new Error(w.status);say('✅ Saved to GitHub at '+new Date().toLocaleTimeString())}catch(e){say('Could not save ('+e.message+'). Check the owner, repo and token.')}}
+function saveCfg(){const c={owner:$('co').value.trim(),repo:$('cr').value.trim(),token:$('ct').value.trim()};
+ try{localStorage.setItem('lq_cfg',JSON.stringify(c))}catch(e){}$('pm').textContent='Settings saved on this device.'}
+function grown(){const a=R(6,9),b=R(6,9);if(+prompt(`Grown-up check: what is ${a} × ${b}?`)!==a*b)return;const c=cfg();
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>👨‍👩‍👧 Grown-ups</h2><span></span></div>
+ <div class="card"><h3>☁️ Save progress to GitHub</h3><p>Progress is saved to <b>data/players.json</b> in your repo after every game, so it is not lost and any device can load it.</p>
+ <ol><li>On github.com open Settings, then Developer settings, then Personal access tokens, then Fine-grained tokens.</li><li>Generate a new token. Under Repository access choose Only select repositories and pick this repo.</li><li>Under Repository permissions set <b>Contents</b> to Read and write.</li><li>Copy the token and paste it below, on a grown-up's device only.</li></ol>
+ <label for="co">GitHub username</label><input id="co" value="${c.owner}"><label for="cr">Repository name</label><input id="cr" value="${c.repo}"><label for="ct">Token</label><input id="ct" type="password" value="${c.token}" autocomplete="off">
+ <p class="center" style="margin-top:14px"><button class="btn" onclick="saveCfg()">Save settings</button> <button class="btn teal" onclick="saveCfg();cloudSync()">☁️ Sync now</button></p><p id="pm" class="center"></p></div>
+ <div class="card"><h3>🔒 Privacy</h3><p>If the repo is public, anyone can read the saved names, pictures and scores. Use nicknames, not full names. Never put the token inside index.html.</p></div>`}
+function reset(){if(confirm('Erase all progress for '+S.name+'?')){const f=fresh(S.grade||0);Object.assign(S,{xp:0,placed:false,st:f.st,hist:[],read:{}});save();cloudSync();home()}}
+home();cloudPull().then(n=>{if(n&&!P.cur)home()});
+</script>
+</body>
+</html>
