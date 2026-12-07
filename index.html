@@ -4,89 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LearnQuest – Learn by Playing</title>
-<meta name="theme-color" content="#ff6b4a">
+<meta name="theme-color" content="#faf9f5">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Inter:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#dff4ff;--card:#fff;--ink:#1d2a4d;--line:#1d2a4d;--pri:#ff6b4a;--sun:#ffc93c;--ok:#22b573;--bad:#e5484d;--soft:#eef3ff;--teal:#19b6a6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b36;--card:#232c52;--ink:#f3f6ff;--line:#0a0f22;--soft:#2f3a6b}}
-:root[data-theme="dark"]{--bg:#141b36;--card:#232c52;--ink:#f3f6ff;--line:#0a0f22;--soft:#2f3a6b}
-html{font-size:calc(16px*var(--fs,1))}html.dys body{font-family:"Atkinson Hyperlegible",Verdana,sans-serif}
-html.hc{--bg:#fff;--card:#fff;--ink:#000;--soft:#e8e8e8;--line:#000;--pri:#b32d0e;--teal:#00695f}html.rm *{animation:none!important;transition:none!important}
+:root{--bg:#faf9f5;--card:#fff;--ink:#141413;--mute:#5f5e58;--line:#e8e6dc;--pri:#141413;--on-pri:#faf9f5;--acc:#d97757;--blue:#6a9bcc;--green:#788c5d;--sun:#e8c36a;--teal:#6a9bcc;--ok:#3f7d3a;--bad:#b3261e;--soft:#f0eee6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1e1d;--ink:#faf9f5;--mute:#b0aea5;--line:#3a3935;--pri:#faf9f5;--on-pri:#141413;--soft:#262624;--ok:#8fbf7a;--bad:#f08b83}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1f1e1d;--ink:#faf9f5;--mute:#b0aea5;--line:#3a3935;--pri:#faf9f5;--on-pri:#141413;--soft:#262624;--ok:#8fbf7a;--bad:#f08b83}
+html{font-size:calc(16px*var(--fs,1))}
+html.hc{--bg:#fff;--card:#fff;--ink:#000;--mute:#000;--line:#000;--soft:#eee;--pri:#000;--on-pri:#fff;--bad:#8a0000}
+html.dys body,html.dys h1,html.dys h2,html.dys h3{font-family:"Atkinson Hyperlegible",Verdana,sans-serif}
+html.rm *{animation:none!important;transition:none!important}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-size:1.125rem;min-height:100vh}
-#app{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;line-height:1.55;min-height:100vh}
+#app{max-width:760px;margin:0 auto;padding:20px 18px 48px}
 h1,h2,h3,p{margin:0}
-.card{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:18px;margin:14px 0}
-.btn{min-height:48px;font:inherit;font-weight:800;font-size:1.1rem;background:var(--pri);color:#fff;border:3px solid var(--line);border-radius:16px;box-shadow:0 5px 0 var(--line);padding:10px 20px;cursor:pointer;transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
-.btn.alt{background:var(--sun);color:#1d2a4d}.btn.teal{background:var(--teal)}.btn.ghost{background:var(--card);color:var(--ink)}
-.btn:focus-visible,.opt:focus-visible,input:focus-visible,.av:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}.center{text-align:center;justify-content:center}
-.hero{text-align:center;padding:10px 0}.hero .big{font-size:4rem;line-height:1}
-.hero h1{font-size:2.6rem;font-weight:800;letter-spacing:-.5px}
-.pill{background:var(--sun);color:#1d2a4d;border:3px solid var(--line);border-radius:99px;padding:2px 14px;font-weight:800}
-.bar{height:18px;background:var(--soft);border:3px solid var(--line);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--teal);transition:width .5s}
-.bar.weak i{background:var(--pri)}.bar.growing i{background:var(--sun)}.bar.strong i{background:var(--ok)}
-.avs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.av{font-size:2.2rem;background:var(--soft);border:3px solid var(--line);border-radius:16px;padding:4px 10px;cursor:pointer}.av.on{background:var(--sun);transform:scale(1.12)}
-input{font:inherit;font-size:1.3rem;padding:10px 14px;border:3px solid var(--line);border-radius:14px;width:100%;background:var(--card);color:var(--ink);text-align:center}
-.q{text-align:center}.q .qt{font-size:2.2rem;font-weight:800;margin:8px 0}
-.vis{background:var(--soft);border-radius:16px;padding:14px;margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:70px;font-size:2rem}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.opt{font:inherit;font-weight:800;font-size:1.7rem;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:14px 6px;cursor:pointer}
-.opt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
-.opt.good{background:var(--ok);color:#fff;animation:pop .4s}.opt.no{background:var(--bad);color:#fff;opacity:.55}
-@keyframes pop{50%{transform:scale(1.12)}}
-.lesson{background:#fff6d6;color:#1d2a4d;border:3px dashed #b88a00;border-radius:18px;padding:14px;margin-top:14px;text-align:center}
-.lesson .vis{background:#fff;color:#1d2a4d}
-.blk{display:inline-flex;gap:3px;align-items:flex-end;flex-wrap:wrap;max-width:270px;vertical-align:middle}
-.blk .t{width:10px;height:44px;background:var(--teal);border:2px solid #1d2a4d;border-radius:3px}
-.blk .o{width:10px;height:10px;background:var(--sun);border:2px solid #1d2a4d;border-radius:3px}.blk .h{width:44px;height:44px;background:#9b7bff;border:2px solid #1d2a4d;border-radius:4px}.av.gr{font-family:inherit;font-weight:800;font-size:1.1rem;color:var(--ink)}
-.op{font-size:2rem;font-weight:800}
-.grid{display:grid;gap:4px}.grid span{background:var(--pri);border:2px solid #1d2a4d;border-radius:50%;width:var(--d);height:var(--d)}
-.pie{width:120px;height:120px;border-radius:50%;border:3px solid #1d2a4d}
-.big{font-size:3.5rem}
-.sk{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:12px 0}
-.tag{font-size:.9rem;font-weight:800;border-radius:99px;padding:0 10px;border:2px solid var(--line)}
-.tag.weak{background:var(--pri);color:#fff}.tag.growing{background:var(--sun);color:#1d2a4d}.tag.strong{background:var(--ok);color:#fff}.tag.new{background:var(--soft)}
-.stars{font-size:3rem;letter-spacing:6px}
-.sd{display:grid;width:min(92vw,420px);margin:12px auto;border:5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.sc{font:inherit;font-weight:800;font-size:clamp(1.3rem,7vw,2rem);aspect-ratio:1;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0}.sc.fx{background:var(--soft)}.sc.sl{background:var(--sun);color:#1d2a4d}.sc.bd{background:#ffd0d0;color:#b3202a}.sc:focus-visible{outline:4px solid var(--sun);outline-offset:-4px}
-.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:14px 0}.scard{font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer}.scard:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.scard:focus-visible,summary:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
-.inv{display:flex;gap:12px;align-items:center;margin:10px 0}.inv .big{font-size:2.4rem}details{background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:800}details p{margin-top:8px}.card ul{padding-left:22px;margin:6px 0}.card li{margin:6px 0}.card p{line-height:1.5}
+h1,h2,h3{font-family:Lora,Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+h1{font-size:2.1rem}h2{font-size:1.6rem}h3{font-size:1.2rem;margin-bottom:6px}
+h1:focus,h2:focus{outline:none}
+a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}h1:focus,h2:focus{outline:none}
-#top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;border-bottom:3px solid var(--line)}
-#top .who{all:unset;display:flex;gap:10px;align-items:center;cursor:pointer;max-width:720px;margin:0 auto;width:100%;box-sizing:border-box}#top .who:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:3px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{flex:1;font:inherit;font-weight:800;font-size:.8rem;background:none;border:0;color:var(--ink);padding:6px 2px;min-height:56px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
-#tabs button span{font-size:1.5rem}#tabs [aria-current=page]{background:var(--sun);color:#1d2a4d}#tabs button:focus-visible{outline:4px solid var(--pri);outline-offset:-4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
+.card p{line-height:1.6}.card ul,.card ol{padding-left:22px;margin:8px 0}.card li{margin:6px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font:inherit;font-weight:600;background:var(--pri);color:var(--on-pri);border:1px solid var(--pri);border-radius:999px;padding:10px 22px;cursor:pointer;transition:transform .08s,opacity .15s}
+.btn:hover{opacity:.9}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.alt{background:var(--acc);border-color:var(--acc);color:#141413}.btn.teal{background:var(--blue);border-color:var(--blue);color:#141413}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn.ghost:hover{border-color:var(--ink)}
+.btn.full{width:100%}
+.iconbtn{font:inherit;font-weight:600;font-size:.9rem;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:4px 14px;cursor:pointer;white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}.center{text-align:center;justify-content:center}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.lead{color:var(--mute);margin:8px 0 18px}
+.hero{padding:6px 0 4px}.hero .big{font-size:3rem;line-height:1}
+.big{font-size:2.6rem;line-height:1.1}
+.pill{display:inline-flex;align-items:center;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:1px 12px;font-weight:600;font-size:.9rem}
+.bar{height:10px;background:var(--soft);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .5s}
+.bar.weak i{background:#c0583b}.bar.growing i{background:var(--sun)}.bar.strong i{background:var(--green)}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--soft);color:var(--ink)}
+.tag.weak{background:#f4d6d1;color:#5a1d14}.tag.growing{background:#f7ebc3;color:#4d3b00}.tag.strong{background:#dbe8cf;color:#1f3a14}
+small{color:var(--mute)}
+.sk{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;margin:14px 0}
+.avs{display:flex;gap:8px;flex-wrap:wrap}
+.av{font:inherit;font-size:2rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:4px 12px;min-height:52px;cursor:pointer}
+.av.gr{font-size:1rem;font-weight:600}.av.on{border:2px solid var(--ink);background:var(--soft)}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-height:48px}
+input:focus,select:focus{border-color:var(--ink)}
+select{width:auto}
+input[type=checkbox]{width:26px;height:26px;min-height:0;padding:0;accent-color:var(--acc)}
+.sw{display:flex;gap:12px;align-items:center;margin:10px 0;font-weight:500}
+.pwrow{display:flex;gap:8px}.pwrow input{flex:1}
+.auth{max-width:420px;margin:28px auto}.err{color:var(--bad);min-height:1.5em;margin:8px 0;font-weight:500}
+.q{text-align:center}.q .qt{font-size:1.9rem;margin:10px 0 14px}
+.vis{background:var(--soft);border-radius:12px;padding:14px;margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:70px;font-size:2rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{font:inherit;font-weight:600;font-size:1.5rem;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:14px;padding:16px 6px;min-height:64px;cursor:pointer}
+.opt:hover{background:var(--soft)}.opt:active{transform:scale(.98)}
+.opt.good{background:#d8e8c9;color:#141413;border:2px solid var(--green);animation:pop .4s}.opt.no{background:#f4d6d1;color:#141413;border-color:#c0583b;opacity:.75}
+@keyframes pop{50%{transform:scale(1.06)}}
+.lesson{background:#f5efe0;color:#141413;border:1px solid #e3d6b4;border-radius:14px;padding:16px;margin-top:14px;text-align:center}
+.lesson .vis{background:#fff;color:#141413}
+.blk{display:inline-flex;gap:3px;align-items:flex-end;flex-wrap:wrap;max-width:270px;vertical-align:middle}
+.blk .t{width:10px;height:44px;background:var(--blue);border:1px solid #141413;border-radius:3px}.blk .o{width:10px;height:10px;background:var(--acc);border:1px solid #141413;border-radius:3px}.blk .h{width:44px;height:44px;background:var(--green);border:1px solid #141413;border-radius:4px}
+.op{font-size:2rem;font-weight:700}
+.grid{display:grid;gap:4px}.grid span{background:var(--acc);border:1px solid #141413;border-radius:50%;width:var(--d);height:var(--d)}
+.pie{width:120px;height:120px;border-radius:50%;border:2px solid #141413}
+.stars{font-size:2.6rem;letter-spacing:6px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
+.scard{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;cursor:pointer;min-height:120px}
+.scard:hover{border-color:var(--ink)}.scard b{font-family:Lora,Georgia,serif;font-size:1.1rem}
+.inv{display:flex;gap:12px;align-items:center;margin:12px 0}.inv .big{font-size:2.2rem}
+details{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
+.cta{display:flex;gap:16px;align-items:center;width:100%;text-align:left;font:inherit;color:#141413;background:var(--acc);border:0;border-radius:18px;padding:20px;cursor:pointer;margin:6px 0 14px}.cta:active{transform:scale(.99)}
+.goal{display:flex;gap:16px;align-items:center}.ring{width:84px;height:84px;flex:none;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center}.ring b{background:var(--card);border-radius:50%;width:62px;height:62px;display:grid;place-items:center}
+.dots{display:flex;gap:8px;justify-content:center;margin:12px 0}.dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--ink);background:var(--card)}.dots i.on{background:var(--acc);border-color:var(--acc)}
+.sd{display:grid;width:min(92vw,420px);margin:12px auto;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.sc{position:relative;font:inherit;font-weight:600;font-size:clamp(1.3rem,7vw,2rem);aspect-ratio:1;border-style:solid;border-color:var(--ink);border-width:1px;background:var(--card);color:var(--ink);cursor:pointer;padding:0}
+.sc.fx{background:var(--soft)}.sc.sl{background:var(--sun);color:#141413}.sc.bd{background:#f4d6d1;color:#7a1a12}.sc.bd::after{content:"!";position:absolute;top:2px;right:6px;font-size:.9rem}
+.rt{width:100%;border-collapse:collapse}.rt th,.rt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--line)}
+.topin{display:flex;gap:8px;align-items:center;max-width:760px;margin:0 auto}
+#top .who{font:inherit;color:var(--ink);background:none;border:0;display:flex;gap:8px;align-items:center;cursor:pointer;flex:1;min-width:0;text-align:left;padding:0}
+#top .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync{font-size:.8rem;font-weight:600;color:var(--mute);white-space:nowrap}.sync.err{color:var(--bad)}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;font:inherit;font-weight:600;font-size:.75rem;background:none;border:0;color:var(--mute);padding:6px 2px;min-height:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+#tabs button span{font-size:1.4rem}#tabs [aria-current=page]{color:var(--ink);background:var(--soft);box-shadow:inset 0 3px 0 var(--acc)}
 body.hasnav #app{padding-bottom:100px}
-@media(min-width:900px){body.hasnav{padding-left:104px}#tabs{right:auto;top:0;width:96px;flex-direction:column;justify-content:flex-start;padding-top:70px;border-top:0;border-right:3px solid var(--line)}#tabs button{flex:0 0 auto;min-height:76px}}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#1d2a4d;color:#fff;border:3px solid #fff;border-radius:16px;padding:10px 16px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw}#toast.on{display:flex}
-dialog{border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);background:var(--card);color:var(--ink);width:min(92vw,420px);padding:20px;text-align:center;font:inherit}dialog::backdrop{background:rgba(10,15,34,.6)}
-.dots{display:flex;gap:8px;justify-content:center;margin:12px 0}.dots i{width:14px;height:14px;border-radius:50%;border:3px solid var(--line);background:var(--card)}.dots i.on{background:var(--pri)}
-.cta{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:#fff;background:var(--pri);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:16px;cursor:pointer;margin:6px 0 14px}.cta:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.cta:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-.goal{display:flex;gap:16px;align-items:center}.ring{width:84px;height:84px;flex:none;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center;border:3px solid var(--line)}.ring b{background:var(--card);border-radius:50%;width:60px;height:60px;display:grid;place-items:center}
-.sw{display:flex;gap:12px;align-items:center;margin:12px 0;font-weight:700}input[type=checkbox]{width:28px;height:28px;padding:0;accent-color:var(--pri)}
-select{font:inherit;min-height:48px;padding:6px 10px;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-.sc{position:relative}.sc.bd::after{content:"!";position:absolute;top:2px;right:6px;font-size:.9rem}
-.rt{width:100%;border-collapse:collapse}.rt th,.rt td{border-bottom:2px solid var(--line);padding:6px;text-align:left}
-@media print{#top,#tabs,.noprint,#toast{display:none!important}body{background:#fff;color:#000;padding:0!important}.card{box-shadow:none;break-inside:avoid}}
-small{opacity:.8}
-@media(max-width:480px){.sk{grid-template-columns:1fr}.hero h1{font-size:2rem}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:900px){body.hasnav{padding-left:104px}#tabs{right:auto;top:0;width:96px;flex-direction:column;justify-content:flex-start;padding-top:70px;border-top:0;border-right:1px solid var(--line)}#tabs button{flex:0 0 auto;min-height:76px}#tabs [aria-current=page]{box-shadow:inset 3px 0 0 var(--acc)}}
+@media(max-width:480px){.sk{grid-template-columns:1fr}h1{font-size:1.7rem}.opt{font-size:1.25rem}#top .bar{display:none}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw}#toast.on{display:flex}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);width:min(92vw,420px);padding:22px;font:inherit}dialog::backdrop{background:rgba(20,20,19,.55)}
+@media print{#top,#tabs,.noprint,#toast{display:none!important}body{background:#fff;color:#000;padding:0!important}.card{break-inside:avoid}}
 </style>
 </head>
 <body>
-<header id="top" hidden><button class="who" aria-label="Open my profile and settings"></button></header>
+<header id="top" hidden></header>
 <main id="app" tabindex="-1"></main>
 <nav id="tabs" aria-label="Main" hidden><button data-r="home"><span aria-hidden="true">🏠</span>Home</button><button data-r="learn"><span aria-hidden="true">📚</span>Learn</button><button data-r="fun"><span aria-hidden="true">🎲</span>Fun</button><button data-r="progress"><span aria-hidden="true">📈</span>Progress</button><button data-r="me"><span aria-hidden="true">👤</span>Me</button></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const T={add:{n:'Adding',e:'➕'},sub:{n:'Subtracting',e:'➖'},mul:{n:'Times Tables',e:'✖️'},frac:{n:'Fractions',e:'🍕'},pat:{n:'Patterns',e:'🔷'},word:{n:'Spelling',e:'🔤'},vow:{n:'Vowel Sounds',e:'🅰️'},dig:{n:'Digraphs',e:'🗣️'},sci:{n:'Science',e:'🔬'}};
 const AVS=['🦊','🐼','🦄','🐙','🐸','🚀'];
@@ -94,10 +117,12 @@ const K='learnquest_v1';
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const GR=['K','1','2','3','4','5'],LV=[1,1,2,3,4,5];
+const MAXL=[2,3,3,4,5,5],fl=g=>Math.max(1,LV[g]-3),ALL=Object.keys(T),GT=[['add','sub','pat','word','vow','sci'],['add','sub','pat','word','vow','dig','sci','frac'],['add','sub','pat','word','vow','dig','sci','frac'],ALL,ALL,ALL];
+const AV=()=>GT[S.grade==null?5:S.grade];
 const gname=i=>GR[i]==='K'?'Kinder':'Grade '+GR[i];
 const fresh=(g=0)=>({name:'',av:'🦊',grade:null,xp:0,placed:false,st:Object.fromEntries(Object.keys(T).map(k=>[k,{lvl:LV[g]||1,rec:[],run:0}]))});
 const KP='learnquest_players';
-function norm(s){if(!s||!s.st)return fresh();const f=fresh(s.grade||0);for(const k in T)if(!s.st[k])s.st[k]=f.st[k];s.hist=s.hist||[];s.read=s.read||{};s.name=String(s.name||'').replace(/[<>&"'`]/g,'');return s}
+function norm(s){if(!s||!s.st)return fresh();const f=fresh(s.grade||0);for(const k in T)if(!s.st[k])s.st[k]=f.st[k];s.hist=s.hist||[];s.read=s.read||{};s.name=String(s.name||'').replace(/[<>&"'`]/g,'');const g=s.grade==null?5:s.grade;for(const k in T){const q=s.st[k];q.lvl=Math.min(MAXL[g],Math.max(fl(g),q.lvl||1))}return s}
 function loadAll(){try{const a=JSON.parse(localStorage.getItem(KP));if(a&&a.list){a.cur=null;return a}}catch(e){}
  let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}return{cur:null,list:o&&o.st&&o.name?{[o.name.toLowerCase().replace(/[^a-z0-9]/g,'')||'player']:norm(o)}:{}}}
 function persist(){try{localStorage.setItem(KP,JSON.stringify(P))}catch(e){}}
@@ -111,8 +136,8 @@ const acc=t=>{const r=S.st[t].rec;return r.length?r.reduce((a,b)=>a+b,0)/r.lengt
 const status=t=>{const a=acc(t);if(a===null)return'new';if(a>=.8&&S.st[t].rec.length>=2)return'strong';return a>=.55?'growing':'weak'};
 const label={new:'Not tried',weak:'Needs practice',growing:'Getting there',strong:'Super strong!'};
 function record(t,ok){const s=S.st[t];s.rec.push(ok?1:0);if(s.rec.length>8)s.rec.shift();
- if(ok){s.run++;if(s.run>=2&&s.lvl<5){s.lvl++;s.run=0}}else{s.run=0;if(s.lvl>1&&s.rec.slice(-2).every(x=>!x))s.lvl--}}
-function weakest(){return Object.keys(T).sort((a,b)=>(acc(a)??.5)-(acc(b)??.5))}
+ if(ok){s.run++;if(s.run>=2&&s.lvl<MAXL[S.grade==null?5:S.grade]){s.lvl++;s.run=0}}else{s.run=0;if(s.lvl>fl(S.grade==null?5:S.grade)&&s.rec.slice(-2).every(x=>!x))s.lvl--}}
+function weakest(){return AV().slice().sort((a,b)=>(acc(a)??.5)-(acc(b)??.5))}
 
 /* ---------- visual helpers ---------- */
 const blocks=n=>`<span class="blk" aria-label="${n}">${'<i class="h"></i>'.repeat(Math.floor(n/100))}${'<i class="t"></i>'.repeat(Math.floor(n%100/10))}${'<i class="o"></i>'.repeat(n%10)}</span>`;
@@ -128,7 +153,7 @@ function patHard(l){if(l==4){const k=[2,3,4,5][R(0,3)],s=k*R(6,10),arr=[0,1,2,3]
  return{q:'What number comes next?',vis:arr.join(', ')+', ❓',ans:String(a),opts:numOpts(a),lesson:`Each number is <b>${r} times</b> the one before it.<div class="vis">${arr.join(' → ')} → ${a}</div>${arr[3]} × ${r} = <b>${a}</b>`}}
 const emo=(n,e)=>e.repeat(n);
 function numOpts(ans){const s=new Set([ans]);for(const d of shuf([1,-1,2,-2,10,-10,3,-3])){if(s.size>=4)break;if(ans+d>=0)s.add(ans+d)}return shuf([...s].map(String))}
-const pie=(n,d)=>`<div class="pie" role="img" aria-label="${n} of ${d} parts shaded" style="background:repeating-conic-gradient(#1d2a4d 0 3deg,transparent 0 ${360/d}deg),conic-gradient(#ff6b4a 0 ${n/d*360}deg,#ffe0d6 0)"></div>`;
+const pie=(n,d)=>`<div class="pie" role="img" aria-label="${n} of ${d} parts shaded" style="background:repeating-conic-gradient(#141413 0 3deg,transparent 0 ${360/d}deg),conic-gradient(#d97757 0 ${n/d*360}deg,#f4e1d8 0)"></div>`;
 const WORDS=[['🐱','cat'],['🐶','dog'],['🌞','sun'],['🐟','fish'],['🚗','car'],['🐸','frog'],['⭐','star'],['🍎','apple'],['🌳','tree'],['🏠','house'],['🐘','elephant'],['🍌','banana'],['🌈','rainbow'],['🦋','butterfly'],['🐑','sheep'],['🐴','horse'],['🦁','lion'],['🐢','turtle'],['🍕','pizza'],['🚌','bus'],['🌙','moon'],['🍓','strawberry'],['🚀','rocket']];
 function misspell(w){const o=new Set();let n=0;while(o.size<3&&n++<60){let a=w.split(''),i=R(0,a.length-2),m=R(0,2);
  if(m==0)[a[i],a[i+1]]=[a[i+1],a[i]];else if(m==1&&a.length>3)a.splice(i,1);else{const v='aeiou';const j=a.findIndex(c=>v.includes(c));a[j<0?0:j]=v[R(0,4)]}
@@ -225,9 +250,9 @@ function sci(l){const a=SC.filter(x=>x[0]==l),x=a[R(0,a.length-1)];
 
 /* ---------- sessions ---------- */
 function start(mode,topic){let queue;
- if(mode=='place')queue=shuf(Object.keys(T).flatMap(t=>[t,t]));
+ if(mode=='place')queue=shuf(AV().flatMap(t=>[t,t]));
  else if(topic)queue=Array(8).fill(topic);
- else{const w=weakest();queue=Array.from({length:8},()=>Math.random()<.65?w[R(0,3)]:w[R(0,8)])}
+ else{const w=weakest();queue=Array.from({length:8},()=>Math.random()<.65?w[R(0,Math.min(3,w.length-1))]:w[R(0,w.length-1)])}
  G={mode,topic,queue,i:0,right:0,stat:{}};next()}
 function next(){if(G.i>=G.queue.length)return finish();G.q=makeQ(G.queue[G.i]);G.tries=0;G.hinted=0;game();if(ST.auto)readQ()}
 function game(){const q=G.q,n=G.queue.length;
@@ -243,8 +268,8 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   if(G.tries==0){record(q.t,0);const s=G.stat[q.t]=G.stat[q.t]||0;G.stat[q.t]++;save()}
   G.tries++;beep(0);$('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;$('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
 function finish(){const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:1;
- S.xp+=st*5;if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();save();cloudSync();
- const ks=Object.keys(T),strong=ks.filter(k=>status(k)=='strong'),weak=ks.filter(k=>status(k)=='weak');
+ S.xp+=st*5;if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();save();cloudSync();logResult(G.mode,G.right,n);
+ const ks=AV(),strong=ks.filter(k=>status(k)=='strong'),weak=ks.filter(k=>status(k)=='weak');
  app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${G.mode=='place'?'Your Skill Map is ready!':'Mission complete!'}</h2>
  <p>${G.right} of ${n} right on the first try</p></div>
  ${strong.length?`<div class="card"><h3>💪 Your superpowers</h3><p>${strong.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:''}
@@ -269,29 +294,19 @@ function setup(step=0){ob=ob||{n:S.name||'',a:S.av||'🦊',g:S.grade};const can=
 function nextStep(s){if(s==0&&!(ob.n||'').trim()){toast('Type a name or nickname to continue.');return}setup(s+1)}
 function cancelSetup(){ob=null;back()}
 function finishSetup(){if(ob.g==null){toast('Pick your grade to continue.');return}
- const first=!P.cur,gi=ob.g;S.name=(ob.n||'').replace(/[<>&"'`]/g,'').trim()||'Explorer';S.av=ob.a;if(!P.cur)P.cur=uid(S.name);
+ const first=!S.name,gi=ob.g;S.name=(ob.n||'').replace(/[<>&"'`]/g,'').trim()||'Explorer';S.av=ob.a;if(!P.cur)P.cur=uid(S.name);
  if(S.grade!==gi){S.st=fresh(gi).st;S.placed=false;S.grade=gi}ob=null;save();cloudSync();
  history.replaceState({n:'home',a:[],d:history.state?.d||0},'','#home');CUR='home';home();
  if(first)ask('How to play 🎮','1. Answer questions to earn XP and level up.<br>2. If you miss one, a picture lesson helps you learn.<br>3. Questions get harder as you do well!',[["Let's play!"]])}
-function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();
+function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return CLOUD?authScreen():Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();
  const w=weakest()[0],n=S.day&&S.day.d==ymd(0)?S.day.n:0,pct=Math.min(100,n*10);
  app.innerHTML=`<div class="hero"><h1>${S.placed?`Hi ${S.name}! Ready to play?`:`Welcome ${S.name}!`}</h1></div>
  <div class="card goal"><div class="ring" style="--p:${pct}" role="img" aria-label="${n} of 10 questions today"><b>${Math.min(n,10)}/10</b></div><div><b>Today's goal</b><br>${n>=10?'🎉 Goal reached!':'Answer 10 questions'}<br><span class="pill">🔥 ${streakNow()} day streak</span></div></div>
- <button class="cta" onclick="${S.placed?"start('practice')":"start('place')"}"><span class="big" style="font-size:2.6rem">${S.placed?T[w].e:'🚀'}</span><span><b style="font-size:1.4rem">${S.placed?'Continue: '+T[w].n:'Start Explorer Quest'}</b><br>${S.placed?'A mission picked just for you':'18 quick questions to find your strengths'}</span></button>
+ <button class="cta" onclick="${S.placed?"start('practice')":"start('place')"}"><span class="big" style="font-size:2.6rem">${S.placed?T[w].e:'🚀'}</span><span><b style="font-size:1.4rem">${S.placed?'Continue: '+T[w].n:'Start Explorer Quest'}</b><br>${S.placed?'A mission picked just for you':`${AV().length*2} quick questions to find your strengths`}</span></button>
  <div class="sg"><button class="scard" onclick="nav('learn')"><span class="big">📚</span><b>My skills</b></button><button class="scard" onclick="nav('sudoku')"><span class="big">🧩</span><b>Sudoku</b></button>
  <button class="scard" onclick="nav('scientists')"><span class="big">🔭</span><b>Scientists</b><small>${SCN.filter(x=>rd()[x.n]).length}/${SCN.length} read</small></button><button class="scard" onclick="nav('progress')"><span class="big">📈</span><b>My progress</b></button></div>`}
 function fun(){app.innerHTML=`<h2>🎲 Fun Zone</h2><div class="sg"><button class="scard" onclick="nav('sudoku')"><span class="big">🧩</span><b>Sudoku</b><small>Puzzles with numbers or pictures</small></button><button class="scard" onclick="nav('scientists')"><span class="big">🔭</span><b>Meet Scientists</b><small>${SCN.filter(x=>rd()[x.n]).length} of ${SCN.length} read</small></button></div>`}
 function learn(){skills();app.querySelector('h2').textContent='📚 Learn';app.insertAdjacentHTML('afterbegin','<div class="row center"><button class="btn" onclick="start(\'practice\')">▶ Mission for me</button><button class="btn teal" onclick="start(\'place\')">🗺️ Explorer Quest</button></div>')}
-function me(){const sy=+localStorage.getItem('lq_sync')||0;
- app.innerHTML=`<h2>👤 Me</h2>
- <div class="card row between"><div class="row"><span class="big" style="font-size:3rem">${S.av}</span><div><b>${S.name}</b><br><small>${gname(S.grade)} · ${S.xp} XP</small></div></div><div class="row"><button class="btn ghost" onclick="nav('setup')">✏️ Edit</button><button class="btn ghost" onclick="logout()">👋 Switch player</button></div></div>
- <div class="card"><h3>Look and feel</h3>
- <div class="sk"><label for="s1">Theme</label><select id="s1" onchange="setS('theme',this.value)">${[['auto','Match my device'],['light','Light'],['dark','Dark']].map(o=>`<option value="${o[0]}" ${ST.theme==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
- <div class="sk"><label for="s2">Text size</label><select id="s2" onchange="setS('size',this.value)">${[[1,'Normal'],[1.15,'Large'],[1.3,'Extra large']].map(o=>`<option value="${o[0]}" ${ST.size==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
- ${[['font','Easy-to-read font'],['hc','High contrast'],['rm','Reduce motion'],['snd','Sound effects'],['auto','Read questions aloud automatically']].map(o=>`<label class="sw"><input type="checkbox" role="switch" ${ST[o[0]]?'checked':''} onchange="setS('${o[0]}',this.checked?1:0)"> ${o[1]}</label>`).join('')}</div>
- <div class="card"><h3>More</h3><div class="row"><button class="btn ghost" onclick="nav('report','${P.cur}')">📄 My report</button><button class="btn ghost" onclick="nav('grown')">👨‍👩‍👧 Grown-ups</button><button class="btn ghost" onclick="reset()">♻️ Reset progress</button>${DEF?'<button class="btn teal" onclick="install()">📲 Install app</button>':''}</div>
- <p style="margin-top:10px"><small>${sy?'Last saved to GitHub: '+new Date(sy).toLocaleString():'Saved on this device. Grown-ups can turn on GitHub saving.'}${navigator.onLine?'':' You are offline.'}</small></p>
- <p><small>iPhone or iPad: tap Share, then Add to Home Screen to install.</small></p></div>`}
 async function install(){DEF.prompt();await DEF.userChoice;DEF=null;me()}
 function skills(){const ks=weakest();
  app.innerHTML=`<div class="row between"><h2>My Skill Map</h2><span></span></div>
@@ -307,8 +322,8 @@ function progress(){const h=S.hist||[],g=h.filter(x=>x.m!='sudoku'),pc=x=>Math.r
  const sd=h.filter(x=>x.m=='sudoku').length;
  app.innerHTML=`<div class="row between"><h2>My Progress</h2><span></span></div>
  ${g.length||sd?`<div class="row center" style="margin-top:12px"><div class="card center" style="flex:1;margin:0"><div class="big">${g.length}</div><small>games</small></div><div class="card center" style="flex:1;margin:0"><div class="big">${avg}%</div><small>average</small></div><div class="card center" style="flex:1;margin:0"><div class="big">${best}%</div><small>best</small></div></div>
- <div class="card"><h3>Scores over time</h3>${pts.length?`<svg viewBox="0 0 300 80" width="100%" role="img" aria-label="Score chart"><line x1="0" y1="72" x2="300" y2="72" stroke="currentColor" opacity=".3"/><polyline fill="none" stroke="#19b6a6" stroke-width="4" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#ff6b4a" stroke="#1d2a4d" stroke-width="2"/>`).join('')}</svg>`:'<p>No games yet.</p>'}<p><b>${tr}</b></p></div>
- <div class="card"><h3>Where I am now</h3><div class="row">${Object.keys(T).map(k=>`<span class="tag ${status(k)}">${T[k].e} ${T[k].n} · Lv ${S.st[k].lvl}</span>`).join('')}</div></div>
+ <div class="card"><h3>Scores over time</h3>${pts.length?`<svg viewBox="0 0 300 80" width="100%" role="img" aria-label="Score chart"><line x1="0" y1="72" x2="300" y2="72" stroke="currentColor" opacity=".3"/><polyline fill="none" stroke="#19b6a6" stroke-width="4" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#d97757" stroke="#141413" stroke-width="2"/>`).join('')}</svg>`:'<p>No games yet.</p>'}<p><b>${tr}</b></p></div>
+ <div class="card"><h3>Where I am now</h3><div class="row">${AV().map(k=>`<span class="tag ${status(k)}">${T[k].e} ${T[k].n} · Lv ${S.st[k].lvl}</span>`).join('')}</div></div>
  <div class="card"><h3>Past games</h3>${h.slice(-10).reverse().map(x=>`<div class="sk" style="margin:8px 0"><div><b>${MODE[x.m]||x.m}</b><br><small>${new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></div>${x.m=='sudoku'?'<div>🎉 Puzzle solved!</div>':`<div><b>${x.r}/${x.n}</b><div class="bar"><i style="width:${pc(x)}%"></i></div></div>`}</div>`).join('')}</div>`
  :'<div class="card center"><div class="big">📭</div><p>No games yet. Play a mission and your scores will show up here!</p><p style="margin-top:12px"><button class="btn" onclick="start(\'practice\')">▶ Start mission</button></p></div>'}`}
 
@@ -324,7 +339,7 @@ function sdBad(r,c){const{N,br,bc,g}=SD,v=g[r][c];if(!v)return false;
  const r0=r-r%br,c0=c-c%bc;for(let i=0;i<br;i++)for(let j=0;j<bc;j++)if((r0+i!=r||c0+j!=c)&&g[r0+i][c0+j]==v)return true;return false}
 function sdRender(){const{N,br,bc,g,fix,sel}=SD,d=v=>v?(SD.sym?SY[v-1]:v):'';
  const done=g.every((row,r)=>row.every((v,c)=>v&&!sdBad(r,c)));
- if(done&&!SD.won){SD.won=1;S.xp+=30;(S.hist=S.hist||[]).push({t:Date.now(),m:'sudoku',r:1,n:1});save();cloudSync()}
+ if(done&&!SD.won){SD.won=1;S.xp+=30;(S.hist=S.hist||[]).push({t:Date.now(),m:'sudoku',r:1,n:1});save();cloudSync();logResult('sudoku',1,1)}
  app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="back()" aria-label="Back">← Back</button><h2>🧩 Sudoku</h2><button class="btn ghost" onclick="SD.sym=!SD.sym;sdRender()" aria-label="Switch numbers and pictures">${SD.sym?'🔢':'🍎'}</button></div>
  <p class="center" style="margin-top:8px">Fill every box so each <b>row</b>, <b>column</b> and <b>${br}×${bc} box</b> has ${SD.sym?'each picture':'each number'} from 1 to ${N} just once.</p>
  <div class="sd" style="grid-template-columns:repeat(${N},1fr)">${g.map((row,r)=>row.map((v,c)=>`<button class="sc${fix[r][c]?' fx':''}${sel&&sel[0]==r&&sel[1]==c?' sl':''}${sdBad(r,c)?' bd':''}" style="border-right-width:${(c+1)%bc==0&&c<N-1?5:1}px;border-bottom-width:${(r+1)%br==0&&r<N-1?5:1}px" onclick="sdSel(${r},${c})" aria-label="row ${r+1} column ${c+1}, ${v?'value '+v:'empty'}${fix[r][c]?', given':''}${sdBad(r,c)?', repeat':''}">${d(v)}</button>`).join('')).join('')}</div>
@@ -413,29 +428,66 @@ function speak(i){const x=SCN[i];if(!window.speechSynthesis)return toast('Read-a
 const uid=n=>{let b=(n.toLowerCase().replace(/[^a-z0-9]/g,'')||'player'),i=b,k=2;while(P.list[i])i=b+k++;return i};
 function pickP(id){P.cur=id;S=P.list[id]=norm(P.list[id]);save();home()}
 function newP(){P.cur=null;S=fresh();setup()}
-function logout(){save();cloudSync();P.cur=null;S=fresh();persist();home()}
+
 function players(){const ids=Object.keys(P.list);
  app.innerHTML=`<span class="nc" hidden></span><div class="hero"><div class="big">👋</div><h1>Who's playing?</h1></div>
  <div class="sg">${ids.map(id=>{const p=P.list[id];return`<button class="scard" onclick="pickP('${id}')"><span class="big">${p.av||'🙂'}</span><b>${p.name}</b><small>${p.grade!=null?gname(p.grade):''} · ${p.xp||0} XP</small></button>`}).join('')}
  <button class="scard" onclick="newP()"><span class="big">➕</span><b>New player</b></button></div>
  <p class="center"><small><a href="#" onclick="nav('grown');return false" style="color:inherit">Grown-ups</a></small></p>`}
-const LC=typeof location=='undefined'?{hostname:'',pathname:'/'}:location;
-function cfg(){let c={};try{c=JSON.parse(localStorage.getItem('lq_cfg'))||{}}catch(e){}const h=LC.hostname.endsWith('github.io');
- return{owner:c.owner||(h?LC.hostname.split('.')[0]:''),repo:c.repo||(h?LC.pathname.split('/')[1]||'':''),token:c.token||''}}
-function merge(rem){let n=0;for(const id in rem){const r=rem[id];if(!r||!r.st)continue;
- if(!P.list[id]||(r.u||0)>(P.list[id].u||0)){P.list[id]=norm(r);if(id===P.cur)S=P.list[id];n++}}return n}
-const API=c=>`https://api.github.com/repos/${c.owner}/${c.repo}/contents/data/players.json`;
-async function getRemote(c,tok){const H={Accept:'application/vnd.github+json'};if(tok)H.Authorization='Bearer '+tok;
- const r=await fetch(API(c),{headers:H,cache:'no-store'});if(r.status==404)return{sha:null,players:{}};if(!r.ok)throw new Error(r.status);
- const j=await r.json();return{sha:j.sha,players:JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))) ).players||{}}}
-async function cloudPull(){const c=cfg();if(!c.owner||!c.repo)return 0;try{const r=await getRemote(c,'');const n=merge(r.players);if(n)persist();return n}catch(e){return 0}}
-async function cloudSync(){const c=cfg(),say=t=>{const e=$('pm');if(e)e.textContent=t};if(!c.token){say('Add a token first.');return}
- say('Saving...');try{const r=await getRemote(c,c.token);merge(r.players);persist();
-  const body={message:'LearnQuest progress update',content:btoa(unescape(encodeURIComponent(JSON.stringify({players:P.list})))),...(r.sha?{sha:r.sha}:{})};
-  const w=await fetch(API(c),{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token},body:JSON.stringify(body)});
-  if(!w.ok)throw new Error(w.status);localStorage.setItem('lq_sync',Date.now());say('✅ Saved to GitHub at '+new Date().toLocaleTimeString())}catch(e){say('Could not save ('+e.message+'). Check the owner, repo and token.')}}
-function saveCfg(){const c={owner:$('co').value.trim(),repo:$('cr').value.trim(),token:$('ct').value.trim()};
- try{localStorage.setItem('lq_cfg',JSON.stringify(c))}catch(e){}$('pm').textContent='Settings saved on this device.'}
+/* ---------- Supabase accounts ---------- */
+const SB_URL='',SB_KEY='';   // Paste your Supabase Project URL and anon (public) key here. Never use the service_role key.
+const CLOUD=!!(SB_URL&&SB_KEY);
+let SB=null,USER=null,SYNC={s:'off'},syncT;
+function sbInit(){try{if(CLOUD&&window.supabase)SB=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){SB=null}}
+function setSync(s){SYNC={s,t:Date.now()};if(s=='ok')try{localStorage.setItem('lq_sync',Date.now())}catch(e){}
+ const e=$('sync');if(e){e.textContent=s=='ok'?'☁️ Saved':s=='busy'?'☁️ Saving…':'⚠️ Not saved';e.className='sync '+s}}
+function wsList(){const w=[],g=[];AV().forEach(k=>{const t=status(k);if(t=='weak')w.push(k);if(t=='strong')g.push(k)});return{w,g}}
+function cloudSync(){if(!SB||!USER||!P.cur)return;clearTimeout(syncT);setSync('busy');syncT=setTimeout(pushRemote,700)}
+async function pushRemote(){if(!SB||!USER||!S.name)return;const{w,g}=wsList();
+ const{error}=await SB.from('profiles').upsert({id:USER.id,nickname:S.name,avatar:S.av,grade:S.grade,xp:S.xp,strengths:g,weaknesses:w,progress:S,updated_at:new Date().toISOString()});
+ setSync(error?'err':'ok');if(error&&!pushRemote.w){pushRemote.w=1;toast('Could not save to your account yet. We will try again.')}}
+async function saveNow(){await pushRemote();toast(SYNC.s=='ok'?'✅ Saved to your account':'Could not save. Check your internet.')}
+function logResult(mode,right,total){if(SB&&USER)SB.from('game_results').insert({mode,correct:right,total}).then(()=>{},()=>{})}
+async function authStart(){const{data}=await SB.auth.getSession();if(data&&data.session){USER=data.session.user;await loadRemote()}
+ SB.auth.onAuthStateChange((ev,ses)=>{if(ev=='PASSWORD_RECOVERY'){USER=ses&&ses.user;recoverScreen()}})}
+async function loadRemote(){P.cur=USER.id;const old=P.list[USER.id];
+ try{const{data,error}=await SB.from('profiles').select('progress,nickname,avatar,grade,xp').eq('id',USER.id).maybeSingle();if(error)throw error;
+  if(data&&data.progress&&data.progress.st)S=P.list[USER.id]=norm(data.progress);
+  else if(data)S=P.list[USER.id]=norm({name:data.nickname,av:data.avatar,grade:data.grade,xp:data.xp,st:{}});
+  else S=P.list[USER.id]=old&&old.name?norm(old):fresh();setSync('ok')}
+ catch(e){S=P.list[USER.id]=old?norm(old):fresh();setSync('err')}persist()}
+const nice=m=>/invalid login/i.test(m)?'That email or password is not right.':/already|exists/i.test(m)?'There is already an account with that email. Try logging in.':/rate|too many/i.test(m)?'Too many tries. Please wait a minute.':/network|fetch/i.test(m)?'No internet connection. Please try again.':m;
+function authScreen(mode='in',msg=''){const up=mode=='up';
+ app.innerHTML=`<span class="nc" hidden></span><div class="auth"><p class="eyebrow">LearnQuest</p><h1>${up?'Create your account':'Welcome back'}</h1>
+ <p class="lead">${up?'Use your email to make an account and start playing right away.':'Log in to keep learning where you left off.'}</p>
+ ${SB?'':'<p class="err" role="alert">We cannot reach the account service. Check your internet connection and reload.</p>'}
+ <form onsubmit="doAuth(event,'${mode}')" novalidate><label for="em">Email</label><input id="em" type="email" autocomplete="email" inputmode="email">
+ <label for="pw">Password</label><div class="pwrow"><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}"><button type="button" class="btn ghost" onclick="togglePw(this)" aria-pressed="false">Show</button></div>
+ <p id="aerr" class="err" role="alert">${msg}</p><button class="btn full" id="abtn" type="submit">${up?'Create account':'Log in'}</button></form>
+ <p class="center" style="margin-top:16px">${up?'Already have an account?':'New here?'} <a href="#" onclick="authScreen('${up?'in':'up'}');return false">${up?'Log in':'Create an account'}</a></p>
+ ${up?'':'<p class="center" style="margin-top:8px"><a href="#" onclick="forgot();return false">Forgot your password?</a></p>'}
+ <p class="center" style="margin-top:16px"><small>Kids under 13: a parent or guardian should create the account.</small></p></div>`}
+function togglePw(b){const i=$('pw'),s=i.type=='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-pressed',s)}
+async function doAuth(e,mode){e.preventDefault();if(!SB)return;const em=$('em').value.trim(),pw=$('pw').value,er=$('aerr'),b=$('abtn');er.textContent='';
+ if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Please enter a valid email address.';$('em').focus();return}
+ if(pw.length<6){er.textContent='Your password needs at least 6 characters.';$('pw').focus();return}
+ b.disabled=true;b.textContent='One moment…';let r;
+ try{r=mode=='up'?await SB.auth.signUp({email:em,password:pw}):await SB.auth.signInWithPassword({email:em,password:pw})}catch(x){r={error:{message:'network'}}}
+ b.disabled=false;b.textContent=mode=='up'?'Create account':'Log in';if(r.error){er.textContent=nice(r.error.message);return}
+ let ses=r.data&&r.data.session;
+ if(!ses&&mode=='up'){const l=await SB.auth.signInWithPassword({email:em,password:pw});ses=l.data&&l.data.session;
+  if(!ses){er.textContent='Your account was created, but Supabase still asks for email confirmation. A grown-up must turn off "Confirm email" in Supabase (Authentication, Sign In / Providers, Email).';return}}
+ if(!ses){er.textContent='Could not log in. Please try again.';return}
+ USER=ses.user;await loadRemote();history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home()}
+async function forgot(){const em=($('em')||{}).value;if(!/^\S+@\S+\.\S+$/.test(em||'')){$('aerr').textContent='Type your email above first, then tap Forgot password.';return}
+ const{error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('aerr').textContent=error?nice(error.message):'Check your email for a link to choose a new password.'}
+function recoverScreen(){app.innerHTML=`<span class="nc" hidden></span><div class="auth"><h1>Choose a new password</h1><form onsubmit="doRecover(event)" novalidate><label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password"><p id="aerr" class="err" role="alert"></p><button class="btn full" type="submit">Save new password</button></form></div>`}
+async function doRecover(e){e.preventDefault();const pw=$('pw').value;if(pw.length<6){$('aerr').textContent='Your password needs at least 6 characters.';return}
+ const{error}=await SB.auth.updateUser({password:pw});if(error){$('aerr').textContent=nice(error.message);return}await loadRemote();history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home();toast('✅ Password changed')}
+async function logout(){if(await ask('Log out?',USER?'Your progress is saved to your account.':'Your progress stays on this device.',[['Log out'],['Stay logged in','ghost']])!==0)return;
+ if(SB&&USER){clearTimeout(syncT);await pushRemote();try{await SB.auth.signOut()}catch(e){}USER=null;P={cur:null,list:{}};S=fresh()}else{save();P.cur=null;S=fresh()}
+ persist();SYNC={s:'off'};history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home()}
+function tab(n){history.replaceState({n,a:[],d:history.state?.d||0},'','#'+n);draw({n,a:[]})}
 /* ---------- UX layer: settings, dialogs, navigation, grown-ups ---------- */
 let ST={theme:'auto',size:1,font:0,hc:0,rm:0,snd:1,auto:0},CUR='home',DEF=null,lastH='',tt,AC;
 try{Object.assign(ST,JSON.parse(localStorage.getItem('lq_set')||'{}'))}catch(e){}
@@ -452,15 +504,49 @@ function say(t){if(!window.speechSynthesis)return toast('Read-aloud is not avail
 const plain=h=>String(h).replace(/<[^>]*>/g,' ');
 function readQ(){say(plain(G.q.q)+'. Choices: '+G.q.opts.join(', '))}
 function beep(k){if(!ST.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=[200,520,780][k];g.gain.value=.06;o.start();o.stop(AC.currentTime+.15)}catch(e){}}
-const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>me(),scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills()};
+const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills()};
 const TAB={home:'home',learn:'learn',skills:'learn',fun:'fun',scientists:'fun',scPage:'fun',sudoku:'fun',progress:'progress',report:'progress',me:'me',setup:'me',grown:'me'};
 function nav(n,...a){const d=(history.state?.d||0)+1;history.pushState({n,a,d},'','#'+n+(a.length?'/'+a.join('/'):''));draw({n,a})}
 function draw(s){CUR=s.n;(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
 function back(){history.state&&history.state.d>0?history.back():nav('home')}
 function afterRender(){const on=!!P.cur&&!app.querySelector('.nc');$('tabs').hidden=!on;$('top').hidden=!on;document.body.classList.toggle('hasnav',on);
- if(on){$('top').firstElementChild.innerHTML=`<span style="font-size:1.8rem">${S.av}</span><b>${S.name}</b><span class="pill">Lv ${Math.floor(S.xp/100)+1}</span><span class="bar" style="flex:1;height:14px"><i style="width:${S.xp%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span>`;
+ if(on){const d=history.state&&history.state.d>0,sy=SYNC.s;
+  $('top').innerHTML=`<div class="topin">${d?'<button class="iconbtn" onclick="back()" aria-label="Go back">← Back</button>':''}<button class="who" onclick="nav('me')" aria-label="Open my profile and settings"><span style="font-size:1.5rem">${S.av}</span><b>${S.name}</b><span class="pill">Lv ${Math.floor(S.xp/100)+1}</span><span class="bar" style="flex:1;min-width:40px"><i style="width:${S.xp%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span></button>${CLOUD?`<span id="sync" class="sync ${sy}" role="status">${sy=='ok'?'☁️ Saved':sy=='busy'?'☁️ Saving…':sy=='err'?'⚠️ Not saved':''}</span>`:''}<button class="iconbtn" onclick="logout()">Log out</button></div>`;
   $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.r==TAB[CUR]?'page':'false'))}
  const h=app.querySelector('h1,h2'),t=h?h.textContent:'';if(t&&t!==lastH){lastH=t;scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}}
+let pe=null;
+function pdirty(){const b=$('psave');if(b)b.disabled=!((pe.n||'').trim()&&(pe.n!==S.name||pe.a!==S.av||pe.g!==S.grade))}
+function pickAv(b,a){document.querySelectorAll('.pav').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');pe.a=a;pdirty()}
+async function saveProfile(){const n=(pe.n||'').replace(/[<>&"'`]/g,'').trim();if(!n){toast('Please type a name.');return}
+ if(pe.g!==S.grade){if(await ask('Change grade?','Your skill levels will restart for '+gname(pe.g)+'. Your XP, badges and past games stay.',[['Change grade'],['Cancel','ghost']])!==0)return;S.st=fresh(pe.g).st;S.placed=false;S.grade=pe.g}
+ S.name=n;S.av=pe.a;pe=null;save();cloudSync();me();toast('✅ Changes saved')}
+function me(){pe=pe||{n:S.name,a:S.av,g:S.grade};const sy=+localStorage.getItem('lq_sync')||0;
+ app.innerHTML=`<h2>My profile</h2>
+ <div class="card"><h3>About me</h3><label for="pn">Name or nickname</label><input id="pn" maxlength="14" value="${pe.n}" oninput="pe.n=this.value;pdirty()" autocomplete="off">
+ <label>Buddy</label><div class="avs">${AVS.map(a=>`<button class="av pav ${a==pe.a?'on':''}" aria-pressed="${a==pe.a}" aria-label="Buddy ${a}" onclick="pickAv(this,'${a}')">${a}</button>`).join('')}</div>
+ <label for="pg">Grade</label><select id="pg" onchange="pe.g=+this.value;pdirty()">${GR.map((g,i)=>`<option value="${i}" ${i===pe.g?'selected':''}>${gname(i)}</option>`).join('')}</select>
+ <p class="row" style="margin-top:16px"><button class="btn" id="psave" onclick="saveProfile()" disabled>Save changes</button><button class="btn ghost" onclick="pe=null;me()">Cancel</button></p></div>
+ <div class="card"><h3>Look and feel</h3><p><small>These save automatically.</small></p>
+ <div class="sk"><label for="s1" style="margin:0">Theme</label><select id="s1" onchange="setS('theme',this.value)">${[['auto','Match my device'],['light','Light'],['dark','Dark']].map(o=>`<option value="${o[0]}" ${ST.theme==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+ <div class="sk"><label for="s2" style="margin:0">Text size</label><select id="s2" onchange="setS('size',this.value)">${[[1,'Normal'],[1.15,'Large'],[1.3,'Extra large']].map(o=>`<option value="${o[0]}" ${ST.size==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+ ${[['font','Easy-to-read font'],['hc','High contrast'],['rm','Reduce motion'],['snd','Sound effects'],['auto','Read questions aloud automatically']].map(o=>`<label class="sw"><input type="checkbox" role="switch" ${ST[o[0]]?'checked':''} onchange="setS('${o[0]}',this.checked?1:0)"> ${o[1]}</label>`).join('')}</div>
+ <div class="card"><h3>Account</h3><p>${USER?`Signed in as <b>${USER.email}</b>`:'Playing on this device'}</p><p><small>${sy&&CLOUD?'Last saved '+new Date(sy).toLocaleString():'Saved on this device.'}${navigator.onLine?'':' You are offline.'}</small></p>
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="logout()">Log out</button><button class="btn ghost" onclick="nav('report','${P.cur}')">My report</button><button class="btn ghost" onclick="nav('grown')">Grown-ups</button><button class="btn ghost" onclick="reset()">Reset progress</button>${DEF?'<button class="btn teal" onclick="install()">Install app</button>':''}</div>
+ <p style="margin-top:10px"><small>iPhone or iPad: tap Share, then Add to Home Screen to install.</small></p></div>`}
+async function grown(){if(!await pinGate()){back();return}const sy=+localStorage.getItem('lq_sync')||0;
+ app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="back()">← Back</button><h2>Grown-ups</h2><span></span></div>
+ <div class="card"><h3>Account and saving</h3><p>${USER?`Signed in as <b>${USER.email}</b>. Progress saves to your account after every game.`:'Progress is saved on this device only.'}</p><p><small>${sy?'Last saved '+new Date(sy).toLocaleString():'Not saved yet.'}</small></p>${USER?'<p style="margin-top:10px"><button class="btn teal" onclick="saveNow()">Save now</button></p>':''}</div>
+ <div class="card"><h3>Progress report</h3><p><button class="btn ghost" onclick="nav('report','${P.cur}')">View and print the report</button></p></div>
+ <div class="card"><h3>PIN</h3><p><button class="btn ghost" onclick="localStorage.removeItem('lq_pin');toast('PIN cleared. You will make a new one next time.')">Change PIN</button></p></div>
+ <div class="card"><h3>Privacy</h3><p>Nickname, buddy, grade and scores are stored in your Supabase project and protected by login. Use a nickname instead of a full name. If a child is under 13, a parent should create the account.</p></div>`}
+async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
+ history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
+ addEventListener('offline',()=>toast('You are offline. Progress is saved on this device.'));addEventListener('online',()=>{if(P.cur)cloudSync()});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e});
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.r)};
+ if(SB){try{await authStart()}catch(e){}}
+ draw({n:'home',a:[]})}
 async function pause(){if($('dlg').open)return;const i=await ask('Paused ⏸️','Take a break! Your answers so far are saved.',[['▶ Resume'],['🔄 Restart','alt'],['Leave game','ghost']]);if(i==1)start(G.mode,G.topic);else if(i==2)nav('home')}
 function hint(){const o=[...app.querySelectorAll('.opt')].filter(b=>!b.disabled&&b.textContent!==G.q.ans);if(o.length<2||G.hinted)return toast('No more hints for this question.');
  G.hinted=1;G.tries++;shuf(o).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add('no');b.textContent='✗ '+b.textContent});toast('💡 Two wrong answers are crossed out!')}
@@ -479,16 +565,7 @@ async function pinGate(){const pin=localStorage.getItem('lq_pin');
   if(i==0){if(btoa(ask.v||'')===pin)return true;toast('That PIN is not right.');continue}
   if(i==1){const a=R(6,9),b=R(6,9);if(await ask('Grown-up check',`What is ${a} × ${b}?`,[['Check'],['Cancel','ghost']],'num')===0&&+ask.v===a*b){localStorage.removeItem('lq_pin');return pinGate()}return false}
   return false}}
-async function grown(){if(!await pinGate()){back();return}const c=cfg(),sy=+localStorage.getItem('lq_sync')||0;
- app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="back()">← Back</button><h2>👨‍👩‍👧 Grown-ups</h2><span></span></div>
- <div class="card"><h3>📄 Player reports</h3>${Object.keys(P.list).map(id=>`<div class="sk" style="margin:8px 0"><b>${P.list[id].av} ${P.list[id].name}</b><button class="btn ghost" onclick="nav('report','${id}')">View and print</button></div>`).join('')||'<p>No players yet.</p>'}</div>
- <div class="card"><h3>☁️ Save progress to GitHub</h3><p>Progress is saved to <b>data/players.json</b> in your repo after every game, so it is not lost and any device can load it.</p>
- <ol><li>On github.com open Settings, then Developer settings, then Personal access tokens, then Fine-grained tokens.</li><li>Generate a new token. Under Repository access choose Only select repositories and pick this repo.</li><li>Under Repository permissions set <b>Contents</b> to Read and write.</li><li>Copy the token and paste it below, on a grown-up's device only.</li></ol>
- <label for="co">GitHub username</label><input id="co" value="${c.owner}"><label for="cr">Repository name</label><input id="cr" value="${c.repo}"><label for="ct">Token</label><input id="ct" type="password" value="${c.token}" autocomplete="off">
- <p class="center" style="margin-top:14px"><button class="btn" onclick="saveCfg()">Save settings</button> <button class="btn teal" onclick="saveCfg();cloudSync()">☁️ Sync now</button></p><p id="pm" class="center" role="status">${sy?'Last saved '+new Date(sy).toLocaleString():'Not saved yet.'}</p></div>
- <div class="card"><h3>🔐 PIN</h3><p><button class="btn ghost" onclick="localStorage.removeItem('lq_pin');toast('PIN cleared. You will make a new one next time.')">Change PIN</button></p></div>
- <div class="card"><h3>🔒 Privacy</h3><p>If the repo is public, anyone can read the saved names, pictures and scores. Use nicknames, not full names. Never put the token inside index.html.</p></div>`}
-function report(id){const p=P.list[id]||S,ks=Object.keys(T),ac=k=>{const r=p.st[k].rec;return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length*100):null},h=p.hist||[],g=h.filter(x=>x.m!='sudoku'),
+function report(id){const p=P.list[id]||S,ks=GT[p.grade==null?5:p.grade],ac=k=>{const r=p.st[k].rec;return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length*100):null},h=p.hist||[],g=h.filter(x=>x.m!='sudoku'),
  avg=g.length?Math.round(g.reduce((a,x)=>a+x.r/x.n*100,0)/g.length):0,st=k=>{const a=ac(k);return a===null?'Not tried':a>=80?'Strong':a>=55?'Getting there':'Needs practice'};
  app.innerHTML=`<div class="row between noprint"><button class="btn ghost" onclick="back()">← Back</button><button class="btn" onclick="print()">🖨️ Print</button></div>
  <div class="card"><h2>${p.av} ${p.name}: progress report</h2><p>${gname(p.grade)} · Level ${Math.floor((p.xp||0)/100)+1} · ${p.xp||0} XP · ${new Date().toLocaleDateString()}</p><p>Games played: ${g.length} · Average score: ${avg}% · Sudoku solved: ${h.filter(x=>x.m=='sudoku').length} · Scientists read: ${Object.keys(p.read||{}).length}/${SCN.length}</p></div>
@@ -497,13 +574,6 @@ function report(id){const p=P.list[id]||S,ks=Object.keys(T),ac=k=>{const r=p.st[
 async function reset(){if(await ask('Reset progress?','This erases all of '+S.name+'’s scores and levels on this device.',[['Yes, reset','alt'],['Keep my progress','ghost']])!==0)return;
  const bak=JSON.stringify(S),f=fresh(S.grade||0);Object.assign(S,{xp:0,placed:false,st:f.st,hist:[],read:{},streak:0,day:null});save();cloudSync();home();
  toast('Progress reset.','Undo',()=>{Object.assign(S,JSON.parse(bak));save();cloudSync();home()})}
-function init(){applySet();new MutationObserver(afterRender).observe(app,{childList:true});
- history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
- addEventListener('offline',()=>toast('You are offline. Progress is saved on this device.'));addEventListener('online',()=>{if(P.cur)cloudSync()});
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e});
- if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
- $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)nav(b.dataset.r)};$('top').onclick=()=>nav('me');
- draw({n:'home',a:[]});cloudPull().then(n=>{if(n&&!P.cur)home()})}
 
 init();
 </script>
