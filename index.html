@@ -59,6 +59,7 @@ select{width:auto}
 input[type=checkbox]{width:26px;height:26px;min-height:0;padding:0;accent-color:var(--acc)}
 .sw{display:flex;gap:12px;align-items:center;margin:10px 0;font-weight:500}
 .pwrow{display:flex;gap:8px}.pwrow input{flex:1}
+.diag{font-size:.9rem;font-weight:500;margin:0 0 12px}.okc{color:var(--ok)}.badc{color:var(--bad)}
 .auth{max-width:420px;margin:28px auto}.err{color:var(--bad);min-height:1.5em;margin:8px 0;font-weight:500}
 .q{text-align:center}.q .qt{font-size:1.9rem;margin:10px 0 14px}
 .vis{background:var(--soft);border-radius:12px;padding:14px;margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:70px;font-size:2rem}
@@ -109,6 +110,7 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);co
 <nav id="tabs" aria-label="Main" hidden><button data-r="home"><span aria-hidden="true">🏠</span>Home</button><button data-r="learn"><span aria-hidden="true">📚</span>Learn</button><button data-r="fun"><span aria-hidden="true">🎲</span>Fun</button><button data-r="progress"><span aria-hidden="true">📈</span>Progress</button><button data-r="me"><span aria-hidden="true">👤</span>Me</button></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>addEventListener("error",function(e){var m=document.getElementById("app");if(m&&!m.innerHTML)m.innerHTML='<p style="padding:24px;font-family:sans-serif">LearnQuest could not start: '+(e.message||"script error")+'. Please reload, or check index.html for a typing mistake near SB_URL / SB_KEY.</p>'})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const T={add:{n:'Adding',e:'➕'},sub:{n:'Subtracting',e:'➖'},mul:{n:'Times Tables',e:'✖️'},frac:{n:'Fractions',e:'🍕'},pat:{n:'Patterns',e:'🔷'},word:{n:'Spelling',e:'🔤'},vow:{n:'Vowel Sounds',e:'🅰️'},dig:{n:'Digraphs',e:'🗣️'},sci:{n:'Science',e:'🔬'}};
@@ -288,7 +290,7 @@ function setup(step=0){ob=ob||{n:S.name||'',a:S.av||'🦊',g:S.grade};const can=
  const body=step==0?`<h2>What's your name?</h2><p style="margin-top:12px"><label for="nm" class="sr">Your name or nickname</label><input id="nm" maxlength="14" placeholder="Type a nickname" autocomplete="off" value="${ob.n}" oninput="ob.n=this.value"></p>`
  :step==1?`<h2>Pick your buddy</h2><div class="avs" style="margin-top:12px">${AVS.map(a=>`<button class="av ${a==ob.a?'on':''}" aria-pressed="${a==ob.a}" aria-label="Buddy ${a}" onclick="ob.a='${a}';setup(1)">${a}</button>`).join('')}</div>`
  :`<h2>What grade are you in?</h2><div class="avs" style="margin-top:12px">${GR.map((g,i)=>`<button class="av gr ${i===ob.g?'on':''}" aria-pressed="${i===ob.g}" onclick="ob.g=${i};setup(2)">${gname(i)}</button>`).join('')}</div>`;
- app.innerHTML=`<span class="nc" hidden></span><div class="row between">${step?`<button class="btn ghost" onclick="setup(${step-1})">← Back</button>`:can?'<button class="btn ghost" onclick="cancelSetup()">← Cancel</button>':'<span></span>'}${can&&step?'<button class="btn ghost" onclick="cancelSetup()">Cancel</button>':'<span></span>'}</div>${dots}<div class="card q">${body}</div>
+ app.innerHTML=`<span class="nc" hidden></span>${CLOUD?'':HINT}<div class="row between">${step?`<button class="btn ghost" onclick="setup(${step-1})">← Back</button>`:can?'<button class="btn ghost" onclick="cancelSetup()">← Cancel</button>':'<span></span>'}${can&&step?'<button class="btn ghost" onclick="cancelSetup()">Cancel</button>':'<span></span>'}</div>${dots}<div class="card q">${body}</div>
  <p class="center"><button class="btn" onclick="${step<2?`nextStep(${step})`:'finishSetup()'}">${step<2?'Next →':"Let's go! 🚀"}</button></p>`;
  if(step>0){const f=app.querySelector('.av.on');if(f)f.focus()}}
 function nextStep(s){if(s==0&&!(ob.n||'').trim()){toast('Type a name or nickname to continue.');return}setup(s+1)}
@@ -430,13 +432,24 @@ function pickP(id){P.cur=id;S=P.list[id]=norm(P.list[id]);save();home()}
 function newP(){P.cur=null;S=fresh();setup()}
 
 function players(){const ids=Object.keys(P.list);
- app.innerHTML=`<span class="nc" hidden></span><div class="hero"><div class="big">👋</div><h1>Who's playing?</h1></div>
+ app.innerHTML=`<span class="nc" hidden></span>${CLOUD?'':HINT}<div class="hero"><div class="big">👋</div><h1>Who's playing?</h1></div>
  <div class="sg">${ids.map(id=>{const p=P.list[id];return`<button class="scard" onclick="pickP('${id}')"><span class="big">${p.av||'🙂'}</span><b>${p.name}</b><small>${p.grade!=null?gname(p.grade):''} · ${p.xp||0} XP</small></button>`}).join('')}
  <button class="scard" onclick="newP()"><span class="big">➕</span><b>New player</b></button></div>
  <p class="center"><small><a href="#" onclick="nav('grown');return false" style="color:inherit">Grown-ups</a></small></p>`}
 /* ---------- Supabase accounts ---------- */
-const SB_URL='https://cgkfnrpaxebzvvaqpsqo.supabase.co',SB_KEY='sb_publishable_yF7PSOqyD_uu4qE7Fi-v3Q_4t_ePEHi';   // Paste your Supabase Project URL and anon (public) key here. Never use the service_role key.
-const CLOUD=!!(SB_URL&&SB_KEY);
+const SB_URL='',SB_KEY='';   // Paste your Supabase Project URL and anon (public) key here. Never use the service_role key.
+const CLOUD=!!(SB_URL&&SB_KEY),APP_VER='v3.1 (login + connection check)';
+const HINT='<p class="err" role="status">Cloud accounts are off: no Supabase URL or key was found in this index.html.</p>';
+async function diag(){const set=(ok,t)=>{const e=$('diag');if(e){e.textContent=t;e.className='diag '+(ok?'okc':'badc')}};
+ if(!SB_URL||!SB_KEY)return set(0,'Setup needed: no Supabase URL or key found in index.html.');
+ if(!window.supabase)return set(0,'The Supabase library did not load. Check your internet or an ad blocker.');
+ try{const r=await fetch(SB_URL.replace(/\/$/,'')+'/auth/v1/settings',{headers:{apikey:SB_KEY}});
+  if(r.status==401||r.status==403)return set(0,'Supabase rejected the key (error '+r.status+'). Copy the anon or publishable key again.');
+  if(!r.ok)return set(0,'Supabase answered with error '+r.status+'. Check the Project URL.');
+  const j=await r.json(),t=await SB.from('profiles').select('id').limit(1);
+  if(t.error)return set(0,'Connected, but the database tables are missing. Run supabase.sql in the SQL Editor.');
+  if(j.mailer_autoconfirm===false)return set(0,'Connected, but Confirm email is still ON in Supabase. Turn it off so new users can play right away.');
+  set(1,'✅ Connected to Supabase')}catch(e){set(0,'Cannot reach Supabase. Check that the Project URL looks like https://xxxx.supabase.co')}}
 let SB=null,USER=null,SYNC={s:'off'},syncT;
 function sbInit(){try{if(CLOUD&&window.supabase)SB=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){SB=null}}
 function setSync(s){SYNC={s,t:Date.now()};if(s=='ok')try{localStorage.setItem('lq_sync',Date.now())}catch(e){}
@@ -460,13 +473,13 @@ const nice=m=>/invalid login/i.test(m)?'That email or password is not right.':/a
 function authScreen(mode='in',msg=''){const up=mode=='up';
  app.innerHTML=`<span class="nc" hidden></span><div class="auth"><p class="eyebrow">LearnQuest</p><h1>${up?'Create your account':'Welcome back'}</h1>
  <p class="lead">${up?'Use your email to make an account and start playing right away.':'Log in to keep learning where you left off.'}</p>
- ${SB?'':'<p class="err" role="alert">We cannot reach the account service. Check your internet connection and reload.</p>'}
+ <p id="diag" class="diag" role="status">Checking connection…</p>
  <form onsubmit="doAuth(event,'${mode}')" novalidate><label for="em">Email</label><input id="em" type="email" autocomplete="email" inputmode="email">
  <label for="pw">Password</label><div class="pwrow"><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}"><button type="button" class="btn ghost" onclick="togglePw(this)" aria-pressed="false">Show</button></div>
  <p id="aerr" class="err" role="alert">${msg}</p><button class="btn full" id="abtn" type="submit">${up?'Create account':'Log in'}</button></form>
  <p class="center" style="margin-top:16px">${up?'Already have an account?':'New here?'} <a href="#" onclick="authScreen('${up?'in':'up'}');return false">${up?'Log in':'Create an account'}</a></p>
  ${up?'':'<p class="center" style="margin-top:8px"><a href="#" onclick="forgot();return false">Forgot your password?</a></p>'}
- <p class="center" style="margin-top:16px"><small>Kids under 13: a parent or guardian should create the account.</small></p></div>`}
+ <p class="center" style="margin-top:16px"><small>Kids under 13: a parent or guardian should create the account.</small></p><p class="center"><small>${APP_VER}</small></p></div>`;setTimeout(diag,0)}
 function togglePw(b){const i=$('pw'),s=i.type=='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-pressed',s)}
 async function doAuth(e,mode){e.preventDefault();if(!SB)return;const em=$('em').value.trim(),pw=$('pw').value,er=$('aerr'),b=$('abtn');er.textContent='';
  if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Please enter a valid email address.';$('em').focus();return}
