@@ -67,9 +67,13 @@ const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const GR=['K','1','2','3','4','5'],LV=[1,1,2,3,4,5];
 const gname=i=>GR[i]==='K'?'Kinder':'Grade '+GR[i];
 const fresh=(g=0)=>({name:'',av:'🦊',grade:null,xp:0,placed:false,st:Object.fromEntries(Object.keys(T).map(k=>[k,{lvl:LV[g]||1,rec:[],run:0}]))});
-function load(){try{const s=JSON.parse(localStorage.getItem(K));if(!s||!s.st)return fresh();const f=fresh(s.grade||0);for(const k in T)if(!s.st[k])s.st[k]=f.st[k];s.hist=s.hist||[];return s}catch(e){return fresh()}}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-let S=load(),G=null;
+const KP='learnquest_players';
+function norm(s){if(!s||!s.st)return fresh();const f=fresh(s.grade||0);for(const k in T)if(!s.st[k])s.st[k]=f.st[k];s.hist=s.hist||[];s.read=s.read||{};s.name=String(s.name||'').replace(/[<>&"'`]/g,'');return s}
+function loadAll(){try{const a=JSON.parse(localStorage.getItem(KP));if(a&&a.list){a.cur=null;return a}}catch(e){}
+ let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}return{cur:null,list:o&&o.st&&o.name?{[o.name.toLowerCase().replace(/[^a-z0-9]/g,'')||'player']:norm(o)}:{}}}
+function persist(){try{localStorage.setItem(KP,JSON.stringify(P))}catch(e){}}
+function save(){if(P.cur){S.u=Date.now();P.list[P.cur]=S}persist()}
+let P=loadAll(),S=fresh(),G=null;
 const $=id=>document.getElementById(id);
 const app=$('app');
 
@@ -210,7 +214,7 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   if(G.tries==0){record(q.t,0);const s=G.stat[q.t]=G.stat[q.t]||0;G.stat[q.t]++;save()}
   G.tries++;$('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;$('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
 function finish(){const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:1;
- S.xp+=st*5;if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();save();
+ S.xp+=st*5;if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();save();cloudSync();
  const ks=Object.keys(T),strong=ks.filter(k=>status(k)=='strong'),weak=ks.filter(k=>status(k)=='weak');
  app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${G.mode=='place'?'Your Skill Map is ready!':'Mission complete!'}</h2>
  <p>${G.right} of ${n} right on the first try</p></div>
@@ -226,9 +230,9 @@ function setup(){app.innerHTML=`<div class="hero"><div class="big">🎮</div><h1
  <p class="center" style="margin-top:18px"><button class="btn" onclick="go()">Let's go!</button></p></div>`}
 function selAv(b,k){document.querySelectorAll(k=='gr'?'.av.gr':'.av:not(.gr)').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
 function go(){const g=document.querySelector('.av.gr.on');if(!g){alert('Please pick your grade 🙂');return}
- const gi=+g.dataset.g;S.name=($('nm').value||'Explorer').trim();S.av=document.querySelector('.av:not(.gr).on').dataset.a;
+ const gi=+g.dataset.g;S.name=($('nm').value||'').replace(/[<>&"'`]/g,'').trim()||'Explorer';if(!P.cur)P.cur=uid(S.name);S.av=document.querySelector('.av:not(.gr).on').dataset.a;
  if(S.grade!==gi){S.st=fresh(gi).st;S.placed=false;S.grade=gi}save();home()}
-function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!S.name||S.grade==null)return setup();const lv=Math.floor(S.xp/100)+1,w=weakest()[0];
+function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();const lv=Math.floor(S.xp/100)+1,w=weakest()[0];
  app.innerHTML=`<div class="row between"><span class="pill">${S.av} ${S.name} · ${gname(S.grade)}</span><span class="pill">Level ${lv} · ${S.xp} XP</span></div>
  <div class="bar" style="margin-top:10px"><i style="width:${S.xp%100}%"></i></div>
  <div class="hero"><div class="big">${S.placed?'🗺️':'🚀'}</div><h1>${S.placed?'Ready for a mission?':'Hi '+S.name+'!'}</h1>
@@ -237,8 +241,9 @@ function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!S.name||S.g
  <button class="btn ${S.placed?'teal':''}" onclick="start('place')">${S.placed?'Re-take Explorer Quest':'▶ Start Explorer Quest'}</button>
  ${S.placed?'<button class="btn alt" onclick="skills()">📊 My skills</button>':''}
  <button class="btn teal" onclick="progress()">📈 My progress</button><button class="btn alt" onclick="sudoku()">🧩 Sudoku</button>
- <button class="btn" onclick="scientists()">🔭 Scientists (${SCN.filter(x=>rd()[x.n]).length}/${SCN.length})</button></div>
- <p class="center" style="margin-top:30px"><small>Progress is saved on this device. <a href="#" onclick="setup();return false" style="color:inherit">Change name or grade</a> | <a href="#" onclick="reset();return false" style="color:inherit">Start over</a></small></p>`}
+ <button class="btn" onclick="scientists()">🔭 Scientists (${SCN.filter(x=>rd()[x.n]).length}/${SCN.length})</button>
+ <button class="btn ghost" onclick="logout()">👋 Switch player</button></div>
+ <p class="center" style="margin-top:30px"><small>Progress is saved on this device. <a href="#" onclick="setup();return false" style="color:inherit">Change name or grade</a> | <a href="#" onclick="reset();return false" style="color:inherit">Reset my progress</a> | <a href="#" onclick="grown();return false" style="color:inherit">Grown-ups</a></small></p>`}
 function skills(){const ks=weakest();
  app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>My Skill Map</h2><span></span></div>
  <div class="card">${ks.map(k=>{const a=acc(k),s=status(k);return`<div class="sk"><div><b>${T[k].e} ${T[k].n}</b><br><span class="tag ${s}">${label[s]}</span></div>
@@ -270,7 +275,7 @@ function sdBad(r,c){const{N,br,bc,g}=SD,v=g[r][c];if(!v)return false;
  const r0=r-r%br,c0=c-c%bc;for(let i=0;i<br;i++)for(let j=0;j<bc;j++)if((r0+i!=r||c0+j!=c)&&g[r0+i][c0+j]==v)return true;return false}
 function sdRender(){const{N,br,bc,g,fix,sel}=SD,d=v=>v?(SD.sym?SY[v-1]:v):'';
  const done=g.every((row,r)=>row.every((v,c)=>v&&!sdBad(r,c)));
- if(done&&!SD.won){SD.won=1;S.xp+=30;(S.hist=S.hist||[]).push({t:Date.now(),m:'sudoku',r:1,n:1});save()}
+ if(done&&!SD.won){SD.won=1;S.xp+=30;(S.hist=S.hist||[]).push({t:Date.now(),m:'sudoku',r:1,n:1});save();cloudSync()}
  app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>🧩 Sudoku</h2><button class="btn ghost" onclick="SD.sym=!SD.sym;sdRender()" aria-label="Switch numbers and pictures">${SD.sym?'🔢':'🍎'}</button></div>
  <p class="center" style="margin-top:8px">Fill every box so each <b>row</b>, <b>column</b> and <b>${br}×${bc} box</b> has ${SD.sym?'each picture':'each number'} from 1 to ${N} just once.</p>
  <div class="sd" style="grid-template-columns:repeat(${N},1fr)">${g.map((row,r)=>row.map((v,c)=>`<button class="sc${fix[r][c]?' fx':''}${sel&&sel[0]==r&&sel[1]==c?' sl':''}${sdBad(r,c)?' bd':''}" style="border-right-width:${(c+1)%bc==0&&c<N-1?5:1}px;border-bottom-width:${(r+1)%br==0&&r<N-1?5:1}px" onclick="sdSel(${r},${c})" aria-label="row ${r+1} column ${c+1}">${d(v)}</button>`).join('')).join('')}</div>
@@ -352,11 +357,45 @@ function scPage(i){window.speechSynthesis&&speechSynthesis.cancel();const x=SCN[
  <div class="card"><h3>🧪 Try it yourself</h3><p>${x.act}</p></div>
  <div class="card"><h3>⭐ Fun fact</h3><p>${x.fun}</p></div>
  <div class="row center">${r[x.n]?'<span class="pill">✅ Badge earned!</span>':`<button class="btn" onclick="scDone(${i})">I read it! +15 XP</button>`}<button class="btn ghost" onclick="scPage(${(i+1)%SCN.length})">Next scientist ➡️</button></div>`;window.scrollTo(0,0)}
-function scDone(i){rd()[SCN[i].n]=1;S.xp+=15;save();scPage(i)}
+function scDone(i){rd()[SCN[i].n]=1;S.xp+=15;save();cloudSync();scPage(i)}
 function speak(i){const x=SCN[i];if(!window.speechSynthesis)return alert('Read-aloud is not available on this device.');speechSynthesis.cancel();
  speechSynthesis.speak(new SpeechSynthesisUtterance(`${x.n}. ${x.bio} ${x.inv.map(v=>v[1]+'. '+v[2]).join(' ')}`))}
-function reset(){if(confirm('Erase all progress and start over?')){S=fresh();save();home()}}
-home();
+/* ---------- players + GitHub sync ---------- */
+const uid=n=>{let b=(n.toLowerCase().replace(/[^a-z0-9]/g,'')||'player'),i=b,k=2;while(P.list[i])i=b+k++;return i};
+function pickP(id){P.cur=id;S=P.list[id]=norm(P.list[id]);save();home()}
+function newP(){P.cur=null;S=fresh();setup()}
+function logout(){save();cloudSync();P.cur=null;S=fresh();persist();home()}
+function players(){const ids=Object.keys(P.list);
+ app.innerHTML=`<div class="hero"><div class="big">👋</div><h1>Who's playing?</h1></div>
+ <div class="sg">${ids.map(id=>{const p=P.list[id];return`<button class="scard" onclick="pickP('${id}')"><span class="big">${p.av||'🙂'}</span><b>${p.name}</b><small>${p.grade!=null?gname(p.grade):''} · ${p.xp||0} XP</small></button>`}).join('')}
+ <button class="scard" onclick="newP()"><span class="big">➕</span><b>New player</b></button></div>
+ <p class="center"><small><a href="#" onclick="grown();return false" style="color:inherit">Grown-ups</a></small></p>`}
+const LC=typeof location=='undefined'?{hostname:'',pathname:'/'}:location;
+function cfg(){let c={};try{c=JSON.parse(localStorage.getItem('lq_cfg'))||{}}catch(e){}const h=LC.hostname.endsWith('github.io');
+ return{owner:c.owner||(h?LC.hostname.split('.')[0]:''),repo:c.repo||(h?LC.pathname.split('/')[1]||'':''),token:c.token||''}}
+function merge(rem){let n=0;for(const id in rem){const r=rem[id];if(!r||!r.st)continue;
+ if(!P.list[id]||(r.u||0)>(P.list[id].u||0)){P.list[id]=norm(r);if(id===P.cur)S=P.list[id];n++}}return n}
+const API=c=>`https://api.github.com/repos/${c.owner}/${c.repo}/contents/data/players.json`;
+async function getRemote(c,tok){const H={Accept:'application/vnd.github+json'};if(tok)H.Authorization='Bearer '+tok;
+ const r=await fetch(API(c),{headers:H,cache:'no-store'});if(r.status==404)return{sha:null,players:{}};if(!r.ok)throw new Error(r.status);
+ const j=await r.json();return{sha:j.sha,players:JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))) ).players||{}}}
+async function cloudPull(){const c=cfg();if(!c.owner||!c.repo)return 0;try{const r=await getRemote(c,'');const n=merge(r.players);if(n)persist();return n}catch(e){return 0}}
+async function cloudSync(){const c=cfg(),say=t=>{const e=$('pm');if(e)e.textContent=t};if(!c.token){say('Add a token first.');return}
+ say('Saving...');try{const r=await getRemote(c,c.token);merge(r.players);persist();
+  const body={message:'LearnQuest progress update',content:btoa(unescape(encodeURIComponent(JSON.stringify({players:P.list})))),...(r.sha?{sha:r.sha}:{})};
+  const w=await fetch(API(c),{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token},body:JSON.stringify(body)});
+  if(!w.ok)throw new Error(w.status);say('✅ Saved to GitHub at '+new Date().toLocaleTimeString())}catch(e){say('Could not save ('+e.message+'). Check the owner, repo and token.')}}
+function saveCfg(){const c={owner:$('co').value.trim(),repo:$('cr').value.trim(),token:$('ct').value.trim()};
+ try{localStorage.setItem('lq_cfg',JSON.stringify(c))}catch(e){}$('pm').textContent='Settings saved on this device.'}
+function grown(){const a=R(6,9),b=R(6,9);if(+prompt(`Grown-up check: what is ${a} × ${b}?`)!==a*b)return;const c=cfg();
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>👨‍👩‍👧 Grown-ups</h2><span></span></div>
+ <div class="card"><h3>☁️ Save progress to GitHub</h3><p>Progress is saved to <b>data/players.json</b> in your repo after every game, so it is not lost and any device can load it.</p>
+ <ol><li>On github.com open Settings, then Developer settings, then Personal access tokens, then Fine-grained tokens.</li><li>Generate a new token. Under Repository access choose Only select repositories and pick this repo.</li><li>Under Repository permissions set <b>Contents</b> to Read and write.</li><li>Copy the token and paste it below, on a grown-up's device only.</li></ol>
+ <label for="co">GitHub username</label><input id="co" value="${c.owner}"><label for="cr">Repository name</label><input id="cr" value="${c.repo}"><label for="ct">Token</label><input id="ct" type="password" value="${c.token}" autocomplete="off">
+ <p class="center" style="margin-top:14px"><button class="btn" onclick="saveCfg()">Save settings</button> <button class="btn teal" onclick="saveCfg();cloudSync()">☁️ Sync now</button></p><p id="pm" class="center"></p></div>
+ <div class="card"><h3>🔒 Privacy</h3><p>If the repo is public, anyone can read the saved names, pictures and scores. Use nicknames, not full names. Never put the token inside index.html.</p></div>`}
+function reset(){if(confirm('Erase all progress for '+S.name+'?')){const f=fresh(S.grade||0);Object.assign(S,{xp:0,placed:false,st:f.st,hist:[],read:{}});save();cloudSync();home()}}
+home();cloudPull().then(n=>{if(n&&!P.cur)home()});
 </script>
 </body>
 </html>
