@@ -1,0 +1,11 @@
+{
+  "name": "LearnQuest",
+  "short_name": "LearnQuest",
+  "description": "Learn by playing: math, reading, science, Sudoku and scientists.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dff4ff",
+  "theme_color": "#ff6b4a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -4,17 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LearnQuest – Learn by Playing</title>
+<meta name="theme-color" content="#ff6b4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#dff4ff;--card:#fff;--ink:#1d2a4d;--line:#1d2a4d;--pri:#ff6b4a;--sun:#ffc93c;--ok:#22b573;--bad:#e5484d;--soft:#eef3ff;--teal:#19b6a6}
-@media (prefers-color-scheme:dark){:root{--bg:#141b36;--card:#232c52;--ink:#f3f6ff;--line:#0a0f22;--soft:#2f3a6b}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b36;--card:#232c52;--ink:#f3f6ff;--line:#0a0f22;--soft:#2f3a6b}}
+:root[data-theme="dark"]{--bg:#141b36;--card:#232c52;--ink:#f3f6ff;--line:#0a0f22;--soft:#2f3a6b}
+html{font-size:calc(16px*var(--fs,1))}html.dys body{font-family:"Atkinson Hyperlegible",Verdana,sans-serif}
+html.hc{--bg:#fff;--card:#fff;--ink:#000;--soft:#e8e8e8;--line:#000;--pri:#b32d0e;--teal:#00695f}html.rm *{animation:none!important;transition:none!important}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-size:18px;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-size:1.125rem;min-height:100vh}
 #app{max-width:720px;margin:0 auto;padding:16px 16px 40px}
 h1,h2,h3,p{margin:0}
 .card{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:18px;margin:14px 0}
-.btn{font:inherit;font-weight:800;font-size:1.1rem;background:var(--pri);color:#fff;border:3px solid var(--line);border-radius:16px;box-shadow:0 5px 0 var(--line);padding:10px 20px;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn{min-height:48px;font:inherit;font-weight:800;font-size:1.1rem;background:var(--pri);color:#fff;border:3px solid var(--line);border-radius:16px;box-shadow:0 5px 0 var(--line);padding:10px 20px;cursor:pointer;transition:transform .08s,box-shadow .08s}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
 .btn.alt{background:var(--sun);color:#1d2a4d}.btn.teal{background:var(--teal)}.btn.ghost{background:var(--card);color:var(--ink)}
 .btn:focus-visible,.opt:focus-visible,input:focus-visible,.av:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
@@ -51,57 +57,51 @@ input{font:inherit;font-size:1.3rem;padding:10px 14px;border:3px solid var(--lin
 .sd{display:grid;width:min(92vw,420px);margin:12px auto;border:5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.sc{font:inherit;font-weight:800;font-size:clamp(1.3rem,7vw,2rem);aspect-ratio:1;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0}.sc.fx{background:var(--soft)}.sc.sl{background:var(--sun);color:#1d2a4d}.sc.bd{background:#ffd0d0;color:#b3202a}.sc:focus-visible{outline:4px solid var(--sun);outline-offset:-4px}
 .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:14px 0}.scard{font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer}.scard:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.scard:focus-visible,summary:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .inv{display:flex;gap:12px;align-items:center;margin:10px 0}.inv .big{font-size:2.4rem}details{background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:800}details p{margin-top:8px}.card ul{padding-left:22px;margin:6px 0}.card li{margin:6px 0}.card p{line-height:1.5}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
-.tab{font:inherit;font-weight:800;font-size:1.05rem;background:var(--soft);color:var(--ink);border:3px solid var(--line);border-radius:14px;padding:10px;cursor:pointer}
-.tab.on{background:var(--sun);color:#1d2a4d;box-shadow:0 3px 0 var(--line)}
-.field{margin:10px 0;text-align:left}.field label{display:block;font-weight:800;margin-bottom:4px;font-size:.95rem}
-.field input{text-align:left;font-size:1.05rem}
-.msg{border-radius:14px;padding:10px 14px;margin:12px 0;font-weight:700;font-size:.95rem;border:2px solid var(--line)}
-.msg.err{background:#ffd6d6;color:#8c1820}.msg.ok{background:#d4f7e4;color:#0e5c37}.msg.info{background:var(--soft);color:var(--ink)}
-.sync-pill{font:inherit;font-weight:800;font-size:.88rem;background:var(--soft);color:var(--ink);border:2px solid var(--line);border-radius:99px;padding:2px 12px;cursor:pointer}
-.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.stat-grid .card{margin:0;padding:12px 8px}.stat-grid .big{font-size:2.2rem;line-height:1.1}
-.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:14px 0}
-.badge{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.badge.unlocked{background:linear-gradient(180deg,#fff9dc,var(--card))}
-@media (prefers-color-scheme:dark){.badge.unlocked{background:linear-gradient(180deg,#39341d,var(--card))}}
-.badge.locked{opacity:.58;box-shadow:none;border-style:dashed}
-.badge .big{font-size:2.5rem;line-height:1.1}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border:3px solid var(--sun);border-radius:18px;padding:12px 20px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:99;transition:transform .25s ease;max-width:92vw;text-align:center;pointer-events:none}
-.toast.show{transform:translateX(-50%) translateY(0)}
-.divider{display:flex;align-items:center;gap:10px;margin:16px 0;opacity:.75;font-size:.9rem;font-weight:700}
-.divider::before,.divider::after{content:'';flex:1;height:2px;background:var(--line);opacity:.3}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}h1:focus,h2:focus{outline:none}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;border-bottom:3px solid var(--line)}
+#top .who{all:unset;display:flex;gap:10px;align-items:center;cursor:pointer;max-width:720px;margin:0 auto;width:100%;box-sizing:border-box}#top .who:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:3px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;font:inherit;font-weight:800;font-size:.8rem;background:none;border:0;color:var(--ink);padding:6px 2px;min-height:56px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+#tabs button span{font-size:1.5rem}#tabs [aria-current=page]{background:var(--sun);color:#1d2a4d}#tabs button:focus-visible{outline:4px solid var(--pri);outline-offset:-4px}
+body.hasnav #app{padding-bottom:100px}
+@media(min-width:900px){body.hasnav{padding-left:104px}#tabs{right:auto;top:0;width:96px;flex-direction:column;justify-content:flex-start;padding-top:70px;border-top:0;border-right:3px solid var(--line)}#tabs button{flex:0 0 auto;min-height:76px}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#1d2a4d;color:#fff;border:3px solid #fff;border-radius:16px;padding:10px 16px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw}#toast.on{display:flex}
+dialog{border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);background:var(--card);color:var(--ink);width:min(92vw,420px);padding:20px;text-align:center;font:inherit}dialog::backdrop{background:rgba(10,15,34,.6)}
+.dots{display:flex;gap:8px;justify-content:center;margin:12px 0}.dots i{width:14px;height:14px;border-radius:50%;border:3px solid var(--line);background:var(--card)}.dots i.on{background:var(--pri)}
+.cta{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:#fff;background:var(--pri);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:16px;cursor:pointer;margin:6px 0 14px}.cta:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.cta:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.goal{display:flex;gap:16px;align-items:center}.ring{width:84px;height:84px;flex:none;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center;border:3px solid var(--line)}.ring b{background:var(--card);border-radius:50%;width:60px;height:60px;display:grid;place-items:center}
+.sw{display:flex;gap:12px;align-items:center;margin:12px 0;font-weight:700}input[type=checkbox]{width:28px;height:28px;padding:0;accent-color:var(--pri)}
+select{font:inherit;min-height:48px;padding:6px 10px;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.sc{position:relative}.sc.bd::after{content:"!";position:absolute;top:2px;right:6px;font-size:.9rem}
+.rt{width:100%;border-collapse:collapse}.rt th,.rt td{border-bottom:2px solid var(--line);padding:6px;text-align:left}
+@media print{#top,#tabs,.noprint,#toast{display:none!important}body{background:#fff;color:#000;padding:0!important}.card{box-shadow:none;break-inside:avoid}}
 small{opacity:.8}
-@media(max-width:480px){.sk{grid-template-columns:1fr}.hero h1{font-size:2rem}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.sk{grid-template-columns:1fr}.hero h1{font-size:2rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
 </head>
 <body>
-<main id="app"></main>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<header id="top" hidden><button class="who" aria-label="Open my profile and settings"></button></header>
+<main id="app" tabindex="-1"></main>
+<nav id="tabs" aria-label="Main" hidden><button data-r="home"><span aria-hidden="true">🏠</span>Home</button><button data-r="learn"><span aria-hidden="true">📚</span>Learn</button><button data-r="fun"><span aria-hidden="true">🎲</span>Fun</button><button data-r="progress"><span aria-hidden="true">📈</span>Progress</button><button data-r="me"><span aria-hidden="true">👤</span>Me</button></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
 <script>
 const T={add:{n:'Adding',e:'➕'},sub:{n:'Subtracting',e:'➖'},mul:{n:'Times Tables',e:'✖️'},frac:{n:'Fractions',e:'🍕'},pat:{n:'Patterns',e:'🔷'},word:{n:'Spelling',e:'🔤'},vow:{n:'Vowel Sounds',e:'🅰️'},dig:{n:'Digraphs',e:'🗣️'},sci:{n:'Science',e:'🔬'}};
 const AVS=['🦊','🐼','🦄','🐙','🐸','🚀'];
 const K='learnquest_v1';
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GR=['K','1','2','3','4','5'],LV=[1,1,2,3,4,5];
 const gname=i=>GR[i]==='K'?'Kinder':'Grade '+GR[i];
-const fresh=(g=0)=>({name:'',av:'🦊',grade:null,xp:0,placed:false,playSec:0,gamesPlayed:0,sudokuSolved:0,streak:0,bestStreak:0,lastPlayed:null,st:Object.fromEntries(Object.keys(T).map(k=>[k,{lvl:LV[g]||1,rec:[],run:0,qa:0,qc:0}])),hist:[],read:{},ach:{}});
+const fresh=(g=0)=>({name:'',av:'🦊',grade:null,xp:0,placed:false,st:Object.fromEntries(Object.keys(T).map(k=>[k,{lvl:LV[g]||1,rec:[],run:0}]))});
 const KP='learnquest_players';
-function norm(s){if(!s||!s.st)return fresh();const f=fresh(s.grade||0);for(const k in T){if(!s.st[k])s.st[k]=f.st[k];else{s.st[k].rec=Array.isArray(s.st[k].rec)?s.st[k].rec:[];s.st[k].lvl=Math.min(5,Math.max(1,+s.st[k].lvl||1));s.st[k].run=+s.st[k].run||0;s.st[k].qa=+s.st[k].qa||0;s.st[k].qc=+s.st[k].qc||0}}
- s.hist=Array.isArray(s.hist)?s.hist:[];s.read=s.read&&typeof s.read=='object'?s.read:{};s.ach=s.ach&&typeof s.ach=='object'?s.ach:{};
- s.xp=Math.max(0,+s.xp||0);s.playSec=Math.max(0,+s.playSec||0);s.gamesPlayed=Math.max(0,+s.gamesPlayed||s.hist.filter(x=>x.m!=='sudoku').length);
- s.sudokuSolved=Math.max(0,+s.sudokuSolved||s.hist.filter(x=>x.m==='sudoku').length);s.streak=Math.max(0,+s.streak||0);s.bestStreak=Math.max(s.streak,+s.bestStreak||0);
- s.name=String(s.name||'').replace(/[<>&"'`]/g,'');return s}
+function norm(s){if(!s||!s.st)return fresh();const f=fresh(s.grade||0);for(const k in T)if(!s.st[k])s.st[k]=f.st[k];s.hist=s.hist||[];s.read=s.read||{};s.name=String(s.name||'').replace(/[<>&"'`]/g,'');return s}
 function loadAll(){try{const a=JSON.parse(localStorage.getItem(KP));if(a&&a.list){a.cur=null;return a}}catch(e){}
  let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}return{cur:null,list:o&&o.st&&o.name?{[o.name.toLowerCase().replace(/[^a-z0-9]/g,'')||'player']:norm(o)}:{}}}
 function persist(){try{localStorage.setItem(KP,JSON.stringify(P))}catch(e){}}
-function save(){if(AUTH.user){S.u=Date.now();try{localStorage.setItem('lq_cloud_cache_'+AUTH.user.id,JSON.stringify(S))}catch(e){}return}if(P.cur){S.u=Date.now();P.list[P.cur]=S}persist()}
-const AUTH={user:null,email:'',syncState:'guest',schemaError:'',dismissImport:false};
+function save(){if(P.cur){S.u=Date.now();P.list[P.cur]=S}persist()}
 let P=loadAll(),S=fresh(),G=null;
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -110,9 +110,8 @@ const app=$('app');
 const acc=t=>{const r=S.st[t].rec;return r.length?r.reduce((a,b)=>a+b,0)/r.length:null};
 const status=t=>{const a=acc(t);if(a===null)return'new';if(a>=.8&&S.st[t].rec.length>=2)return'strong';return a>=.55?'growing':'weak'};
 const label={new:'Not tried',weak:'Needs practice',growing:'Getting there',strong:'Super strong!'};
-function record(t,ok){const s=S.st[t];s.qa=(s.qa||0)+1;if(ok)s.qc=(s.qc||0)+1;s.rec.push(ok?1:0);if(s.rec.length>8)s.rec.shift();
- if(ok){s.run++;if(s.run>=2&&s.lvl<5){s.lvl++;s.run=0}}else{s.run=0;if(s.lvl>1&&s.rec.slice(-2).every(x=>!x))s.lvl--}
- if(G&&G.dirtyTopics)G.dirtyTopics.add(t)}
+function record(t,ok){const s=S.st[t];s.rec.push(ok?1:0);if(s.rec.length>8)s.rec.shift();
+ if(ok){s.run++;if(s.run>=2&&s.lvl<5){s.lvl++;s.run=0}}else{s.run=0;if(s.lvl>1&&s.rec.slice(-2).every(x=>!x))s.lvl--}}
 function weakest(){return Object.keys(T).sort((a,b)=>(acc(a)??.5)-(acc(b)??.5))}
 
 /* ---------- visual helpers ---------- */
@@ -225,139 +224,115 @@ function sci(l){const a=SC.filter(x=>x[0]==l),x=a[R(0,a.length-1)];
  return{q:x[2],vis:`<span class="big">${x[1]}</span>`,ans:x[3],opts:shuf([x[3],...x[4].split(',')]),lesson:`🔬 ${x[5]}`}}
 
 /* ---------- sessions ---------- */
-function start(mode,topic){SD=null;let queue;
+function start(mode,topic){let queue;
  if(mode=='place')queue=shuf(Object.keys(T).flatMap(t=>[t,t]));
  else if(topic)queue=Array(8).fill(topic);
  else{const w=weakest();queue=Array.from({length:8},()=>Math.random()<.65?w[R(0,3)]:w[R(0,8)])}
- G={mode,topic:topic||null,queue,i:0,right:0,xpEarned:0,stat:{},elapsedSec:0,tickAt:Date.now(),dirtyTopics:new Set()};next()}
-function next(){if(!G)return;if(G.i>=G.queue.length)return finish();G.q=makeQ(G.queue[G.i]);G.tries=0;game()}
+ G={mode,topic,queue,i:0,right:0,stat:{}};next()}
+function next(){if(G.i>=G.queue.length)return finish();G.q=makeQ(G.queue[G.i]);G.tries=0;G.hinted=0;game();if(ST.auto)readQ()}
 function game(){const q=G.q,n=G.queue.length;
- app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><span class="pill">${T[q.t].e} ${T[q.t].n} · Lv ${S.st[q.t].lvl}</span><div class="row" style="gap:6px"><span class="pill" id="gtimer">⏱️ ${fmtClock(getGameElapsed())}</span><span class="pill">${G.i+1}/${n}</span></div></div>
- <div class="bar" style="margin-top:14px"><i style="width:${G.i/n*100}%"></i></div>
- <div class="card q"><div class="vis">${q.vis}</div><div class="qt">${q.q}</div>
- <div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})">${o}</button>`).join('')}</div><div id="fb"></div></div>`}
+ app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="pause()" aria-label="Pause game">⏸ Pause</button><span class="pill">${T[q.t].e} ${T[q.t].n} · Lv ${S.st[q.t].lvl}</span><button class="btn ghost" onclick="readQ()" aria-label="Read question aloud">🔊</button><span class="pill" aria-label="Question ${G.i+1} of ${n}">${G.i+1}/${n}</span></div>
+ <div class="bar" style="margin-top:14px" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${G.i}"><i style="width:${G.i/n*100}%"></i></div>
+ <div class="card q"><div class="vis">${q.vis}</div><h2 class="qt">${q.q}</h2>
+ <div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})">${o}</button>`).join('')}</div><div class="row center" style="margin-top:14px"><button class="btn ghost" onclick="hint()">💡 Hint</button><button class="btn ghost" onclick="skip()">⏭ Skip</button></div><div id="fb" aria-live="polite"></div></div>`}
 function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
- if(b.textContent===q.ans){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');
-  const lv0=S.st[q.t].lvl;if(G.tries==0){record(q.t,1);G.right++;S.xp+=10;G.xpEarned+=10}else{S.xp+=3;G.xpEarned+=3}
-  const up=S.st[q.t].lvl>lv0;$('fb').innerHTML=up?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':'<p class="big">🎉</p>';save();
-  G.i++;setTimeout(next,up?1500:G.tries?600:900)}
- else{b.classList.add('no');b.disabled=true;
-  if(G.tries==0){record(q.t,0);G.stat[q.t]=(G.stat[q.t]||0)+1;save()}
-  G.tries++;$('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;$('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
-function finish(){const cur=G;G=null;const n=cur.queue.length,pct=cur.right/n,st=pct>=.85?3:pct>=.55?2:1;
- const dur=Math.max(1,cur.elapsedSec+(cur.tickAt?Math.floor((Date.now()-cur.tickAt)/1000):0));
- S.xp+=st*5;cur.xpEarned+=st*5;if(cur.mode=='place')S.placed=true;S.gamesPlayed=(S.gamesPlayed||0)+1;touchStreak();flushPlayTime();
- const entry={t:Date.now(),m:cur.mode,topic:cur.topic,r:cur.right,n,stars:st,xp:cur.xpEarned,hints:0,dur};
- (S.hist=S.hist||[]).push(entry);if(S.hist.length>60)S.hist.shift();
- const unlocked=checkAchievements();save();cloudAfterSession(entry,[...cur.dirtyTopics],unlocked);
+ if(b.textContent===q.ans){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');b.textContent='✓ '+b.textContent;
+  bump();const lv0=S.st[q.t].lvl;if(G.tries==0){record(q.t,1);G.right++;S.xp+=10}else S.xp+=3;
+  const up=S.st[q.t].lvl>lv0;$('fb').innerHTML=up?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':`<p class="big">${S.av} ${PR[R(0,PR.length-1)]}</p>`;beep(up?2:1);save();G.i++;setTimeout(next,up?1500:G.tries?600:900)}
+ else{b.classList.add('no');b.disabled=true;b.textContent='✗ '+b.textContent;
+  if(G.tries==0){record(q.t,0);const s=G.stat[q.t]=G.stat[q.t]||0;G.stat[q.t]++;save()}
+  G.tries++;beep(0);$('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;$('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function finish(){const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:1;
+ S.xp+=st*5;if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();save();cloudSync();
  const ks=Object.keys(T),strong=ks.filter(k=>status(k)=='strong'),weak=ks.filter(k=>status(k)=='weak');
- app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${cur.mode=='place'?'Your Skill Map is ready!':'Mission complete!'}</h2>
- <p>${cur.right} of ${n} right on the first try · <b>+${cur.xpEarned} XP</b> · ⏱️ ${fmtTime(dur)}</p></div>
- ${unlocked.length?`<div class="card center" style="background:linear-gradient(180deg,#fff9dc,var(--card))"><h3>🏆 New Achievement${unlocked.length>1?'s':''} Unlocked!</h3><div class="row center" style="margin-top:8px">${unlocked.map(a=>`<span class="pill">${a.icon} ${esc(a.title)}</span>`).join('')}</div></div>`:''}
+ app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${G.mode=='place'?'Your Skill Map is ready!':'Mission complete!'}</h2>
+ <p>${G.right} of ${n} right on the first try</p></div>
  ${strong.length?`<div class="card"><h3>💪 Your superpowers</h3><p>${strong.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:''}
  ${weak.length?`<div class="card"><h3>🌱 Let's grow these next</h3><p>${weak.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:'<div class="card"><h3>🌟 Wow, no weak spots right now!</h3></div>'}
- <div class="row center"><button class="btn" onclick="start('practice')">Play again</button><button class="btn alt" onclick="skills()">My skills</button><button class="btn teal" onclick="progress()">📈 Progress</button><button class="btn ghost" onclick="home()">Home</button></div>`}
+ <div class="row center"><button class="btn" onclick="start('practice')">Play again</button><button class="btn alt" onclick="nav('learn')">My skills</button><button class="btn teal" onclick="nav('progress')">📈 Progress</button><button class="btn ghost" onclick="nav('home')">Home</button></div>`}
 
 /* ---------- screens ---------- */
-function setup(isEdit){G=null;SD=null;
- app.innerHTML=`${isEdit?'<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>Edit Profile</h2><span></span></div>':'<div class="hero"><div class="big">🎮</div><h1>LearnQuest</h1><p>Tell us about your explorer so we can pick the right level!</p></div>'}
- <div class="card"><label for="nm"><b>What\'s your name?</b></label><input id="nm" maxlength="20" placeholder="Type here" autocomplete="off" value="${esc(S.name)}">
- <p style="margin:14px 0 8px" class="center"><b>Pick your buddy</b></p><div class="avs">${AVS.map(a=>`<button type="button" class="av ${a==S.av?'on':''}" data-a="${a}" onclick="selAv(this,'av')">${a}</button>`).join('')}</div>
- <p style="margin:14px 0 8px" class="center"><b>What grade are you in?</b></p><div class="avs">${GR.map((g,i)=>`<button type="button" class="av gr ${i===S.grade?'on':''}" data-g="${i}" onclick="selAv(this,'gr')">${gname(i)}</button>`).join('')}</div>
- <div id="setupMsg"></div>
- <p class="center" style="margin-top:18px"><button class="btn" onclick="go()">${isEdit?'Save changes':'Let\'s go!'}</button>${!isEdit&&!AUTH.user?' <button class="btn ghost" onclick="authScreen(\'login\')">Back</button>':''}</p></div>`}
-function selAv(b,k){const scope=b.closest('.card')||document;scope.querySelectorAll(k=='gr'?'.av.gr':'.av:not(.gr)').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
-async function go(){const g=document.querySelector('.av.gr.on');if(!g){const m=$('setupMsg');if(m)m.innerHTML='<div class="msg err">Please pick your grade 🙂</div>';return}
- const gi=+g.dataset.g;S.name=($('nm').value||'').replace(/[<>&"'`]/g,'').trim()||'Explorer';
- const avEl=document.querySelector('.av:not(.gr).on');if(avEl)S.av=avEl.dataset.a;
- const gradeChanged=S.grade!==gi;
- if(gradeChanged){S.st=fresh(gi).st;S.placed=false;S.grade=gi}
- if(!AUTH.user&&!P.cur)P.cur=uid(S.name);
- save();
- if(AUTH.user){await cloudSyncProfile();if(gradeChanged)await cloudSyncSkills(Object.keys(T))}
- home()}
-function syncBadgeHtml(){
- if(!AUTH.user)return`<button class="sync-pill" onclick="authScreen('login')" title="Log in to save to Supabase">💾 Guest · Log in</button>`;
- if(AUTH.syncState==='saving')return`<span class="sync-pill">🔄 Saving...</span>`;
- if(AUTH.syncState==='error')return`<button class="sync-pill" onclick="cloudSyncAll()" title="Tap to retry sync">⚠️ Offline · Retry</button>`;
- return`<button class="sync-pill" onclick="cloudSyncAll()" title="Synced with Supabase">☁️ Synced</button>`}
-function home(){window.speechSynthesis&&speechSynthesis.cancel();G=null;SD=null;
- if(!AUTH.user&&!P.cur)return authScreen('login');
- if(!S.name||S.grade==null)return setup(false);
- ensureActiveTimer();
- const lv=Math.floor(S.xp/100)+1,w=weakest()[0],achCount=Object.keys(S.ach||{}).length;
- const localGuests=AUTH.user&&!AUTH.dismissImport&&S.xp===0&&(S.hist||[]).length===0?Object.keys(P.list):[];
- app.innerHTML=`<div class="row between"><span class="pill">${S.av} ${esc(S.name)} · ${gname(S.grade)}</span><div class="row" style="gap:6px">${syncBadgeHtml()}<span class="pill">Lv ${lv} · ${S.xp} XP</span></div></div>
- <div class="bar" style="margin-top:10px"><i style="width:${S.xp%100}%"></i></div>
- ${AUTH.schemaError?`<div class="msg err">⚠️ Supabase tables not found yet. Run <code>supabase/schema.sql</code> in your Supabase SQL Editor, then refresh.</div>`:''}
- ${localGuests.length?`<div class="card center"><p><b>📦 Found guest progress on this device!</b><br><small>Import ${esc(P.list[localGuests[0]].name)} (${P.list[localGuests[0]].xp||0} XP) into your cloud account?</small></p><div class="row center" style="margin-top:10px"><button class="btn teal" onclick="importGuestToCloud('${esc(localGuests[0])}')">☁️ Import progress</button><button class="btn ghost" onclick="AUTH.dismissImport=true;home()">No thanks</button></div></div>`:''}
- <div class="hero"><div class="big">${S.placed?'🗺️':'🚀'}</div><h1>${S.placed?'Ready for a mission?':'Hi '+esc(S.name)+'!'}</h1>
- <p>${S.placed?`Today we'll practice ${T[w].e} <b>${T[w].n}</b> and more.`:'First, a quick Explorer Quest (18 questions) shows us your strengths.'}</p></div>
- <div class="row center">${S.placed?`<button class="btn" onclick="start('practice')">▶ Start mission</button>`:''}
- <button class="btn ${S.placed?'teal':''}" onclick="start('place')">${S.placed?'Re-take Explorer Quest':'▶ Start Explorer Quest'}</button>
- ${S.placed?'<button class="btn alt" onclick="skills()">📊 My skills</button>':''}
- <button class="btn teal" onclick="progress()">📈 My progress</button>
- <button class="btn alt" onclick="achievements()">🏆 Achievements (${achCount}/${ACH.length})</button>
- <button class="btn alt" onclick="sudoku()">🧩 Sudoku</button>
- <button class="btn" onclick="scientists()">🔭 Scientists (${SCN.filter(x=>rd()[x.n]).length}/${SCN.length})</button>
- <button class="btn ghost" onclick="logout()">${AUTH.user?'🚪 Log out':'👋 Switch / Log in'}</button></div>
- <p class="center" style="margin-top:26px"><small>${AUTH.user?`Signed in as <b>${esc(AUTH.email)}</b> · Saved to Supabase`:'Guest mode (saved on this device only)'}.<br>
- <a href="#" onclick="setup(true);return false" style="color:inherit">Change name or grade</a> | <a href="#" onclick="reset();return false" style="color:inherit">Reset my progress</a> | <a href="#" onclick="grown();return false" style="color:inherit">Grown-ups</a></small></p>`}
-function skills(){G=null;SD=null;const ks=weakest();
- app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>My Skill Map</h2><span></span></div>
+/* ---------- onboarding + home ---------- */
+const ymd=(o=0)=>{const x=new Date(Date.now()-o*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const streakNow=()=>S.last===ymd(0)||S.last===ymd(1)?S.streak||0:0;
+function bump(){const d=ymd(0);if(!S.day||S.day.d!==d){S.streak=S.last===ymd(1)?(S.streak||0)+1:1;S.day={d,n:0}}S.last=d;S.day.n++}
+const PR=['Great job!','You got it!','Awesome!','Super smart!','Nice one!'];
+let ob=null;
+function setup(step=0){ob=ob||{n:S.name||'',a:S.av||'🦊',g:S.grade};const can=Object.keys(P.list).length>0||!!P.cur;
+ const dots=`<div class="dots" role="img" aria-label="Step ${step+1} of 3">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
+ const body=step==0?`<h2>What's your name?</h2><p style="margin-top:12px"><label for="nm" class="sr">Your name or nickname</label><input id="nm" maxlength="14" placeholder="Type a nickname" autocomplete="off" value="${ob.n}" oninput="ob.n=this.value"></p>`
+ :step==1?`<h2>Pick your buddy</h2><div class="avs" style="margin-top:12px">${AVS.map(a=>`<button class="av ${a==ob.a?'on':''}" aria-pressed="${a==ob.a}" aria-label="Buddy ${a}" onclick="ob.a='${a}';setup(1)">${a}</button>`).join('')}</div>`
+ :`<h2>What grade are you in?</h2><div class="avs" style="margin-top:12px">${GR.map((g,i)=>`<button class="av gr ${i===ob.g?'on':''}" aria-pressed="${i===ob.g}" onclick="ob.g=${i};setup(2)">${gname(i)}</button>`).join('')}</div>`;
+ app.innerHTML=`<span class="nc" hidden></span><div class="row between">${step?`<button class="btn ghost" onclick="setup(${step-1})">← Back</button>`:can?'<button class="btn ghost" onclick="cancelSetup()">← Cancel</button>':'<span></span>'}${can&&step?'<button class="btn ghost" onclick="cancelSetup()">Cancel</button>':'<span></span>'}</div>${dots}<div class="card q">${body}</div>
+ <p class="center"><button class="btn" onclick="${step<2?`nextStep(${step})`:'finishSetup()'}">${step<2?'Next →':"Let's go! 🚀"}</button></p>`;
+ if(step>0){const f=app.querySelector('.av.on');if(f)f.focus()}}
+function nextStep(s){if(s==0&&!(ob.n||'').trim()){toast('Type a name or nickname to continue.');return}setup(s+1)}
+function cancelSetup(){ob=null;back()}
+function finishSetup(){if(ob.g==null){toast('Pick your grade to continue.');return}
+ const first=!P.cur,gi=ob.g;S.name=(ob.n||'').replace(/[<>&"'`]/g,'').trim()||'Explorer';S.av=ob.a;if(!P.cur)P.cur=uid(S.name);
+ if(S.grade!==gi){S.st=fresh(gi).st;S.placed=false;S.grade=gi}ob=null;save();cloudSync();
+ history.replaceState({n:'home',a:[],d:history.state?.d||0},'','#home');CUR='home';home();
+ if(first)ask('How to play 🎮','1. Answer questions to earn XP and level up.<br>2. If you miss one, a picture lesson helps you learn.<br>3. Questions get harder as you do well!',[["Let's play!"]])}
+function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();
+ const w=weakest()[0],n=S.day&&S.day.d==ymd(0)?S.day.n:0,pct=Math.min(100,n*10);
+ app.innerHTML=`<div class="hero"><h1>${S.placed?`Hi ${S.name}! Ready to play?`:`Welcome ${S.name}!`}</h1></div>
+ <div class="card goal"><div class="ring" style="--p:${pct}" role="img" aria-label="${n} of 10 questions today"><b>${Math.min(n,10)}/10</b></div><div><b>Today's goal</b><br>${n>=10?'🎉 Goal reached!':'Answer 10 questions'}<br><span class="pill">🔥 ${streakNow()} day streak</span></div></div>
+ <button class="cta" onclick="${S.placed?"start('practice')":"start('place')"}"><span class="big" style="font-size:2.6rem">${S.placed?T[w].e:'🚀'}</span><span><b style="font-size:1.4rem">${S.placed?'Continue: '+T[w].n:'Start Explorer Quest'}</b><br>${S.placed?'A mission picked just for you':'18 quick questions to find your strengths'}</span></button>
+ <div class="sg"><button class="scard" onclick="nav('learn')"><span class="big">📚</span><b>My skills</b></button><button class="scard" onclick="nav('sudoku')"><span class="big">🧩</span><b>Sudoku</b></button>
+ <button class="scard" onclick="nav('scientists')"><span class="big">🔭</span><b>Scientists</b><small>${SCN.filter(x=>rd()[x.n]).length}/${SCN.length} read</small></button><button class="scard" onclick="nav('progress')"><span class="big">📈</span><b>My progress</b></button></div>`}
+function fun(){app.innerHTML=`<h2>🎲 Fun Zone</h2><div class="sg"><button class="scard" onclick="nav('sudoku')"><span class="big">🧩</span><b>Sudoku</b><small>Puzzles with numbers or pictures</small></button><button class="scard" onclick="nav('scientists')"><span class="big">🔭</span><b>Meet Scientists</b><small>${SCN.filter(x=>rd()[x.n]).length} of ${SCN.length} read</small></button></div>`}
+function learn(){skills();app.querySelector('h2').textContent='📚 Learn';app.insertAdjacentHTML('afterbegin','<div class="row center"><button class="btn" onclick="start(\'practice\')">▶ Mission for me</button><button class="btn teal" onclick="start(\'place\')">🗺️ Explorer Quest</button></div>')}
+function me(){const sy=+localStorage.getItem('lq_sync')||0;
+ app.innerHTML=`<h2>👤 Me</h2>
+ <div class="card row between"><div class="row"><span class="big" style="font-size:3rem">${S.av}</span><div><b>${S.name}</b><br><small>${gname(S.grade)} · ${S.xp} XP</small></div></div><div class="row"><button class="btn ghost" onclick="nav('setup')">✏️ Edit</button><button class="btn ghost" onclick="logout()">👋 Switch player</button></div></div>
+ <div class="card"><h3>Look and feel</h3>
+ <div class="sk"><label for="s1">Theme</label><select id="s1" onchange="setS('theme',this.value)">${[['auto','Match my device'],['light','Light'],['dark','Dark']].map(o=>`<option value="${o[0]}" ${ST.theme==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+ <div class="sk"><label for="s2">Text size</label><select id="s2" onchange="setS('size',this.value)">${[[1,'Normal'],[1.15,'Large'],[1.3,'Extra large']].map(o=>`<option value="${o[0]}" ${ST.size==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+ ${[['font','Easy-to-read font'],['hc','High contrast'],['rm','Reduce motion'],['snd','Sound effects'],['auto','Read questions aloud automatically']].map(o=>`<label class="sw"><input type="checkbox" role="switch" ${ST[o[0]]?'checked':''} onchange="setS('${o[0]}',this.checked?1:0)"> ${o[1]}</label>`).join('')}</div>
+ <div class="card"><h3>More</h3><div class="row"><button class="btn ghost" onclick="nav('report','${P.cur}')">📄 My report</button><button class="btn ghost" onclick="nav('grown')">👨‍👩‍👧 Grown-ups</button><button class="btn ghost" onclick="reset()">♻️ Reset progress</button>${DEF?'<button class="btn teal" onclick="install()">📲 Install app</button>':''}</div>
+ <p style="margin-top:10px"><small>${sy?'Last saved to GitHub: '+new Date(sy).toLocaleString():'Saved on this device. Grown-ups can turn on GitHub saving.'}${navigator.onLine?'':' You are offline.'}</small></p>
+ <p><small>iPhone or iPad: tap Share, then Add to Home Screen to install.</small></p></div>`}
+async function install(){DEF.prompt();await DEF.userChoice;DEF=null;me()}
+function skills(){const ks=weakest();
+ app.innerHTML=`<div class="row between"><h2>My Skill Map</h2><span></span></div>
  <div class="card">${ks.map(k=>{const a=acc(k),s=status(k);return`<div class="sk"><div><b>${T[k].e} ${T[k].n}</b><br><span class="tag ${s}">${label[s]}</span></div>
  <div><div class="bar ${s}"><i style="width:${(a??0)*100}%"></i></div><div class="row between" style="margin-top:6px"><small>Level ${S.st[k].lvl} of 5</small>
  <button class="btn ${s=='weak'?'':'ghost'}" style="font-size:.95rem;padding:4px 14px" onclick="start('practice','${k}')">Practice</button></div></div></div>`}).join('')}</div>
  <p class="center"><small>Orange = needs practice · Yellow = getting there · Green = super strong. Skills level up as you play!</small></p>`}
 const MODE={place:'🗺️ Explorer Quest',practice:'🎯 Mission',sudoku:'🧩 Sudoku solved'};
-function progress(){G=null;SD=null;flushPlayTime();const h=S.hist||[],g=h.filter(x=>x.m!='sudoku'),pc=x=>Math.round(x.r/x.n*100),last=g.slice(-12);
+function progress(){const h=S.hist||[],g=h.filter(x=>x.m!='sudoku'),pc=x=>Math.round(x.r/x.n*100),last=g.slice(-12);
  const pts=last.map((x,i)=>[last.length>1?12+i*276/(last.length-1):150,72-pc(x)*.64]);
  const avg=g.length?Math.round(g.reduce((a,x)=>a+pc(x),0)/g.length):0,best=g.length?Math.max(...g.map(pc)):0;
  const tr=g.length>=4?(()=>{const a=g.slice(0,Math.ceil(g.length/2)),b=g.slice(Math.floor(g.length/2)),m=z=>z.reduce((s,x)=>s+pc(x),0)/z.length;return m(b)>m(a)+3?'📈 You are getting better! Keep it up!':m(b)<m(a)-3?'💪 Harder questions can mean lower scores. Keep going!':'😊 Nice and steady!'})():'Play a few more games to see your trend.';
- const sd=h.filter(x=>x.m=='sudoku').length,achCount=Object.keys(S.ach||{}).length;
- app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>My Progress</h2><button class="btn alt" style="font-size:.95rem;padding:6px 14px" onclick="achievements()">🏆 ${achCount}/${ACH.length}</button></div>
- <div class="stat-grid">
-  <div class="card center"><div class="big">${g.length}</div><small>games</small></div>
-  <div class="card center"><div class="big">${avg}%</div><small>average</small></div>
-  <div class="card center"><div class="big">${best}%</div><small>best</small></div>
-  <div class="card center"><div class="big">${fmtTime(S.playSec||0)}</div><small>game time</small></div>
-  <div class="card center"><div class="big">${S.streak||0}🔥</div><small>day streak</small></div>
-  <div class="card center"><div class="big">${achCount}/${ACH.length}</div><small>badges</small></div>
- </div>
- ${g.length||sd?`<div class="card"><h3>Scores over time</h3>${pts.length?`<svg viewBox="0 0 300 80" width="100%" role="img" aria-label="Score chart"><line x1="0" y1="72" x2="300" y2="72" stroke="currentColor" opacity=".3"/><polyline fill="none" stroke="#19b6a6" stroke-width="4" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#ff6b4a" stroke="#1d2a4d" stroke-width="2"/>`).join('')}</svg>`:'<p>No quiz missions yet.</p>'}<p><b>${tr}</b></p></div>
+ const sd=h.filter(x=>x.m=='sudoku').length;
+ app.innerHTML=`<div class="row between"><h2>My Progress</h2><span></span></div>
+ ${g.length||sd?`<div class="row center" style="margin-top:12px"><div class="card center" style="flex:1;margin:0"><div class="big">${g.length}</div><small>games</small></div><div class="card center" style="flex:1;margin:0"><div class="big">${avg}%</div><small>average</small></div><div class="card center" style="flex:1;margin:0"><div class="big">${best}%</div><small>best</small></div></div>
+ <div class="card"><h3>Scores over time</h3>${pts.length?`<svg viewBox="0 0 300 80" width="100%" role="img" aria-label="Score chart"><line x1="0" y1="72" x2="300" y2="72" stroke="currentColor" opacity=".3"/><polyline fill="none" stroke="#19b6a6" stroke-width="4" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#ff6b4a" stroke="#1d2a4d" stroke-width="2"/>`).join('')}</svg>`:'<p>No games yet.</p>'}<p><b>${tr}</b></p></div>
  <div class="card"><h3>Where I am now</h3><div class="row">${Object.keys(T).map(k=>`<span class="tag ${status(k)}">${T[k].e} ${T[k].n} · Lv ${S.st[k].lvl}</span>`).join('')}</div></div>
- <div class="card"><h3>Past games</h3>${h.slice(-12).reverse().map(x=>`<div class="sk" style="margin:8px 0"><div><b>${MODE[x.m]||esc(x.m)}${x.topic&&T[x.topic]?' · '+T[x.topic].n:''}</b><br><small>${new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}${x.dur?' · ⏱️ '+fmtTime(x.dur):''}</small></div>${x.m=='sudoku'?`<div>🎉 Solved!${x.hints?` <small>(${x.hints} hint${x.hints>1?'s':''})</small>`:' <small>(no hints!)</small>'}</div>`:`<div><b>${x.r}/${x.n}</b>${x.xp?` <small>+${x.xp} XP</small>`:''}<div class="bar"><i style="width:${pc(x)}%"></i></div></div>`}</div>`).join('')}</div>`
+ <div class="card"><h3>Past games</h3>${h.slice(-10).reverse().map(x=>`<div class="sk" style="margin:8px 0"><div><b>${MODE[x.m]||x.m}</b><br><small>${new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></div>${x.m=='sudoku'?'<div>🎉 Puzzle solved!</div>':`<div><b>${x.r}/${x.n}</b><div class="bar"><i style="width:${pc(x)}%"></i></div></div>`}</div>`).join('')}</div>`
  :'<div class="card center"><div class="big">📭</div><p>No games yet. Play a mission and your scores will show up here!</p><p style="margin-top:12px"><button class="btn" onclick="start(\'practice\')">▶ Start mission</button></p></div>'}`}
-function achievements(){G=null;SD=null;flushPlayTime();checkAchievements();
- const got=S.ach||{},unlocked=ACH.filter(a=>got[a.k]),locked=ACH.filter(a=>!got[a.k]);
- app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>🏆 Achievements</h2><span class="pill">${unlocked.length}/${ACH.length}</span></div>
- <div class="bar" style="margin-top:12px"><i style="width:${Math.round(unlocked.length/ACH.length*100)}%"></i></div>
- <div class="bgrid">${[...unlocked,...locked].map(a=>{const dt=got[a.k];return`<div class="badge ${dt?'unlocked':'locked'}"><span class="big">${dt?a.icon:'🔒'}</span><b>${esc(a.title)}</b><small>${esc(a.desc)}</small>${dt?`<span class="tag strong">✅ ${new Date(dt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>`:'<span class="tag new">Locked</span>'}</div>`}).join('')}</div>`}
 
 /* ---------- sudoku ---------- */
 let SD=null;const SY=['🍎','🍌','🍇','⭐','🐶','🐱'];
-function sudoku(N){G=null;N=N||SD?.N||(S.grade!=null&&S.grade<=2?4:6);const br=2,bc=N/2,rg=n=>[...Array(n).keys()];
+function sudoku(N){N=N||SD?.N||(S.grade!=null&&S.grade<=2?4:6);const br=2,bc=N/2,rg=n=>[...Array(n).keys()];
  const pat=(r,c)=>(bc*(r%br)+Math.floor(r/br)+c)%N,nums=shuf(rg(N)),
  rows=shuf(rg(N/br)).flatMap(b=>shuf(rg(br)).map(i=>b*br+i)),cols=shuf(rg(N/bc)).flatMap(s=>shuf(rg(bc)).map(i=>s*bc+i));
  const sol=rows.map(r=>cols.map(c=>nums[pat(r,c)]+1)),g=sol.map(r=>r.map(v=>Math.random()<(N==4?.55:.6)?v:0));
- SD={N,br,bc,sol,g,fix:g.map(r=>r.map(v=>v>0)),sel:null,hints:0,won:0,sym:SD?SD.sym:N==4,elapsedSec:0,tickAt:Date.now(),finalDur:0};sdRender()}
+ SD={N,br,bc,sol,g,fix:g.map(r=>r.map(v=>v>0)),sel:null,hints:0,won:0,undo:[],sym:SD?SD.sym:N==4};sdRender()}
 function sdBad(r,c){const{N,br,bc,g}=SD,v=g[r][c];if(!v)return false;
  for(let i=0;i<N;i++){if(i!=c&&g[r][i]==v)return true;if(i!=r&&g[i][c]==v)return true}
  const r0=r-r%br,c0=c-c%bc;for(let i=0;i<br;i++)for(let j=0;j<bc;j++)if((r0+i!=r||c0+j!=c)&&g[r0+i][c0+j]==v)return true;return false}
 function sdRender(){const{N,br,bc,g,fix,sel}=SD,d=v=>v?(SD.sym?SY[v-1]:v):'';
  const done=g.every((row,r)=>row.every((v,c)=>v&&!sdBad(r,c)));
- if(done&&!SD.won){SD.won=1;SD.finalDur=Math.max(1,getSdElapsed());SD.tickAt=null;S.xp+=30;S.sudokuSolved=(S.sudokuSolved||0)+1;touchStreak();flushPlayTime();
-  const entry={t:Date.now(),m:'sudoku',topic:N+'x'+N,r:1,n:1,stars:SD.hints===0?3:2,xp:30,hints:SD.hints,dur:SD.finalDur};
-  (S.hist=S.hist||[]).push(entry);if(S.hist.length>60)S.hist.shift();
-  const unlocked=checkAchievements();save();cloudAfterSession(entry,[],unlocked)}
- app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>🧩 Sudoku</h2><div class="row" style="gap:6px"><span class="pill" id="sdtimer">⏱️ ${fmtClock(SD.won?SD.finalDur:getSdElapsed())}</span><button class="btn ghost" onclick="SD.sym=!SD.sym;sdRender()" aria-label="Switch numbers and pictures">${SD.sym?'🔢':'🍎'}</button></div></div>
+ if(done&&!SD.won){SD.won=1;S.xp+=30;(S.hist=S.hist||[]).push({t:Date.now(),m:'sudoku',r:1,n:1});save();cloudSync()}
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="back()" aria-label="Back">← Back</button><h2>🧩 Sudoku</h2><button class="btn ghost" onclick="SD.sym=!SD.sym;sdRender()" aria-label="Switch numbers and pictures">${SD.sym?'🔢':'🍎'}</button></div>
  <p class="center" style="margin-top:8px">Fill every box so each <b>row</b>, <b>column</b> and <b>${br}×${bc} box</b> has ${SD.sym?'each picture':'each number'} from 1 to ${N} just once.</p>
- <div class="sd" style="grid-template-columns:repeat(${N},1fr)">${g.map((row,r)=>row.map((v,c)=>`<button class="sc${fix[r][c]?' fx':''}${sel&&sel[0]==r&&sel[1]==c?' sl':''}${sdBad(r,c)?' bd':''}" style="border-right-width:${(c+1)%bc==0&&c<N-1?5:1}px;border-bottom-width:${(r+1)%br==0&&r<N-1?5:1}px" onclick="sdSel(${r},${c})" aria-label="row ${r+1} column ${c+1}">${d(v)}</button>`).join('')).join('')}</div>
- ${done?`<div class="card center"><div class="big">🎉</div><h3>You solved it! +30 XP · ⏱️ ${fmtTime(SD.finalDur)}</h3><p>${SD.hints?SD.hints+' hint'+(SD.hints>1?'s':'')+' used':'No hints. Amazing!'}</p></div>`:`<div class="row center pad">${Array.from({length:N},(_,i)=>`<button class="btn alt" onclick="sdSet(${i+1})">${d(i+1)}</button>`).join('')}<button class="btn ghost" onclick="sdSet(0)" aria-label="Erase">🧽</button></div>
+ <div class="sd" style="grid-template-columns:repeat(${N},1fr)">${g.map((row,r)=>row.map((v,c)=>`<button class="sc${fix[r][c]?' fx':''}${sel&&sel[0]==r&&sel[1]==c?' sl':''}${sdBad(r,c)?' bd':''}" style="border-right-width:${(c+1)%bc==0&&c<N-1?5:1}px;border-bottom-width:${(r+1)%br==0&&r<N-1?5:1}px" onclick="sdSel(${r},${c})" aria-label="row ${r+1} column ${c+1}, ${v?'value '+v:'empty'}${fix[r][c]?', given':''}${sdBad(r,c)?', repeat':''}">${d(v)}</button>`).join('')).join('')}</div>
+ ${done?`<div class="card center"><div class="big">🎉</div><h3>You solved it! +30 XP</h3><p>${SD.hints?SD.hints+' hint'+(SD.hints>1?'s':'')+' used':'No hints. Amazing!'}</p></div>`:`<div class="row center pad">${Array.from({length:N},(_,i)=>`<button class="btn alt" onclick="sdSet(${i+1})">${d(i+1)}</button>`).join('')}<button class="btn ghost" onclick="sdSet(0)" aria-label="Erase">🧽</button></div>
  <p class="center" style="margin-top:6px"><small>Tap a box, then tap what to put in. Red means a repeat in the row, column or box.</small></p>`}
- <div class="row center" style="margin-top:12px">${done?'':'<button class="btn teal" onclick="sdHint()">💡 Hint</button>'}<button class="btn" onclick="sudoku(${N})">🔄 New puzzle</button><button class="btn ghost" onclick="sudoku(${N==4?6:4})">${N==4?'Try 6×6':'Try 4×4'}</button></div>`}
+ <div class="row center" style="margin-top:12px">${done?'':'<button class="btn teal" onclick="sdHint()">💡 Hint</button><button class="btn ghost" onclick="sdUndo()">↩️ Undo</button><button class="btn ghost" onclick="sdCheck()">✅ Check</button>'}<button class="btn" onclick="sudoku(${N})">🔄 New puzzle</button><button class="btn ghost" onclick="sudoku(${N==4?6:4})">${N==4?'Try 6×6':'Try 4×4'}</button></div>`;const sb=app.querySelector('.sc.sl');if(sb)sb.focus()}
 function sdSel(r,c){SD.sel=[r,c];sdRender()}
-function sdSet(v){if(!SD.sel)return;const[r,c]=SD.sel;if(SD.fix[r][c])return;SD.g[r][c]=v;sdRender()}
+function sdSet(v){if(!SD.sel)return;const[r,c]=SD.sel;if(SD.fix[r][c])return;SD.undo.push([r,c,SD.g[r][c]]);SD.g[r][c]=v;sdRender()}
 function sdHint(){const o=[];SD.g.forEach((row,r)=>row.forEach((v,c)=>{if(!SD.fix[r][c]&&v!=SD.sol[r][c])o.push([r,c])}));if(!o.length)return;
  const[r,c]=o[R(0,o.length-1)];SD.g[r][c]=SD.sol[r][c];SD.fix[r][c]=true;SD.hints++;SD.sel=null;sdRender()}
 /* ---------- meet the scientists ---------- */
@@ -418,11 +393,11 @@ wonder:[['What could you learn by watching a squirrel or a bird for ten quiet mi
 act:'Sit quietly outside for 10 minutes and watch one animal. Draw what it does and write three questions about it.',fun:'She gave chimps names like David Greybeard, and scientists were surprised!'}];
 const rd=()=>S.read=S.read||{};
 function scientists(){window.speechSynthesis&&speechSynthesis.cancel();const r=rd(),n=SCN.filter(x=>r[x.n]).length;
- app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="home()" aria-label="Back home">🏠</button><h2>🔭 Meet Scientists</h2><span></span></div>
+ app.innerHTML=`<div class="row between"><h2>🔭 Meet Scientists</h2><span></span></div>
  <p class="center" style="margin-top:10px">Meet people who asked big questions and changed the world.<br><b>${n} of ${SCN.length} read</b></p>
- <div class="sg">${SCN.map((x,i)=>`<button class="scard" onclick="scPage(${i})"><span class="big">${x.e}</span><b>${x.n}</b><small>${x.f}</small>${r[x.n]?'<span class="tag strong">✅ Read</span>':''}</button>`).join('')}</div>`}
+ <div class="sg">${SCN.map((x,i)=>`<button class="scard" onclick="nav('scPage',${i})"><span class="big">${x.e}</span><b>${x.n}</b><small>${x.f}</small>${r[x.n]?'<span class="tag strong">✅ Read</span>':''}</button>`).join('')}</div>`}
 function scPage(i){window.speechSynthesis&&speechSynthesis.cancel();const x=SCN[i],r=rd();
- app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="scientists()" aria-label="Back to scientists">⬅️</button><button class="btn alt" onclick="speak(${i})">🔊 Read to me</button></div>
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="back()" aria-label="Back to scientists">← Back</button><button class="btn alt" onclick="speak(${i})">🔊 Read to me</button></div>
  <div class="hero"><div class="big">${x.e}</div><h1 style="font-size:2.1rem">${x.n}</h1><p>${x.y} · ${x.w}</p><span class="pill">${x.f}</span></div>
  <div class="card"><h3>👋 Meet ${x.n.split(' ')[0]}</h3><p>${x.bio}</p></div>
  <div class="card"><h3>💡 Inventions and discoveries</h3>${x.inv.map(v=>`<div class="inv"><span class="big">${v[0]}</span><div><b>${v[1]}</b><br>${v[2]}</div></div>`).join('')}</div>
@@ -430,377 +405,107 @@ function scPage(i){window.speechSynthesis&&speechSynthesis.cancel();const x=SCN[
  <div class="card"><h3>🤔 Let's wonder!</h3><p><small>Think about each question first. Then tap it to see an idea.</small></p>${x.wonder.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>
  <div class="card"><h3>🧪 Try it yourself</h3><p>${x.act}</p></div>
  <div class="card"><h3>⭐ Fun fact</h3><p>${x.fun}</p></div>
- <div class="row center">${r[x.n]?'<span class="pill">✅ Badge earned!</span>':`<button class="btn" onclick="scDone(${i})">I read it! +15 XP</button>`}<button class="btn ghost" onclick="scPage(${(i+1)%SCN.length})">Next scientist ➡️</button></div>`;window.scrollTo(0,0)}
-function scDone(i){const name=SCN[i].n;rd()[name]=new Date().toISOString();S.xp+=15;touchStreak();flushPlayTime();
- const unlocked=checkAchievements();save();cloudAfterScientist(name,unlocked);scPage(i)}
-function speak(i){const x=SCN[i];if(!window.speechSynthesis)return alert('Read-aloud is not available on this device.');speechSynthesis.cancel();
+ <div class="row center">${r[x.n]?'<span class="pill">✅ Badge earned!</span>':`<button class="btn" onclick="scDone(${i})">I read it! +15 XP</button>`}<button class="btn ghost" onclick="nav('scPage',${(i+1)%SCN.length})">Next scientist ➡️</button></div>`;window.scrollTo(0,0)}
+function scDone(i){rd()[SCN[i].n]=1;S.xp+=15;save();cloudSync();scPage(i)}
+function speak(i){const x=SCN[i];if(!window.speechSynthesis)return toast('Read-aloud is not available on this device.');speechSynthesis.cancel();
  speechSynthesis.speak(new SpeechSynthesisUtterance(`${x.n}. ${x.bio} ${x.inv.map(v=>v[1]+'. '+v[2]).join(' ')}`))}
-
-/* ---------- achievements & toast ---------- */
-const ACH=[
- {k:'first_step',icon:'🌟',title:'First Mission',desc:'Complete your first mission or Explorer Quest',check:()=>(S.hist||[]).some(h=>h.m!=='sudoku')},
- {k:'explorer',icon:'🗺️',title:'Map Maker',desc:'Complete the Explorer Quest',check:()=>!!S.placed},
- {k:'perfect_score',icon:'💯',title:'Perfectionist',desc:'Score 100% right on the first try in a game',check:()=>(S.hist||[]).some(h=>h.m!=='sudoku'&&h.n>0&&h.r===h.n)},
- {k:'five_games',icon:'🎯',title:'Quest Regular',desc:'Complete 5 learning games',check:()=>(S.hist||[]).filter(h=>h.m!=='sudoku').length>=5},
- {k:'sudoku_first',icon:'🧩',title:'Puzzle Solver',desc:'Solve your first Sudoku puzzle',check:()=>(S.sudokuSolved||0)>=1||(S.hist||[]).some(h=>h.m==='sudoku')},
- {k:'sudoku_clean',icon:'🧠',title:'Pure Logic',desc:'Solve a Sudoku puzzle with zero hints',check:()=>(S.hist||[]).some(h=>h.m==='sudoku'&&!(h.hints||0))},
- {k:'skill_strong',icon:'💪',title:'Superpower',desc:'Reach "Super strong!" in any skill',check:()=>Object.keys(T).some(k=>status(k)==='strong')},
- {k:'skill_max',icon:'👑',title:'Skill Master',desc:'Reach Level 5 in any skill',check:()=>Object.keys(T).some(k=>S.st[k].lvl>=5)},
- {k:'scientist_first',icon:'🔭',title:'Curious Mind',desc:'Read about your first scientist',check:()=>SCN.some(x=>rd()[x.n])},
- {k:'scientist_all',icon:'🧪',title:'Science Legend',desc:'Read about all 9 scientists',check:()=>SCN.every(x=>rd()[x.n])},
- {k:'xp_250',icon:'⚡',title:'Rising Star',desc:'Earn at least 250 XP',check:()=>S.xp>=250},
- {k:'play_10m',icon:'⏱️',title:'Dedicated Learner',desc:'Spend 10 minutes learning',check:()=>(S.playSec||0)>=600}
-];
-let toastTimer=null;
-function showToast(text){const el=$('toast');if(!el)return;el.textContent=text;el.classList.add('show');
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3400)}
-function checkAchievements(){S.ach=S.ach||{};const newly=[];const now=new Date().toISOString();
- for(const a of ACH){if(!S.ach[a.k]&&a.check()){S.ach[a.k]=now;newly.push(a)}}
- if(newly.length){showToast(newly.length===1?`🏆 Unlocked: ${newly[0].icon} ${newly[0].title}!`:`🏆 Unlocked ${newly.length} new achievements!`)}
- return newly}
-
-/* ---------- game time & daily streaks ---------- */
-function fmtTime(sec){sec=Math.max(0,Math.floor(sec||0));if(sec<60)return sec+'s';
- const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
- return h?`${h}h ${m}m`:s?`${m}m ${s}s`:`${m}m`}
-function fmtClock(sec){sec=Math.max(0,Math.floor(sec||0));const m=Math.floor(sec/60),s=sec%60;return`${m}:${String(s).padStart(2,'0')}`}
-function getGameElapsed(){if(!G)return 0;return G.elapsedSec+(G.tickAt?Math.floor((Date.now()-G.tickAt)/1000):0)}
-function getSdElapsed(){if(!SD)return 0;return SD.elapsedSec+(SD.tickAt?Math.floor((Date.now()-SD.tickAt)/1000):0)}
-let activeTickStart=null,pendingPlaySec=0;
-function ensureActiveTimer(){if(!document.hidden&&!activeTickStart&&(AUTH.user||P.cur))activeTickStart=Date.now()}
-function stopActiveTimer(){flushPlayTime();activeTickStart=null}
-function flushPlayTime(){if(!activeTickStart)return 0;const now=Date.now(),delta=Math.floor((now-activeTickStart)/1000);
- if(delta>0){S.playSec=(S.playSec||0)+delta;pendingPlaySec+=delta;activeTickStart=now;save()}return delta}
-function touchStreak(){const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
- if(S.lastPlayed){const p=new Date(S.lastPlayed),prev=`${p.getFullYear()}-${p.getMonth()}-${p.getDate()}`;
-  if(prev===today){if(!S.streak)S.streak=1}
-  else{const y=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1),yest=`${y.getFullYear()}-${y.getMonth()}-${y.getDate()}`;
-   S.streak=prev===yest?(S.streak||0)+1:1}}
- else S.streak=1;
- S.bestStreak=Math.max(S.bestStreak||0,S.streak);S.lastPlayed=d.toISOString()}
-setInterval(()=>{
- if(G&&$('gtimer'))$('gtimer').textContent='⏱️ '+fmtClock(getGameElapsed());
- if(SD&&!SD.won&&$('sdtimer'))$('sdtimer').textContent='⏱️ '+fmtClock(getSdElapsed());
- if(activeTickStart&&!document.hidden){flushPlayTime();
-  if(AUTH.user&&pendingPlaySec>=60){pendingPlaySec=0;const u=checkAchievements();cloudSyncProfile();if(u.length)cloudSaveAchievements(u)}}
-},1000);
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){flushPlayTime();activeTickStart=null;
-  if(G&&G.tickAt){G.elapsedSec+=Math.floor((Date.now()-G.tickAt)/1000);G.tickAt=null}
-  if(SD&&SD.tickAt){SD.elapsedSec+=Math.floor((Date.now()-SD.tickAt)/1000);SD.tickAt=null}
-  if(AUTH.user&&pendingPlaySec>=5){pendingPlaySec=0;cloudSyncProfile()}}
- else{if(AUTH.user||P.cur)activeTickStart=Date.now();if(G&&!G.tickAt)G.tickAt=Date.now();if(SD&&!SD.won&&!SD.tickAt)SD.tickAt=Date.now()}
-});
-window.addEventListener('pagehide',()=>{flushPlayTime();if(AUTH.user&&pendingPlaySec>0){pendingPlaySec=0;cloudSyncProfile()}});
-
-/* ---------- Supabase client & configuration ---------- */
-const SB_LS='lq_sb_cfg';
-let sb=null,sbSub=null,authBusy=false;
-function getSbCfg(){
- let local={};try{local=JSON.parse(localStorage.getItem(SB_LS))||{}}catch(e){}
- const file=(typeof window!=='undefined'&&window.LEARNQUEST_SUPABASE)||{};
- if(local.url&&local.anonKey)return{url:local.url.trim(),anonKey:local.anonKey.trim(),source:'device'};
- if(file.url&&file.anonKey)return{url:String(file.url).trim(),anonKey:String(file.anonKey).trim(),source:'file'};
- return{url:(local.url||file.url||'').trim(),anonKey:(local.anonKey||file.anonKey||'').trim(),source:'none'}}
-function isSbConfigured(){const c=getSbCfg();return!!(c.url&&c.anonKey&&window.supabase&&typeof window.supabase.createClient==='function')}
-function initSupabase(){
- if(sbSub){try{sbSub.unsubscribe()}catch(e){}sbSub=null}
- sb=null;
- if(!isSbConfigured())return null;
- const c=getSbCfg();
- sb=window.supabase.createClient(c.url,c.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
- const {data}=sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'&&AUTH.user){
-   stopActiveTimer();AUTH.user=null;AUTH.email='';AUTH.syncState='guest';AUTH.schemaError='';S=fresh();P.cur=null;authScreen('login')}
- });
- sbSub=data&&data.subscription?data.subscription:null;
- return sb}
-function setSyncState(st){AUTH.syncState=st;const pill=document.querySelector('.sync-pill');
- if(pill&&AUTH.user){pill.textContent=st==='saving'?'🔄 Saving...':st==='error'?'⚠️ Offline · Retry':'☁️ Synced'}}
-function isMissingTableErr(err){const m=String(err&&err.message||'').toLowerCase(),c=String(err&&err.code||'');
- return c==='42P01'||c==='PGRST205'||m.includes('does not exist')||m.includes('could not find the table')}
-
-/* ---------- Supabase cloud sync ---------- */
-async function cloudLoad(user){
- AUTH.user=user;AUTH.email=user.email||'';AUTH.schemaError='';AUTH.dismissImport=false;setSyncState('saving');
- let cached=null;try{cached=JSON.parse(localStorage.getItem('lq_cloud_cache_'+user.id))}catch(e){}
- try{
-  const [pRes,skRes,gsRes,acRes,scRes]=await Promise.all([
-   sb.from('profiles').select('*').eq('id',user.id).maybeSingle(),
-   sb.from('skill_progress').select('*').eq('user_id',user.id),
-   sb.from('game_sessions').select('*').eq('user_id',user.id).order('played_at',{ascending:false}).limit(60),
-   sb.from('player_achievements').select('*').eq('user_id',user.id),
-   sb.from('scientists_read').select('*').eq('user_id',user.id)
-  ]);
-  const firstErr=[pRes,skRes,gsRes,acRes,scRes].map(r=>r.error).find(Boolean);
-  if(firstErr){
-   if(isMissingTableErr(firstErr))AUTH.schemaError=firstErr.message;
-   throw firstErr}
-  let prof=pRes.data;
-  if(!prof){
-   const meta=user.user_metadata||{};
-   const gi=meta.grade!==undefined&&meta.grade!==null&&String(meta.grade).match(/^[0-5]$/)?+meta.grade:null;
-   const seed={id:user.id,email:user.email||'',display_name:String(meta.display_name||'').trim()||'Explorer',avatar:meta.avatar||'🦊',grade:gi};
-   const ins=await sb.from('profiles').upsert(seed,{onConflict:'id'}).select('*').single();
-   if(ins.error)throw ins.error;
-   prof=ins.data}
-  const ns=fresh(prof.grade??0);
-  ns.name=prof.display_name||'';ns.av=prof.avatar||'🦊';ns.grade=prof.grade===null||prof.grade===undefined?null:+prof.grade;
-  ns.xp=+prof.xp||0;ns.placed=!!prof.placed;ns.playSec=+prof.total_play_seconds||0;
-  ns.gamesPlayed=+prof.games_played||0;ns.sudokuSolved=+prof.sudoku_solved||0;
-  ns.streak=+prof.current_streak_days||0;ns.bestStreak=+prof.best_streak_days||0;ns.lastPlayed=prof.last_played_at||null;
-  for(const row of (skRes.data||[])){
-   if(ns.st[row.topic])ns.st[row.topic]={lvl:+row.level||1,rec:Array.isArray(row.recent_results)?row.recent_results:[],run:+row.win_streak||0,qa:+row.questions_answered||0,qc:+row.questions_correct||0}}
-  ns.hist=(gsRes.data||[]).reverse().map(r=>({t:new Date(r.played_at).getTime(),m:r.mode,topic:r.topic||null,r:+r.score||0,n:+r.total_questions||1,stars:+r.stars||0,xp:+r.xp_earned||0,hints:+r.hints_used||0,dur:+r.duration_seconds||0}));
-  for(const row of (acRes.data||[]))ns.ach[row.achievement_key]=row.unlocked_at;
-  for(const row of (scRes.data||[]))ns.read[row.scientist_name]=row.read_at;
-  S=norm(ns);save();setSyncState('synced');return true}
- catch(e){
-  console.error('Supabase load error:',e);
-  S=cached?norm(cached):fresh();
-  if(!S.name&&user.user_metadata&&user.user_metadata.display_name)S.name=user.user_metadata.display_name;
-  setSyncState('error');return false}}
-
-async function cloudSyncProfile(quiet){
- if(!sb||!AUTH.user)return false;if(!quiet)setSyncState('saving');
- try{
-  const {error}=await sb.from('profiles').upsert({
-   id:AUTH.user.id,email:AUTH.email,display_name:S.name||'Explorer',avatar:S.av||'🦊',grade:S.grade,
-   xp:S.xp||0,placed:!!S.placed,total_play_seconds:Math.floor(S.playSec||0),
-   games_played:S.gamesPlayed||0,sudoku_solved:S.sudokuSolved||0,
-   current_streak_days:S.streak||0,best_streak_days:S.bestStreak||0,
-   last_played_at:S.lastPlayed||new Date().toISOString()
-  },{onConflict:'id'});
-  if(error)throw error;
-  AUTH.schemaError='';if(!quiet)setSyncState('synced');return true}
- catch(e){console.error('Profile sync error:',e);if(isMissingTableErr(e))AUTH.schemaError=e.message;if(!quiet)setSyncState('error');return false}}
-
-async function cloudSyncSkills(topics){
- if(!sb||!AUTH.user||!topics||!topics.length)return true;
- const rows=topics.filter(t=>S.st[t]).map(t=>({
-  user_id:AUTH.user.id,topic:t,level:S.st[t].lvl,recent_results:S.st[t].rec,
-  win_streak:S.st[t].run||0,questions_answered:S.st[t].qa||0,questions_correct:S.st[t].qc||0}));
- if(!rows.length)return true;
- try{const {error}=await sb.from('skill_progress').upsert(rows,{onConflict:'user_id,topic'});if(error)throw error;return true}
- catch(e){console.error('Skill sync error:',e);return false}}
-
-async function cloudRecordSession(entry){
- if(!sb||!AUTH.user||!entry)return true;
- try{
-  const {error}=await sb.from('game_sessions').insert({
-   user_id:AUTH.user.id,mode:entry.m,topic:entry.topic||null,score:entry.r,total_questions:entry.n,
-   stars:entry.stars||0,xp_earned:entry.xp||0,hints_used:entry.hints||0,
-   duration_seconds:Math.max(0,Math.floor(entry.dur||0)),played_at:new Date(entry.t).toISOString()});
-  if(error)throw error;return true}
- catch(e){console.error('Session sync error:',e);return false}}
-
-async function cloudSaveAchievements(list){
- if(!sb||!AUTH.user||!list||!list.length)return true;
- const rows=list.map(a=>({user_id:AUTH.user.id,achievement_key:a.k,title:a.title,description:a.desc,icon:a.icon,unlocked_at:S.ach[a.k]||new Date().toISOString()}));
- try{const {error}=await sb.from('player_achievements').upsert(rows,{onConflict:'user_id,achievement_key'});if(error)throw error;return true}
- catch(e){console.error('Achievement sync error:',e);return false}}
-
-async function cloudSaveScientist(name){
- if(!sb||!AUTH.user||!name)return true;
- try{const {error}=await sb.from('scientists_read').upsert({user_id:AUTH.user.id,scientist_name:name,read_at:S.read[name]||new Date().toISOString()},{onConflict:'user_id,scientist_name'});if(error)throw error;return true}
- catch(e){console.error('Scientist sync error:',e);return false}}
-
-async function cloudAfterSession(entry,topics,unlocked){
- if(!sb||!AUTH.user)return;setSyncState('saving');pendingPlaySec=0;
- const res=await Promise.all([cloudSyncProfile(true),cloudRecordSession(entry),cloudSyncSkills(topics),cloudSaveAchievements(unlocked)]);
- setSyncState(res.every(Boolean)?'synced':'error')}
-
-async function cloudAfterScientist(name,unlocked){
- if(!sb||!AUTH.user)return;setSyncState('saving');pendingPlaySec=0;
- const res=await Promise.all([cloudSyncProfile(true),cloudSaveScientist(name),cloudSaveAchievements(unlocked)]);
- setSyncState(res.every(Boolean)?'synced':'error')}
-
-async function cloudSyncAll(){
- if(!sb||!AUTH.user)return;flushPlayTime();pendingPlaySec=0;setSyncState('saving');
- const gotAch=ACH.filter(a=>S.ach&&S.ach[a.k]);
- const scRows=Object.keys(S.read||{}).filter(k=>S.read[k]).map(name=>({user_id:AUTH.user.id,scientist_name:name,read_at:typeof S.read[name]==='string'?S.read[name]:new Date().toISOString()}));
- const scPromise=scRows.length?sb.from('scientists_read').upsert(scRows,{onConflict:'user_id,scientist_name'}).then(r=>!r.error):Promise.resolve(true);
- const res=await Promise.all([cloudSyncProfile(true),cloudSyncSkills(Object.keys(T)),cloudSaveAchievements(gotAch),scPromise]);
- if(res.every(Boolean)){setSyncState('synced');showToast('☁️ Progress synced to Supabase!')}else setSyncState('error')}
-
-async function cloudResetAll(){
- if(!sb||!AUTH.user)return;setSyncState('saving');
- try{
-  const del=await Promise.all([
-   sb.from('skill_progress').delete().eq('user_id',AUTH.user.id),
-   sb.from('game_sessions').delete().eq('user_id',AUTH.user.id),
-   sb.from('player_achievements').delete().eq('user_id',AUTH.user.id),
-   sb.from('scientists_read').delete().eq('user_id',AUTH.user.id)
-  ]);
-  if(del.some(r=>r.error))throw del.find(r=>r.error).error;
-  const ok=(await cloudSyncProfile(true))&&(await cloudSyncSkills(Object.keys(T)));
-  setSyncState(ok?'synced':'error')}
- catch(e){console.error('Reset sync error:',e);setSyncState('error')}}
-
-async function importGuestToCloud(guestId){
- const g=P.list[guestId];if(!g||!AUTH.user)return;
- const ng=norm(JSON.parse(JSON.stringify(g)));
- Object.assign(S,{name:ng.name||S.name,av:ng.av||S.av,grade:ng.grade!=null?ng.grade:S.grade,xp:ng.xp,placed:ng.placed,playSec:ng.playSec,gamesPlayed:ng.gamesPlayed,sudokuSolved:ng.sudokuSolved,streak:ng.streak,bestStreak:ng.bestStreak,lastPlayed:ng.lastPlayed,st:ng.st,hist:ng.hist,read:ng.read,ach:ng.ach});
- checkAchievements();save();AUTH.dismissImport=true;
- if(sb&&S.hist.length){
-  const rows=S.hist.map(e=>({user_id:AUTH.user.id,mode:e.m,topic:e.topic||null,score:e.r,total_questions:e.n,stars:e.stars||0,xp_earned:e.xp||0,hints_used:e.hints||0,duration_seconds:Math.max(0,Math.floor(e.dur||0)),played_at:new Date(e.t).toISOString()}));
-  await sb.from('game_sessions').insert(rows)}
- await cloudSyncAll();showToast('🎉 Guest progress imported to your account!');home()}
-
-/* ---------- Auth UI (Login / Sign Up / Guest / Logout) ---------- */
-let authTab='login';
-function authScreen(tab,notice){
- G=null;SD=null;stopActiveTimer();if(tab)authTab=tab;
- const configured=isSbConfigured(),guests=Object.keys(P.list);
- app.innerHTML=`<div class="hero"><div class="big">🎮</div><h1>LearnQuest</h1><p>Log in to save your progress, game time, scores &amp; achievements across any device!</p></div>
- <div class="card">
-  <div class="tabs"><button type="button" class="tab ${authTab==='login'?'on':''}" onclick="authScreen('login')">🔑 Log In</button><button type="button" class="tab ${authTab==='signup'?'on':''}" onclick="authScreen('signup')">✨ Create Account</button></div>
-  ${!configured?`<div class="msg info">☁️ <b>Supabase not connected yet.</b> Add your Project URL &amp; Anon key in <code>supabase-config.js</code> or in <a href="#" onclick="grown();return false" style="color:inherit">Grown-ups settings</a> to enable cloud login. You can still play as a guest below!</div>`:''}
-  <div id="authMsg">${notice?`<div class="msg ok">${esc(notice)}</div>`:''}</div>
-  ${authTab==='login'?`
-   <form onsubmit="doLogin(event)">
-    <div class="field"><label for="aEmail">Email</label><input id="aEmail" type="email" required autocomplete="email" placeholder="player@example.com"></div>
-    <div class="field"><label for="aPass">Password</label><input id="aPass" type="password" required autocomplete="current-password" placeholder="Your password"></div>
-    <p class="center" style="margin-top:16px"><button id="authBtn" class="btn" type="submit" ${configured?'':'disabled'}>🚀 Log In</button></p>
-   </form>`:`
-   <form onsubmit="doSignUp(event)">
-    <div class="field"><label for="aName">Player Name (nickname)</label><input id="aName" maxlength="20" required autocomplete="off" placeholder="e.g. Maya"></div>
-    <p style="margin:12px 0 6px" class="center"><b>Pick your buddy</b></p>
-    <div class="avs">${AVS.map((a,i)=>`<button type="button" class="av ${i===0?'on':''}" data-a="${a}" onclick="selAv(this,'av')">${a}</button>`).join('')}</div>
-    <p style="margin:12px 0 6px" class="center"><b>What grade are you in?</b></p>
-    <div class="avs">${GR.map((g,i)=>`<button type="button" class="av gr" data-g="${i}" onclick="selAv(this,'gr')">${gname(i)}</button>`).join('')}</div>
-    <div class="field"><label for="aEmail">Email</label><input id="aEmail" type="email" required autocomplete="email" placeholder="player@example.com"></div>
-    <div class="field"><label for="aPass">Password (6+ characters)</label><input id="aPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Create a password"></div>
-    <p class="center" style="margin-top:16px"><button id="authBtn" class="btn" type="submit" ${configured?'':'disabled'}>✨ Create Account &amp; Play</button></p>
-   </form>`}
- </div>
- <div class="divider">or play on this device</div>
- ${guests.length?`<div class="sg">${guests.map(id=>{const p=P.list[id];return`<button class="scard" onclick="pickP('${esc(id)}')"><span class="big">${p.av||'🙂'}</span><b>${esc(p.name)}</b><small>Guest · ${p.grade!=null?gname(p.grade):''} · ${p.xp||0} XP</small></button>`}).join('')}
- <button class="scard" onclick="newP()"><span class="big">➕</span><b>New Guest</b></button></div>`:`<p class="center"><button class="btn ghost" onclick="newP()">🕹️ Play as Guest (this device only)</button></p>`}
- <p class="center" style="margin-top:22px"><small><a href="#" onclick="grown();return false" style="color:inherit">👨‍👩‍👧 Grown-ups (Supabase Setup)</a></small></p>`}
-
-function showAuthMsg(text,kind){const m=$('authMsg');if(m)m.innerHTML=`<div class="msg ${kind||'err'}">${esc(text)}</div>`}
-
-async function doLogin(ev){
- ev.preventDefault();if(authBusy)return;
- if(!sb)initSupabase();
- if(!sb){showAuthMsg('Connect Supabase first in supabase-config.js or Grown-ups settings.');return}
- const email=($('aEmail').value||'').trim(),password=$('aPass').value||'';
- if(!email||!password){showAuthMsg('Please enter your email and password.');return}
- authBusy=true;const btn=$('authBtn');if(btn){btn.disabled=true;btn.textContent='Logging in...'}
- try{
-  const {data,error}=await sb.auth.signInWithPassword({email,password});
-  if(error)throw error;
-  await cloudLoad(data.user);
-  showToast(`👋 Welcome back, ${S.name||'Explorer'}!`);
-  home()}
- catch(e){showAuthMsg(e.message||'Could not log in. Please check your email and password.')}
- finally{authBusy=false;if(btn&&$('authBtn')){$('authBtn').disabled=false;$('authBtn').textContent='🚀 Log In'}}}
-
-async function doSignUp(ev){
- ev.preventDefault();if(authBusy)return;
- if(!sb)initSupabase();
- if(!sb){showAuthMsg('Connect Supabase first in supabase-config.js or Grown-ups settings.');return}
- const gEl=document.querySelector('.av.gr.on');
- if(!gEl){showAuthMsg('Please pick your grade 🙂');return}
- const grade=+gEl.dataset.g;
- const name=($('aName').value||'').replace(/[<>&"'`]/g,'').trim()||'Explorer';
- const avEl=document.querySelector('.av:not(.gr).on');
- const av=avEl?avEl.dataset.a:'🦊';
- const email=($('aEmail').value||'').trim(),password=$('aPass').value||'';
- if(password.length<6){showAuthMsg('Password must be at least 6 characters.');return}
- authBusy=true;const btn=$('authBtn');if(btn){btn.disabled=true;btn.textContent='Creating account...'}
- try{
-  const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name,avatar:av,grade}}});
-  if(error)throw error;
-  if(data.session&&data.user){
-   AUTH.user=data.user;AUTH.email=data.user.email||email;
-   S=fresh(grade);S.name=name;S.av=av;S.grade=grade;save();
-   await cloudSyncProfile();await cloudSyncSkills(Object.keys(T));
-   showToast(`🎉 Welcome to LearnQuest, ${name}!`);
-   home()}
-  else{
-   authScreen('login','Account created! Check your email to confirm your address, then log in.');
-   if($('aEmail'))$('aEmail').value=email}}
- catch(e){showAuthMsg(e.message||'Could not create account.')}
- finally{authBusy=false;if(btn&&$('authBtn')){$('authBtn').disabled=false;$('authBtn').textContent='✨ Create Account & Play'}}}
-
+/* ---------- players + GitHub sync ---------- */
 const uid=n=>{let b=(n.toLowerCase().replace(/[^a-z0-9]/g,'')||'player'),i=b,k=2;while(P.list[i])i=b+k++;return i};
-function pickP(id){AUTH.user=null;AUTH.email='';AUTH.syncState='guest';P.cur=id;S=P.list[id]=norm(P.list[id]);save();home()}
-function newP(){AUTH.user=null;AUTH.email='';AUTH.syncState='guest';P.cur=null;S=fresh();setup(false)}
-async function logout(){
- stopActiveTimer();G=null;SD=null;
- if(AUTH.user&&sb){
-  showToast('☁️ Saving & logging out...');
-  await cloudSyncProfile();
-  try{await sb.auth.signOut()}catch(e){console.error(e)}
-  AUTH.user=null;AUTH.email='';AUTH.syncState='guest';AUTH.schemaError='';S=fresh();P.cur=null;
-  authScreen('login','You have been logged out. Your progress is safely saved in Supabase!');
-  return}
- save();P.cur=null;S=fresh();persist();authScreen('login')}
+function pickP(id){P.cur=id;S=P.list[id]=norm(P.list[id]);save();home()}
+function newP(){P.cur=null;S=fresh();setup()}
+function logout(){save();cloudSync();P.cur=null;S=fresh();persist();home()}
+function players(){const ids=Object.keys(P.list);
+ app.innerHTML=`<span class="nc" hidden></span><div class="hero"><div class="big">👋</div><h1>Who's playing?</h1></div>
+ <div class="sg">${ids.map(id=>{const p=P.list[id];return`<button class="scard" onclick="pickP('${id}')"><span class="big">${p.av||'🙂'}</span><b>${p.name}</b><small>${p.grade!=null?gname(p.grade):''} · ${p.xp||0} XP</small></button>`}).join('')}
+ <button class="scard" onclick="newP()"><span class="big">➕</span><b>New player</b></button></div>
+ <p class="center"><small><a href="#" onclick="nav('grown');return false" style="color:inherit">Grown-ups</a></small></p>`}
+const LC=typeof location=='undefined'?{hostname:'',pathname:'/'}:location;
+function cfg(){let c={};try{c=JSON.parse(localStorage.getItem('lq_cfg'))||{}}catch(e){}const h=LC.hostname.endsWith('github.io');
+ return{owner:c.owner||(h?LC.hostname.split('.')[0]:''),repo:c.repo||(h?LC.pathname.split('/')[1]||'':''),token:c.token||''}}
+function merge(rem){let n=0;for(const id in rem){const r=rem[id];if(!r||!r.st)continue;
+ if(!P.list[id]||(r.u||0)>(P.list[id].u||0)){P.list[id]=norm(r);if(id===P.cur)S=P.list[id];n++}}return n}
+const API=c=>`https://api.github.com/repos/${c.owner}/${c.repo}/contents/data/players.json`;
+async function getRemote(c,tok){const H={Accept:'application/vnd.github+json'};if(tok)H.Authorization='Bearer '+tok;
+ const r=await fetch(API(c),{headers:H,cache:'no-store'});if(r.status==404)return{sha:null,players:{}};if(!r.ok)throw new Error(r.status);
+ const j=await r.json();return{sha:j.sha,players:JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))) ).players||{}}}
+async function cloudPull(){const c=cfg();if(!c.owner||!c.repo)return 0;try{const r=await getRemote(c,'');const n=merge(r.players);if(n)persist();return n}catch(e){return 0}}
+async function cloudSync(){const c=cfg(),say=t=>{const e=$('pm');if(e)e.textContent=t};if(!c.token){say('Add a token first.');return}
+ say('Saving...');try{const r=await getRemote(c,c.token);merge(r.players);persist();
+  const body={message:'LearnQuest progress update',content:btoa(unescape(encodeURIComponent(JSON.stringify({players:P.list})))),...(r.sha?{sha:r.sha}:{})};
+  const w=await fetch(API(c),{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token},body:JSON.stringify(body)});
+  if(!w.ok)throw new Error(w.status);localStorage.setItem('lq_sync',Date.now());say('✅ Saved to GitHub at '+new Date().toLocaleTimeString())}catch(e){say('Could not save ('+e.message+'). Check the owner, repo and token.')}}
+function saveCfg(){const c={owner:$('co').value.trim(),repo:$('cr').value.trim(),token:$('ct').value.trim()};
+ try{localStorage.setItem('lq_cfg',JSON.stringify(c))}catch(e){}$('pm').textContent='Settings saved on this device.'}
+/* ---------- UX layer: settings, dialogs, navigation, grown-ups ---------- */
+let ST={theme:'auto',size:1,font:0,hc:0,rm:0,snd:1,auto:0},CUR='home',DEF=null,lastH='',tt,AC;
+try{Object.assign(ST,JSON.parse(localStorage.getItem('lq_set')||'{}'))}catch(e){}
+function applySet(){const r=document.documentElement;if(ST.hc||ST.theme=='light')r.dataset.theme='light';else if(ST.theme=='dark')r.dataset.theme='dark';else delete r.dataset.theme;
+ r.style.setProperty('--fs',ST.size);r.classList.toggle('dys',!!ST.font);r.classList.toggle('hc',!!ST.hc);r.classList.toggle('rm',!!ST.rm);try{localStorage.setItem('lq_set',JSON.stringify(ST))}catch(e){}}
+function setS(k,v){ST[k]=k=='size'?+v:v;applySet()}
+function toast(m,lab,fn){const t=$('toast');t.innerHTML=`<span>${m}</span>`;if(lab){const b=document.createElement('button');b.className='btn alt';b.textContent=lab;b.onclick=()=>{t.classList.remove('on');fn()};t.appendChild(b)}
+ t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),lab?9000:4500)}
+function ask(title,body,btns,inp){return new Promise(res=>{const d=$('dlg');d.returnValue='';
+ d.innerHTML=`<h3 id="dt">${title}</h3><p style="margin-top:8px">${body}</p>${inp?`<label class="sr" for="dv">${inp=='num'?'Your answer':'PIN'}</label><input id="dv" ${inp=='num'?'':'type="password" '}inputmode="numeric" maxlength="${inp=='num'?3:4}" autocomplete="off" style="margin-top:12px">`:''}<div class="row center" style="margin-top:14px">${btns.map((b,i)=>`<button class="btn ${b[1]||''}" value="${i}">${b[0]}</button>`).join('')}</div>`;
+ d.onclose=()=>{ask.v=($('dv')||{}).value;res(d.returnValue===''?-1:+d.returnValue)};
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));d.showModal();($('dv')||d.querySelector('button')).focus()})}
+function say(t){if(!window.speechSynthesis)return toast('Read-aloud is not available on this device.');speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}
+const plain=h=>String(h).replace(/<[^>]*>/g,' ');
+function readQ(){say(plain(G.q.q)+'. Choices: '+G.q.opts.join(', '))}
+function beep(k){if(!ST.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=[200,520,780][k];g.gain.value=.06;o.start();o.stop(AC.currentTime+.15)}catch(e){}}
+const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>me(),scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills()};
+const TAB={home:'home',learn:'learn',skills:'learn',fun:'fun',scientists:'fun',scPage:'fun',sudoku:'fun',progress:'progress',report:'progress',me:'me',setup:'me',grown:'me'};
+function nav(n,...a){const d=(history.state?.d||0)+1;history.pushState({n,a,d},'','#'+n+(a.length?'/'+a.join('/'):''));draw({n,a})}
+function draw(s){CUR=s.n;(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
+function back(){history.state&&history.state.d>0?history.back():nav('home')}
+function afterRender(){const on=!!P.cur&&!app.querySelector('.nc');$('tabs').hidden=!on;$('top').hidden=!on;document.body.classList.toggle('hasnav',on);
+ if(on){$('top').firstElementChild.innerHTML=`<span style="font-size:1.8rem">${S.av}</span><b>${S.name}</b><span class="pill">Lv ${Math.floor(S.xp/100)+1}</span><span class="bar" style="flex:1;height:14px"><i style="width:${S.xp%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span>`;
+  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.r==TAB[CUR]?'page':'false'))}
+ const h=app.querySelector('h1,h2'),t=h?h.textContent:'';if(t&&t!==lastH){lastH=t;scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}}
+async function pause(){if($('dlg').open)return;const i=await ask('Paused ⏸️','Take a break! Your answers so far are saved.',[['▶ Resume'],['🔄 Restart','alt'],['Leave game','ghost']]);if(i==1)start(G.mode,G.topic);else if(i==2)nav('home')}
+function hint(){const o=[...app.querySelectorAll('.opt')].filter(b=>!b.disabled&&b.textContent!==G.q.ans);if(o.length<2||G.hinted)return toast('No more hints for this question.');
+ G.hinted=1;G.tries++;shuf(o).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add('no');b.textContent='✗ '+b.textContent});toast('💡 Two wrong answers are crossed out!')}
+function skip(){G.i++;next()}
+function keys(e){if($('dlg').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(app.querySelector('.opts')){if(e.key=='Escape')return pause();const o=app.querySelectorAll('.opt')[+e.key-1];if(o&&!o.disabled)o.click();return}
+ if(app.querySelector('.sd')&&SD){const k=e.key;if(/^[0-9]$/.test(k)){if(+k>=1&&+k<=SD.N)sdSet(+k)}else if(k=='Backspace'||k=='Delete')sdSet(0);
+  else if(k.startsWith('Arrow')){e.preventDefault();const[r,c]=SD.sel||[0,0],N=SD.N,m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];SD.sel=[(r+m[0]+N)%N,(c+m[1]+N)%N];sdRender()}}}
+function sdUndo(){const u=SD.undo.pop();if(!u)return toast('Nothing to undo.');SD.g[u[0]][u[1]]=u[2];SD.sel=[u[0],u[1]];sdRender()}
+function sdCheck(){let n=0;SD.g.forEach((row,r)=>row.forEach((v,c)=>{if(sdBad(r,c))n++}));const e=SD.g.flat().filter(v=>!v).length;
+ toast(n?`⚠️ ${n} box${n>1?'es have':' has'} a repeat. Look for the boxes marked with !`:e?`✅ No repeats so far. ${e} boxes left!`:'✅ All filled!')}
+async function pinGate(){const pin=localStorage.getItem('lq_pin');
+ if(!pin){if(await ask('Make a grown-up PIN','Choose 4 numbers. Kids need this PIN to open the Grown-ups area.',[['Save PIN'],['Cancel','ghost']],'new')!==0)return false;
+  if(!/^\d{4}$/.test(ask.v||'')){toast('The PIN needs exactly 4 numbers.');return false}localStorage.setItem('lq_pin',btoa(ask.v));return true}
+ for(;;){const i=await ask('Grown-ups only','Enter your 4-digit PIN.',[['Open'],['Forgot PIN','ghost'],['Cancel','ghost']],'pin');
+  if(i==0){if(btoa(ask.v||'')===pin)return true;toast('That PIN is not right.');continue}
+  if(i==1){const a=R(6,9),b=R(6,9);if(await ask('Grown-up check',`What is ${a} × ${b}?`,[['Check'],['Cancel','ghost']],'num')===0&&+ask.v===a*b){localStorage.removeItem('lq_pin');return pinGate()}return false}
+  return false}}
+async function grown(){if(!await pinGate()){back();return}const c=cfg(),sy=+localStorage.getItem('lq_sync')||0;
+ app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="back()">← Back</button><h2>👨‍👩‍👧 Grown-ups</h2><span></span></div>
+ <div class="card"><h3>📄 Player reports</h3>${Object.keys(P.list).map(id=>`<div class="sk" style="margin:8px 0"><b>${P.list[id].av} ${P.list[id].name}</b><button class="btn ghost" onclick="nav('report','${id}')">View and print</button></div>`).join('')||'<p>No players yet.</p>'}</div>
+ <div class="card"><h3>☁️ Save progress to GitHub</h3><p>Progress is saved to <b>data/players.json</b> in your repo after every game, so it is not lost and any device can load it.</p>
+ <ol><li>On github.com open Settings, then Developer settings, then Personal access tokens, then Fine-grained tokens.</li><li>Generate a new token. Under Repository access choose Only select repositories and pick this repo.</li><li>Under Repository permissions set <b>Contents</b> to Read and write.</li><li>Copy the token and paste it below, on a grown-up's device only.</li></ol>
+ <label for="co">GitHub username</label><input id="co" value="${c.owner}"><label for="cr">Repository name</label><input id="cr" value="${c.repo}"><label for="ct">Token</label><input id="ct" type="password" value="${c.token}" autocomplete="off">
+ <p class="center" style="margin-top:14px"><button class="btn" onclick="saveCfg()">Save settings</button> <button class="btn teal" onclick="saveCfg();cloudSync()">☁️ Sync now</button></p><p id="pm" class="center" role="status">${sy?'Last saved '+new Date(sy).toLocaleString():'Not saved yet.'}</p></div>
+ <div class="card"><h3>🔐 PIN</h3><p><button class="btn ghost" onclick="localStorage.removeItem('lq_pin');toast('PIN cleared. You will make a new one next time.')">Change PIN</button></p></div>
+ <div class="card"><h3>🔒 Privacy</h3><p>If the repo is public, anyone can read the saved names, pictures and scores. Use nicknames, not full names. Never put the token inside index.html.</p></div>`}
+function report(id){const p=P.list[id]||S,ks=Object.keys(T),ac=k=>{const r=p.st[k].rec;return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length*100):null},h=p.hist||[],g=h.filter(x=>x.m!='sudoku'),
+ avg=g.length?Math.round(g.reduce((a,x)=>a+x.r/x.n*100,0)/g.length):0,st=k=>{const a=ac(k);return a===null?'Not tried':a>=80?'Strong':a>=55?'Getting there':'Needs practice'};
+ app.innerHTML=`<div class="row between noprint"><button class="btn ghost" onclick="back()">← Back</button><button class="btn" onclick="print()">🖨️ Print</button></div>
+ <div class="card"><h2>${p.av} ${p.name}: progress report</h2><p>${gname(p.grade)} · Level ${Math.floor((p.xp||0)/100)+1} · ${p.xp||0} XP · ${new Date().toLocaleDateString()}</p><p>Games played: ${g.length} · Average score: ${avg}% · Sudoku solved: ${h.filter(x=>x.m=='sudoku').length} · Scientists read: ${Object.keys(p.read||{}).length}/${SCN.length}</p></div>
+ <div class="card" style="overflow-x:auto"><table class="rt"><tr><th>Topic</th><th>Level</th><th>Recent accuracy</th><th>Status</th></tr>${ks.map(k=>`<tr><td>${T[k].e} ${T[k].n}</td><td>${p.st[k].lvl}/5</td><td>${ac(k)===null?'-':ac(k)+'%'}</td><td>${st(k)}</td></tr>`).join('')}</table></div>
+ <div class="card"><h3>Focus next</h3><p>${ks.filter(k=>st(k)=='Needs practice').map(k=>T[k].n).join(', ')||'No weak spots right now. Keep playing!'}</p></div>`}
+async function reset(){if(await ask('Reset progress?','This erases all of '+S.name+'’s scores and levels on this device.',[['Yes, reset','alt'],['Keep my progress','ghost']])!==0)return;
+ const bak=JSON.stringify(S),f=fresh(S.grade||0);Object.assign(S,{xp:0,placed:false,st:f.st,hist:[],read:{},streak:0,day:null});save();cloudSync();home();
+ toast('Progress reset.','Undo',()=>{Object.assign(S,JSON.parse(bak));save();cloudSync();home()})}
+function init(){applySet();new MutationObserver(afterRender).observe(app,{childList:true});
+ history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
+ addEventListener('offline',()=>toast('You are offline. Progress is saved on this device.'));addEventListener('online',()=>{if(P.cur)cloudSync()});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e});
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)nav(b.dataset.r)};$('top').onclick=()=>nav('me');
+ draw({n:'home',a:[]});cloudPull().then(n=>{if(n&&!P.cur)home()})}
 
-/* ---------- Grown-ups (Supabase Setup) ---------- */
-function grown(){const a=R(6,9),b=R(6,9);if(+prompt(`Grown-up check: what is ${a} × ${b}?`)!==a*b)return;
- G=null;SD=null;const c=getSbCfg();
- app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="${AUTH.user||P.cur?'home()':'authScreen(\'login\')'}" aria-label="Back">🏠</button><h2>👨‍👩‍👧 Grown-ups</h2><span></span></div>
- <div class="card"><h3>☁️ Supabase Cloud Database</h3>
-  <p>Player accounts, game time, skill levels, scores, and achievements are stored in your Supabase project with Row Level Security (RLS).</p>
-  <p style="margin-top:8px"><small>Current status: <b>${c.source==='file'?'Configured via supabase-config.js':c.source==='device'?'Configured on this device':'Not configured yet'}</b></small></p>
-  <ol>
-   <li>In the Supabase Dashboard open <b>SQL Editor</b> and run <code>supabase/schema.sql</code> to create the 5 tables.</li>
-   <li>Open <b>Project Settings → API</b> and copy your <b>Project URL</b> and <b>anon / publishable key</b>.</li>
-   <li>Paste them in <code>supabase-config.js</code> (for all devices) or below (for this device only).</li>
-  </ol>
-  <div class="field"><label for="sbUrl">Supabase Project URL</label><input id="sbUrl" type="url" placeholder="https://your-project.supabase.co" value="${esc(c.url)}"></div>
-  <div class="field"><label for="sbKey">Supabase Anon (Publishable) Key</label><input id="sbKey" type="password" autocomplete="off" placeholder="eyJhbGciOi..." value="${esc(c.anonKey)}"></div>
-  <div class="row center" style="margin-top:14px">
-   <button class="btn" onclick="saveSbCfg(true)">Save &amp; Test Connection</button>
-   ${c.source==='device'?'<button class="btn ghost" onclick="clearSbCfg()">Clear device settings</button>':''}
-  </div>
-  <div id="pm"></div>
- </div>
- <div class="card"><h3>🔒 Security &amp; Privacy</h3>
-  <p>Only use your public <b>anon / publishable</b> key here — never the <code>service_role</code> secret key. RLS policies ensure each player can only read and update their own progress.</p></div>`}
-
-async function saveSbCfg(runTest){
- const url=($('sbUrl').value||'').trim().replace(/\/+$/,''),anonKey=($('sbKey').value||'').trim();
- if(!url||!anonKey){$('pm').innerHTML='<div class="msg err">Please enter both the Supabase Project URL and Anon key.</div>';return}
- try{localStorage.setItem(SB_LS,JSON.stringify({url,anonKey}))}catch(e){}
- initSupabase();
- if(runTest)await testSbConnection()}
-
-function clearSbCfg(){try{localStorage.removeItem(SB_LS)}catch(e){}initSupabase();grown()}
-
-async function testSbConnection(){
- const out=$('pm');if(!out)return;
- if(!sb){out.innerHTML='<div class="msg err">Supabase SDK did not load. Check your internet connection.</div>';return}
- out.innerHTML='<div class="msg info">Testing connection to Supabase...</div>';
- try{
-  const {error}=await sb.from('profiles').select('id',{head:true,count:'exact'});
-  if(error){
-   if(isMissingTableErr(error)){out.innerHTML='<div class="msg err">Connected to Supabase, but the <code>profiles</code> table was not found. Please run <code>supabase/schema.sql</code> in the Supabase SQL Editor.</div>';return}
-   throw error}
-  out.innerHTML='<div class="msg ok">✅ Connected to Supabase and verified LearnQuest tables! You can now log in or create an account.</div>'}
- catch(e){out.innerHTML=`<div class="msg err">Could not connect: ${esc(e.message||e)}</div>`}}
-
-async function reset(){
- if(!confirm('Erase all progress, scores, game time, and achievements for '+S.name+'?'))return;
- const f=fresh(S.grade||0);
- Object.assign(S,{xp:0,placed:false,playSec:0,gamesPlayed:0,sudokuSolved:0,streak:0,bestStreak:0,lastPlayed:null,st:f.st,hist:[],read:{},ach:{}});
- pendingPlaySec=0;save();
- if(AUTH.user)await cloudResetAll();
- showToast('🔄 Progress has been reset.');home()}
-
-async function boot(){
- initSupabase();
- if(sb){
-  app.innerHTML='<div class="hero"><div class="big">🚀</div><h1>LearnQuest</h1><p>Loading your adventure...</p></div>';
-  try{
-   const {data:{session}}=await sb.auth.getSession();
-   if(session&&session.user){await cloudLoad(session.user);home();return}}
-  catch(e){console.error('Session restore failed:',e)}}
- authScreen('login')}
-boot();
+init();
 </script>
 </body>
 </html>
