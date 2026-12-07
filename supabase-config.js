@@ -6,6 +6,6 @@
 // each signed-in player can only access their own rows.
 // NEVER put your `service_role` secret key in this file!
 window.LEARNQUEST_SUPABASE = {
-  url: '',
-  anonKey: ''
+  url: 'https://cgkfnrpaxebzvvaqpsqo.supabase.co',
+  anonKey: 'sb_publishable_yF7PSOqyD_uu4qE7Fi-v3Q_4t_ePEHi'
 };
