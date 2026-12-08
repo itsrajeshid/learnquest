@@ -437,8 +437,8 @@ function players(){const ids=Object.keys(P.list);
  <button class="scard" onclick="newP()"><span class="big">➕</span><b>New player</b></button></div>
  <p class="center"><small><a href="#" onclick="nav('grown');return false" style="color:inherit">Grown-ups</a></small></p>`}
 /* ---------- Supabase accounts ---------- */
-const SB_URL='https://svkergbiagsjlichweag.supabase.co',SB_KEY='sb_publishable_v7KO2rbelNv0Yybu5nwV4g_OMMpWCh9';   // Paste your Supabase Project URL and anon (public) key here. Never use the service_role key.
-const CLOUD=!!(SB_URL&&SB_KEY),APP_VER='v3.1 (login + connection check)';
+const SB_URL='',SB_KEY='';   // Paste your Supabase Project URL and anon (public) key here. Never use the service_role key.
+const CLOUD=!!(SB_URL&&SB_KEY),APP_VER='v3.2 (login + connection check)';
 const HINT='<p class="err" role="status">Cloud accounts are off: no Supabase URL or key was found in this index.html.</p>';
 async function diag(){const set=(ok,t)=>{const e=$('diag');if(e){e.textContent=t;e.className='diag '+(ok?'okc':'badc')}};
  if(!SB_URL||!SB_KEY)return set(0,'Setup needed: no Supabase URL or key found in index.html.');
@@ -447,7 +447,9 @@ async function diag(){const set=(ok,t)=>{const e=$('diag');if(e){e.textContent=t
   if(r.status==401||r.status==403)return set(0,'Supabase rejected the key (error '+r.status+'). Copy the anon or publishable key again.');
   if(!r.ok)return set(0,'Supabase answered with error '+r.status+'. Check the Project URL.');
   const j=await r.json(),t=await SB.from('profiles').select('id').limit(1);
-  if(t.error)return set(0,'Connected, but the database tables are missing. Run supabase.sql in the SQL Editor.');
+  if(t.error){const c=t.error.code||'',m=t.error.message||'';
+   if(c=='PGRST205'||c=='42P01'||/schema cache|does not exist/i.test(m))return set(0,'Connected, but the table "profiles" was not found ('+(c||'no code')+'). Run supabase.sql in the same Supabase project as the URL in this file.');
+   if(c!='42501')return set(0,'Connected, but the database answered: '+(c?c+' ':'')+m)}
   if(j.mailer_autoconfirm===false)return set(0,'Connected, but Confirm email is still ON in Supabase. Turn it off so new users can play right away.');
   set(1,'✅ Connected to Supabase')}catch(e){set(0,'Cannot reach Supabase. Check that the Project URL looks like https://xxxx.supabase.co')}}
 let SB=null,USER=null,SYNC={s:'off'},syncT;
