@@ -437,7 +437,7 @@ function players(){const ids=Object.keys(P.list);
  <button class="scard" onclick="newP()"><span class="big">➕</span><b>New player</b></button></div>
  <p class="center"><small><a href="#" onclick="nav('grown');return false" style="color:inherit">Grown-ups</a></small></p>`}
 /* ---------- Supabase accounts ---------- */
-const SB_URL='https://cgkfnrpaxebzvvaqpsqo.supabase.co',SB_KEY='sb_publishable_yF7PSOqyD_uu4qE7Fi-v3Q_4t_ePEHi';   // Paste your Supabase Project URL and anon (public) key here. Never use the service_role key.
+const SB_URL='https://svkergbiagsjlichweag.supabase.co',SB_KEY='sb_publishable_v7KO2rbelNv0Yybu5nwV4g_OMMpWCh9';   // Paste your Supabase Project URL and anon (public) key here. Never use the service_role key.
 const CLOUD=!!(SB_URL&&SB_KEY),APP_VER='v3.1 (login + connection check)';
 const HINT='<p class="err" role="status">Cloud accounts are off: no Supabase URL or key was found in this index.html.</p>';
 async function diag(){const set=(ok,t)=>{const e=$('diag');if(e){e.textContent=t;e.className='diag '+(ok?'okc':'badc')}};
