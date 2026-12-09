@@ -139,6 +139,64 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);co
 .daily-card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line);margin:8px 0;background:var(--card)}
 .daily-card.done{opacity:.65}
 
+
+.lab-stage.ocean{background:linear-gradient(180deg,#4fc3f7 0%,#0288d1 60%,#01579b 100%)}
+.lab-stage.park{background:linear-gradient(180deg,#a5d6a7 0%,#66bb6a 50%,#2e7d32 100%)}
+.lab-stage.room{background:linear-gradient(180deg,#fff3e0 0%,#ffe0b2 100%)}
+.float-item{bottom:40px;left:30%;animation:bob 2.5s ease-in-out infinite}
+.sink-item{bottom:15px;left:55%;animation:sink 3s ease-in-out infinite alternate}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+@keyframes sink{0%{transform:translateY(-40px);opacity:.9}100%{transform:translateY(0);opacity:1}}
+.balloon{bottom:50px;left:40%;animation:static 2s ease-in-out infinite}
+@keyframes static{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.hair{bottom:80px;left:42%;font-size:1.6rem;animation:static 2s ease-in-out infinite reverse}
+.drum{bottom:30px;left:40%;animation:thump 1s ease-in-out infinite}
+@keyframes thump{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.wave-line{bottom:60px;left:20%;right:20%;height:4px;background:var(--blue);border-radius:4px;animation:wave 1.2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.05) translateY(-4px)}}
+.earth{bottom:40px;left:40%;animation:spin 12s linear infinite}
+.moon-orb{bottom:90px;right:30px;font-size:1.8rem;animation:orbit 8s linear infinite}
+@keyframes orbit{from{transform:rotate(0deg) translateX(50px) rotate(0deg)}to{transform:rotate(360deg) translateX(50px) rotate(-360deg)}}
+.breath{bottom:40px;left:42%;animation:breathe 2.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.mirror-obj{bottom:40px;left:25%}
+.mirror-ref{bottom:40px;right:25%;opacity:.55;transform:scaleX(-1)}
+.thermo{bottom:30px;left:45%;animation:rise 3s ease-in-out infinite alternate}
+@keyframes rise{0%{transform:translateY(8px)}100%{transform:translateY(-8px)}}
+.steam{bottom:70px;left:42%;font-size:1.4rem;animation:steam 2s ease-in-out infinite}
+@keyframes steam{0%{opacity:.3;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+
+
+.math-stage{position:relative;min-height:140px;border-radius:16px;overflow:hidden;background:var(--soft);border:1px solid var(--line);margin:12px 0;padding:16px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.math-stage .eq{font-size:1.8rem;font-weight:700;font-family:Lora,Georgia,serif}
+.math-coins{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.math-coins span{font-size:1.6rem}
+.ten-frame{display:grid;grid-template-columns:repeat(5,28px);gap:4px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:var(--card)}
+.ten-frame i{width:28px;height:28px;border-radius:50%;border:1px solid var(--ink);display:block}
+.ten-frame i.on{background:var(--acc)}
+.group-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.group-box{border:2px dashed var(--blue);border-radius:10px;padding:8px;display:flex;gap:4px;flex-wrap:wrap;min-width:60px;justify-content:center}
+.money-row{font-size:2rem;letter-spacing:4px}
+.clock-face{width:120px;height:120px;border-radius:50%;border:3px solid var(--ink);position:relative;background:var(--card)}
+.clock-face .h{position:absolute;width:4px;height:30px;background:var(--ink);left:50%;bottom:50%;transform-origin:bottom center;border-radius:2px}
+.clock-face .m{position:absolute;width:3px;height:40px;background:var(--acc);left:50%;bottom:50%;transform-origin:bottom center;border-radius:2px}
+
+
+.pond{margin:12px 0 4px;padding:10px 8px 14px;border-radius:16px;background:linear-gradient(180deg,#7ec8e3 0%,#4fa3c7 55%,#3d8fb5 100%);border:1px solid var(--line);position:relative;overflow:hidden}
+.pond-label{text-align:center;font-size:.8rem;font-weight:700;color:#0b3a4a;margin-bottom:6px}
+.pads{display:flex;align-items:flex-end;justify-content:space-between;gap:2px;position:relative;min-height:56px;padding:0 4px}
+.shore{font-size:1.4rem;flex:0 0 auto;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
+.pad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;position:relative;height:52px}
+.pad .leaf{width:min(100%,36px);height:22px;background:radial-gradient(ellipse at 40% 40%,#7dce6a,#3d9b45);border-radius:50% 50% 45% 45%;border:1px solid #2d6b32;box-shadow:0 2px 0 #2d6b32;position:relative}
+.pad .leaf::after{content:"";position:absolute;left:50%;top:2px;width:1px;height:10px;background:#2d6b32;opacity:.5}
+.pad.done .leaf{background:radial-gradient(ellipse at 40% 40%,#a8e08a,#5bb85f)}
+.pad.goal .leaf{background:radial-gradient(ellipse at 40% 40%,#f0e68c,#d4a017);border-color:#a67c00}
+.frog{position:absolute;font-size:1.55rem;line-height:1;transition:left .45s cubic-bezier(.34,1.4,.64,1), bottom .45s cubic-bezier(.34,1.4,.64,1);z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25));pointer-events:none}
+.frog.jump{animation:frogHop .45s ease}
+@keyframes frogHop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-18px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
+.frog-msg{text-align:center;font-size:.85rem;font-weight:600;color:#0b3a4a;margin-top:4px;min-height:1.2em}
+html.rm .frog{transition:none}html.rm .frog.jump{animation:none}
+
 </style>
 </head>
 <body>
@@ -159,9 +217,9 @@ const GR=['K','1','2','3','4','5'],LV=[1,1,2,3,4,5];
 const MAXL=[2,3,3,4,5,5],fl=g=>Math.max(1,LV[g]-3),ALL=Object.keys(T),GT=[['add','sub','pat','word','vow','sci'],['add','sub','pat','word','vow','dig','sci','frac'],['add','sub','pat','word','vow','dig','sci','frac'],ALL,ALL,ALL];
 const AV=()=>GT[S.grade==null?5:S.grade];
 const gname=i=>GR[i]==='K'?'Kinder':'Grade '+GR[i];
-const fresh=(g=0)=>({name:'',av:'🦊',grade:null,xp:0,coins:0,placed:false,badges:{},daily:{},recentQs:{},sciLab:{},st:Object.fromEntries(Object.keys(T).map(k=>[k,{lvl:LV[g]||1,rec:[],run:0}]))});
+const fresh=(g=0)=>({name:'',av:'🦊',grade:null,xp:0,coins:0,placed:false,badges:{},daily:{},recentQs:{},sciLab:{},mathLab:{},st:Object.fromEntries(Object.keys(T).map(k=>[k,{lvl:LV[g]||1,rec:[],run:0}]))});
 const KP='learnquest_players';
-function norm(s){if(!s||!s.st)return fresh();const f=fresh(s.grade||0);for(const k in T)if(!s.st[k])s.st[k]=f.st[k];s.hist=s.hist||[];s.read=s.read||{};s.badges=s.badges||{};s.daily=s.daily||{};s.recentQs=s.recentQs||{};s.sciLab=s.sciLab||{};s.coins=s.coins||0;s.name=String(s.name||'').replace(/[<>&"'`]/g,'');const g=s.grade==null?5:s.grade;for(const k in T){const q=s.st[k];q.lvl=Math.min(MAXL[g],Math.max(fl(g),q.lvl||1))}return s}
+function norm(s){if(!s||!s.st)return fresh();const f=fresh(s.grade||0);for(const k in T)if(!s.st[k])s.st[k]=f.st[k];s.hist=s.hist||[];s.read=s.read||{};s.badges=s.badges||{};s.daily=s.daily||{};s.recentQs=s.recentQs||{};s.sciLab=s.sciLab||{};s.mathLab=s.mathLab||{};s.coins=s.coins||0;s.name=String(s.name||'').replace(/[<>&"'`]/g,'');const g=s.grade==null?5:s.grade;for(const k in T){const q=s.st[k];q.lvl=Math.min(MAXL[g],Math.max(fl(g),q.lvl||1))}return s}
 function loadAll(){try{const a=JSON.parse(localStorage.getItem(KP));if(a&&a.list){a.cur=null;return a}}catch(e){}
  let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}return{cur:null,list:o&&o.st&&o.name?{[o.name.toLowerCase().replace(/[^a-z0-9]/g,'')||'player']:norm(o)}:{}}}
 function persist(){try{localStorage.setItem(KP,JSON.stringify(P))}catch(e){}}
@@ -170,13 +228,65 @@ let P=loadAll(),S=fresh(),G=null;
 const $=id=>document.getElementById(id);
 const app=$('app');
 
-/* ---------- skill analysis ---------- */
+/* ---------- skill analysis (adaptive difficulty Phase A) ---------- */
+const REC_N=10;           // rolling window
+const ACC_UP=0.80;        // level up if rolling accuracy >= this
+const ACC_DOWN=0.50;      // level down if rolling accuracy <= this
+const MIN_SAMPLES=5;      // need enough evidence before changing level
+const TARGET_LO=0.70;     // sweet-spot band (for UI / future Elo)
+const TARGET_HI=0.85;
+
 const acc=t=>{const r=S.st[t].rec;return r.length?r.reduce((a,b)=>a+b,0)/r.length:null};
-const status=t=>{const a=acc(t);if(a===null)return'new';if(a>=.8&&S.st[t].rec.length>=2)return'strong';return a>=.55?'growing':'weak'};
+const status=t=>{
+  const a=acc(t),n=(S.st[t].rec||[]).length;
+  if(a===null||n<2)return'new';
+  if(a>=ACC_UP&&n>=3)return'strong';
+  if(a>=0.55)return'growing';
+  return'weak';
+};
 const label={new:'Not tried',weak:'Needs practice',growing:'Getting there',strong:'Super strong!'};
-function record(t,ok){const s=S.st[t];s.rec.push(ok?1:0);if(s.rec.length>8)s.rec.shift();
- if(ok){s.run++;if(s.run>=2&&s.lvl<MAXL[S.grade==null?5:S.grade]){s.lvl++;s.run=0}}else{s.run=0;if(s.lvl>fl(S.grade==null?5:S.grade)&&s.rec.slice(-2).every(x=>!x))s.lvl--}}
+
+/** Session-capped adaptive level update. Returns -1 | 0 | 1 for level change. */
+function record(t,ok){
+  const s=S.st[t];
+  const g=S.grade==null?5:S.grade;
+  const lo=fl(g), hi=MAXL[g];
+  s.rec=s.rec||[];
+  s.rec.push(ok?1:0);
+  if(s.rec.length>REC_N)s.rec.shift();
+  if(ok)s.run=(s.run||0)+1; else s.run=0;
+
+  const n=s.rec.length;
+  const a=s.rec.reduce((x,y)=>x+y,0)/n;
+  let delta=0;
+
+  // Session cap: at most ±1 level change per skill per mission
+  G.lvlDelta=G.lvlDelta||{};
+  const used=G.lvlDelta[t]||0;
+
+  if(n>=MIN_SAMPLES){
+    if(a>=ACC_UP && s.lvl<hi && used<1){
+      // Prefer a small recent streak so one lucky burst after misses doesn't promote
+      const recent=s.rec.slice(-3);
+      if(recent.length>=2 && recent.filter(x=>x).length>=2){
+        s.lvl++; s.run=0; delta=1; G.lvlDelta[t]=used+1;
+      }
+    } else if(a<=ACC_DOWN && s.lvl>lo && used>-1){
+      s.lvl--; s.run=0; delta=-1; G.lvlDelta[t]=used-1;
+    }
+  }
+  return delta;
+}
+
 function weakest(){return AV().slice().sort((a,b)=>(acc(a)??.5)-(acc(b)??.5))}
+
+/** Continuous-ish max operand from level (smoother than pure step tables). */
+function diffMax(l, table){
+  // table: array of targets at levels 1..n; interpolate for smoother feel
+  const t=table||[10,20,50,100,500,1000];
+  const i=Math.max(0,Math.min(l,t.length)-1);
+  return t[i];
+}
 
 
 /* ---------- visual helpers ---------- */
@@ -239,8 +349,9 @@ function makeQ(t){
   const l=S.st[t].lvl;let q=null,tries=0;
   do{
     if(t=='add'){
-      const mx=[10,20,50,100,500,1000][Math.min(l,5)];
-      if(l>=4&&Math.random()<.4){ // missing number
+      const mx=diffMax(l,[10,20,40,80,200,600]);
+      // More missing-number / stretch items at higher levels (adaptive variety)
+      if(l>=3&&Math.random()<(0.25+0.1*Math.min(l,5))){
         const a=R(Math.floor(mx/4),mx-1),b=R(1,mx-a),ans=a+b;
         const miss=R(0,2); // 0:a 1:b 2:sum
         if(miss==0)q={q:`? + ${b} = ${ans}`,vis:`❓ ➕ ${blocks(b)} = ${blocks(ans)}`,ans:String(a),opts:numOpts(a),lesson:`What number plus ${b} makes ${ans}?<br><b>${a} + ${b} = ${ans}</b>`};
@@ -253,8 +364,8 @@ function makeQ(t){
       }
     }
     if(t=='sub'){
-      const mx=[10,20,50,100,500,1000][Math.min(l,5)];
-      if(l>=4&&Math.random()<.4){
+      const mx=diffMax(l,[10,20,40,80,200,600]);
+      if(l>=3&&Math.random()<(0.25+0.1*Math.min(l,5))){
         const a=R(Math.floor(mx/3),mx),b=R(1,a-1),ans=a-b;
         const miss=R(0,2);
         if(miss==0)q={q:`? − ${b} = ${ans}`,vis:`❓ ➖ ${b} = ${ans}`,ans:String(a),opts:numOpts(a),lesson:`What number minus ${b} leaves ${ans}?<br><b>${a} − ${b} = ${ans}</b>`};
@@ -267,10 +378,11 @@ function makeQ(t){
       }
     }
     if(t=='mul'){
-      const mx=[5,9,12,12,15][Math.min(l,5)-1];
+      const mx=diffMax(l,[5,8,10,12,14,16]);
       let a,b;
-      if(l>=5){a=R(6,15);b=R(4,12)}
-      else if(l==4){a=R(6,12);b=R(6,12)}
+      if(l>=5){a=R(6,mx+2);b=R(4,12)}
+      else if(l>=4){a=R(4,mx);b=R(4,mx)}
+      else if(l>=3){a=R(2,mx);b=R(2,Math.min(mx,10))}
       else{a=R(2,mx);b=R(2,mx)}
       const ans=a*b,d=l>=3?'11px':'16px';
       const g=l>=5?`${blocks(a)}<span class="op">× ${b}</span>`:`<div class="grid" style="--d:${d};grid-template-columns:repeat(${b},var(--d))">${'<span></span>'.repeat(a*b)}</div>`;
@@ -394,9 +506,11 @@ const BADGES=[
 {k:'lvl3',t:'Skill Climber',d:'Reach level 3 in any skill',ic:'⬆️',check:s=>Object.values(s.st||{}).some(x=>x.lvl>=3)},
 {k:'lvl5',t:'Master Mind',d:'Reach level 5 in any skill',ic:'🧠',check:s=>Object.values(s.st||{}).some(x=>x.lvl>=5)},
 {k:'perfect',t:'Perfect Mission',d:'Get all questions right once',ic:'⭐',check:s=>(s.hist||[]).some(h=>h.r===h.n&&h.n>=5)},
-{k:'sci3',t:'Lab Explorer',d:'Finish 3 Science Lab lessons',ic:'🔬',check:s=>Object.keys(s.sciLab||{}).length>=3},
-{k:'sciAll',t:'Science Star',d:'Finish all Science Lab lessons',ic:'🌟',check:s=>Object.keys(s.sciLab||{}).length>=LABS.length},
-{k:'xp500',t:'Quest Hero',d:'Reach 500 XP',ic:'🦸',check:s=>(s.xp||0)>=500}
+{k:'sci3',t:'Lab Explorer',d:'Finish 3 Science Lab lessons',ic:'🔬',check:s=>labDoneCount(s)>=3},
+{k:'sciAll',t:'Science Star',d:'Finish all Science Lab lessons',ic:'🌟',check:s=>labDoneCount(s)>=LABS.length},
+{k:'xp500',t:'Quest Hero',d:'Reach 500 XP',ic:'🦸',check:s=>(s.xp||0)>=500},
+{k:'math3',t:'Math Explorer',d:'Finish 3 Math Lab modules',ic:'🧮',check:s=>mathDoneCount(s)>=3},
+{k:'mathAll',t:'Math Champion',d:'Finish all Math Lab modules',ic:'📐',check:s=>mathDoneCount(s)>=MATH_LABS.length}
 ];
 function grantBadge(k){if(S.badges[k])return false;const b=BADGES.find(x=>x.k===k);if(!b)return false;S.badges[k]=Date.now();S.coins=(S.coins||0)+15;S.xp=(S.xp||0)+25;return b}
 function checkBadges(){const got=[];for(const b of BADGES){if(!S.badges[b.k]&&b.check(S)){const g=grantBadge(b.k);if(g)got.push(g)}}return got}
@@ -434,7 +548,7 @@ function rewardPop(title,body){
 
 /* ---------- Real-World Science Lab ---------- */
 const LABS=[
-{id:'melt',title:'Why does ice cream melt?',icon:'🍦',bg:'sun',
+{id:'melt',title:'Why does ice cream melt?',icon:'🍦',bg:'sun',topic:'States of matter',
  stage:`<div class="lab-stage sun"><span class="lab-item sun-ray">☀️</span><span class="lab-item ice">🍦</span><div class="puddle"></div></div>`,
  story:`You leave ice cream outside on a sunny day. It starts soft, then turns into a puddle. Heat from the Sun gives energy to the ice cream. The solid becomes a liquid — that change is called <b>melting</b>.`,
  qs:[
@@ -442,7 +556,7 @@ const LABS=[
   {q:'Melting is when a solid turns into a...',ans:'Liquid',opts:['Liquid','Gas','Rock','Plant']},
   {q:'Where would ice cream stay frozen longer?',ans:'In a cold freezer',opts:['In a cold freezer','On a sunny sidewalk','Near a warm oven','In a hot car']}
  ]},
-{id:'shadow',title:'Why do shadows change?',icon:'🧍',bg:'sun',
+{id:'shadow',title:'Why do shadows change?',icon:'🧍',bg:'sun',topic:'Light',
  stage:`<div class="lab-stage sun"><span class="lab-item sun-ray">☀️</span><span class="lab-item shadow-ball">⚽</span><div class="shadow"></div></div>`,
  story:`When light hits an object, it cannot go through (if the object is opaque). A dark shape appears on the other side — a <b>shadow</b>. As the Sun moves, the shadow stretches or shrinks.`,
  qs:[
@@ -450,7 +564,7 @@ const LABS=[
   {q:'When the light source moves, the shadow...',ans:'Changes size or direction',opts:['Changes size or direction','Disappears forever','Turns into a rainbow','Becomes heavier']},
   {q:'Which makes a clear shadow on a sunny day?',ans:'A solid ball',opts:['A solid ball','Clear glass only','Air','A pure sound']}
  ]},
-{id:'rain',title:'Where does rain come from?',icon:'🌧️',bg:'rain',
+{id:'rain',title:'Where does rain come from?',icon:'🌧️',bg:'rain',topic:'Water cycle',
  stage:`<div class="lab-stage rain"><span class="rain-drop" style="left:20%;animation-delay:0s">💧</span><span class="rain-drop" style="left:40%;animation-delay:.4s">💧</span><span class="rain-drop" style="left:60%;animation-delay:.8s">💧</span><span class="rain-drop" style="left:75%;animation-delay:.2s">💧</span><span class="lab-item" style="bottom:20px;left:40%">☁️</span></div>`,
  story:`Water on Earth evaporates into the air as vapor. High up it cools and forms tiny droplets in clouds. When droplets join and get heavy, they fall as <b>rain</b>. That cycle is the water cycle.`,
  qs:[
@@ -458,7 +572,7 @@ const LABS=[
   {q:'Rain falls when cloud droplets become...',ans:'Heavy enough',opts:['Heavy enough','Invisible','Hot rocks','Pure oxygen']},
   {q:'The water cycle includes...',ans:'Evaporation, clouds, and rain',opts:['Evaporation, clouds, and rain','Only sunshine','Only oceans','Only snow']}
  ]},
-{id:'magnet',title:'Fridge magnets',icon:'🧲',bg:'kitchen',
+{id:'magnet',title:'Fridge magnets',icon:'🧲',bg:'kitchen',topic:'Forces',
  stage:`<div class="lab-stage kitchen"><span class="lab-item magnet">🧲</span><span class="lab-item clip">📎</span></div>`,
  story:`Magnets pull on some metals like iron and steel. That invisible pull is a <b>magnetic force</b>. Plastic, wood, and paper are not attracted. Your fridge door is steel, so magnets stick!`,
  qs:[
@@ -466,7 +580,7 @@ const LABS=[
   {q:'The pull of a magnet is a kind of...',ans:'Force',opts:['Force','Color','Sound','Smell']},
   {q:'Would a plastic spoon stick to a magnet?',ans:'No',opts:['No','Yes always','Only at night','Only if wet']}
  ]},
-{id:'plant',title:'Window plants',icon:'🌱',bg:'sun',
+{id:'plant',title:'Window plants',icon:'🌱',bg:'sun',topic:'Living things',
  stage:`<div class="lab-stage sun"><span class="lab-item sun-ray">☀️</span><span class="lab-item plant">🌱</span></div>`,
  story:`Plants need light, water, and air. Leaves use sunlight to make food in a process called <b>photosynthesis</b>. A plant on a sunny windowsill can grow stronger than one in a dark closet.`,
  qs:[
@@ -474,15 +588,80 @@ const LABS=[
   {q:'What do plants take in from the air?',ans:'Carbon dioxide',opts:['Carbon dioxide','Only helium','Plastic','Sand']},
   {q:'A plant in a dark closet will likely...',ans:'Grow weakly or not at all',opts:['Grow weakly or not at all','Grow faster','Turn into ice','Make more oxygen only']}
  ]},
-{id:'bounce',title:'Why does a ball bounce?',icon:'⚽',bg:'kitchen',
+{id:'bounce',title:'Why does a ball bounce?',icon:'⚽',bg:'kitchen',topic:'Forces & energy',
  stage:`<div class="lab-stage kitchen"><span class="lab-item shadow-ball">⚽</span><div class="shadow"></div></div>`,
  story:`When a ball hits the ground, it squishes a little and stores energy, then pushes back and springs up. That is <b>elastic force</b>. A soft flat ball has less bounce because less energy is stored and returned.`,
  qs:[
   {q:'A bouncing ball stores and returns...',ans:'Energy',opts:['Energy','Color','Smell','Shadows']},
   {q:'Gravity pulls the ball...',ans:'Toward the ground',opts:['Toward the ground','Into space','Sideways only','Upward forever']},
   {q:'A very flat soft ball usually bounces...',ans:'Less',opts:['Less','More','The same always','Only on water']}
+ ]},
+{id:'float',title:'Sink or float?',icon:'🚢',bg:'ocean',topic:'Density',
+ stage:`<div class="lab-stage ocean"><span class="lab-item float-item">🚢</span><span class="lab-item sink-item">🪨</span></div>`,
+ story:`Some things float on water and some sink. It depends on <b>density</b> — how much “stuff” is packed into the space. A heavy-looking ship can float because its shape traps air, so overall it is less dense than water.`,
+ qs:[
+  {q:'A ship can float because...',ans:'Its shape traps air so it is less dense overall',opts:['Its shape traps air so it is less dense overall','Ships are made of feathers','Water is afraid of metal','Magnets push it up']},
+  {q:'A solid rock usually...',ans:'Sinks in water',opts:['Sinks in water','Floats like a boat','Turns into gas','Becomes lighter than air']},
+  {q:'Density is about...',ans:'How tightly matter is packed',opts:['How tightly matter is packed','Only color','Only smell','How loud something is']}
+ ]},
+{id:'static',title:'Balloon and hair',icon:'🎈',bg:'room',topic:'Electricity',
+ stage:`<div class="lab-stage room"><span class="lab-item balloon">🎈</span><span class="lab-item hair">💇</span></div>`,
+ story:`Rub a balloon on your hair and the balloon can stick or make hair stand up. Rubbing moves tiny charges. Same charges push apart; opposite charges pull together. That is <b>static electricity</b> — the same idea behind a tiny spark on a dry day.`,
+ qs:[
+  {q:'Rubbing a balloon on hair can cause...',ans:'Static electricity',opts:['Static electricity','Melting','Photosynthesis','Rain']},
+  {q:'Hair standing up is often because charges...',ans:'Push each other apart',opts:['Push each other apart','Turn into water','Become magnets only','Disappear forever']},
+  {q:'Static shocks are more common when air is...',ans:'Dry',opts:['Dry','Underwater','Inside a metal box only','Always freezing']}
+ ]},
+{id:'sound',title:'How do we hear a drum?',icon:'🥁',bg:'room',topic:'Sound',
+ stage:`<div class="lab-stage room"><span class="lab-item drum">🥁</span><div class="wave-line"></div></div>`,
+ story:`When you hit a drum, the skin vibrates. Those vibrations travel through the air as <b>sound waves</b> to your ears. Your eardrums vibrate too, and your brain turns that into the sound you hear. No air in space means no sound to carry.`,
+ qs:[
+  {q:'Sound is made by...',ans:'Vibrations',opts:['Vibrations','Only light','Only magnets','Only shadows']},
+  {q:'Sound travels to your ears through...',ans:'The air (or another material)',opts:['The air (or another material)','Empty space only','Silence','Color']},
+  {q:'In outer space you would hear...',ans:'Almost no sound',opts:['Almost no sound','Louder drums','Only rain','Only plant sounds']}
+ ]},
+{id:'daynight',title:'Why is it day and night?',icon:'🌍',bg:'night',topic:'Earth & space',
+ stage:`<div class="lab-stage night"><span class="lab-item earth">🌍</span><span class="lab-item moon-orb">🌙</span><span class="lab-item sun-ray" style="top:10px;left:15px">☀️</span></div>`,
+ story:`Earth spins like a top. The side facing the Sun has <b>day</b>. The side turned away has <b>night</b>. It takes about 24 hours for one full spin — that is why we have day and night every day.`,
+ qs:[
+  {q:'Day and night happen because Earth...',ans:'Spins',opts:['Spins','Stops moving','Is flat','Has no Sun']},
+  {q:'The side of Earth facing the Sun has...',ans:'Day',opts:['Day','Only winter','No gravity','No air']},
+  {q:'About how long is one full spin of Earth?',ans:'24 hours',opts:['24 hours','1 hour','1 year','1 minute']}
+ ]},
+{id:'breath',title:'Why do we breathe harder after running?',icon:'🫁',bg:'park',topic:'Human body',
+ stage:`<div class="lab-stage park"><span class="lab-item breath">🫁</span><span class="lab-item" style="bottom:20px;right:20px">🏃</span></div>`,
+ story:`Your body needs <b>oxygen</b> from the air to get energy from food. When you run, muscles work harder and need more oxygen, so you breathe faster and deeper. Your heart also pumps faster to carry oxygen in the blood.`,
+ qs:[
+  {q:'We breathe in air to get...',ans:'Oxygen',opts:['Oxygen','Only carbon dioxide','Plastic','Sand']},
+  {q:'After running, breathing often gets...',ans:'Faster and deeper',opts:['Faster and deeper','Slower always','Stopped','Only through the ears']},
+  {q:'Blood helps carry oxygen to...',ans:'Muscles and the rest of the body',opts:['Muscles and the rest of the body','Only the hair','Only the shoes','Only the Moon']}
+ ]},
+{id:'cool',title:'Why does hot soup cool down?',icon:'🍲',bg:'kitchen',topic:'Heat',
+ stage:`<div class="lab-stage kitchen"><span class="lab-item" style="bottom:30px;left:40%">🍲</span><span class="lab-item steam">💨</span></div>`,
+ story:`Heat always flows from warmer things to cooler ones. Hot soup warms the air and the bowl; some water also evaporates as steam, taking energy away. The soup loses heat until it matches the room — that is <b>cooling</b>.`,
+ qs:[
+  {q:'Heat flows from...',ans:'Warmer things to cooler things',opts:['Warmer things to cooler things','Cold only to hot','Nowhere','Only upward forever']},
+  {q:'Steam rising from soup is mostly...',ans:'Water vapor',opts:['Water vapor','Ice cubes','Sand','Plastic']},
+  {q:'Leaving a lid off a hot drink usually makes it cool...',ans:'Faster',opts:['Faster','Slower','Never','Only at night']}
+ ]},
+{id:'mirror',title:'Why can I see myself in a mirror?',icon:'🪞',bg:'room',topic:'Light',
+ stage:`<div class="lab-stage room"><span class="lab-item mirror-obj">🧒</span><span class="lab-item mirror-ref">🧒</span></div>`,
+ story:`Light from you (or a lamp) hits the mirror and bounces back to your eyes. A smooth shiny surface <b>reflects</b> light in an orderly way, so you see a clear image. A rough wall scatters light, so you do not see a clear reflection.`,
+ qs:[
+  {q:'You see yourself in a mirror because light is...',ans:'Reflected back to your eyes',opts:['Reflected back to your eyes','Eaten by the glass','Turned into sound','Made by magnets']},
+  {q:'A clear mirror needs a surface that is mostly...',ans:'Smooth and shiny',opts:['Smooth and shiny','Fuzzy and dark','Full of holes','Made of paper only']},
+  {q:'A rough wall usually shows...',ans:'No clear reflection of your face',opts:['No clear reflection of your face','A perfect twin','Only shadows of the Moon','Only plant pictures']}
+ ]},
+{id:'thermo',title:'What does a thermometer tell us?',icon:'🌡️',bg:'room',topic:'Measurement',
+ stage:`<div class="lab-stage room"><span class="lab-item thermo">🌡️</span></div>`,
+ story:`A thermometer measures <b>temperature</b> — how hot or cold something is. Many thermometers use a liquid that expands when warm and rises in a tube. Doctors, cooks, and weather reporters all use temperature to make decisions.`,
+ qs:[
+  {q:'A thermometer measures...',ans:'Temperature',opts:['Temperature','Weight only','Speed of light','How loud a drum is']},
+  {q:'When it gets warmer, many thermometer liquids...',ans:'Expand and rise',opts:['Expand and rise','Turn into rock','Disappear','Become magnets']},
+  {q:'Knowing the temperature helps us decide things like...',ans:'What to wear or if someone has a fever',opts:['What to wear or if someone has a fever','Only the color of shoes','How to spell words','Which planet is closest']}
  ]}
 ];
+
 
 
 function rewards(){
@@ -493,7 +672,7 @@ function rewards(){
   }).join('');
   app.innerHTML=`<h2>🏅 Badges & Quests</h2>
   <div class="card"><div class="row between"><b>Your coins</b><span class="pill coin">🪙 ${S.coins||0}</span></div>
-  <p><small>Earn coins by finishing missions, daily quests, and Science Lab lessons. Level: ${Math.floor((S.xp||0)/100)+1} · XP ${S.xp||0}</small></p></div>
+  <p><small>Earn coins by finishing missions, daily quests, Math Lab, and Science Lab. Level: ${Math.floor((S.xp||0)/100)+1} · XP ${S.xp||0}</small></p></div>
   <div class="card"><h3>Daily quests</h3>
   ${d.quests.map(q=>`<div class="daily-card ${q.have>=q.need?'done':''}">
     <span>${q.have>=q.need?'✅':'🎯'}</span>
@@ -508,7 +687,7 @@ function scienceLab(){
   const done=S.sciLab||{};
   app.innerHTML=`<h2>🔬 Science Lab</h2>
   <p class="lead">Real-world situations kids meet every day — watch the scene, learn the idea, then challenge your brain!</p>
-  <div class="sg">${LABS.map(L=>`<button class="scard" onclick="labOpen('${L.id}')"><span class="big">${L.icon}</span><b>${L.title}</b><small>${done[L.id]?'✅ Completed':'+ coins & XP'}</small></button>`).join('')}</div>
+  <div class="sg">${LABS.map(L=>`<button class="scard" onclick="labOpen('${L.id}')"><span class="big">${L.icon}</span><b>${L.title}</b><small>${(done[L.id]&&(done[L.id]===1||done[L.id].done))?'✅ '+(done[L.id].best!=null?done[L.id].best+'/'+(done[L.id].total||3):'Done'):'+ coins & XP'}</small></button>`).join('')}</div>
   <p class="row center"><button class="btn ghost" onclick="nav('fun')">← Fun Zone</button></p>`;
 }
 function labOpen(id){
@@ -538,40 +717,359 @@ function labPick(i){
   G.qi++;save();setTimeout(labQuiz, ok?900:1400);
 }
 function labDone(){
-  const L=G.lab,first=!S.sciLab[L.id];
-  S.sciLab[L.id]=1;
+  const L=G.lab;
+  const prev=S.sciLab[L.id];
+  const first=!(prev&&(prev===1||prev.done));
+  const best=prev&&prev.best!=null?Math.max(prev.best,G.right):G.right;
+  S.sciLab[L.id]={done:1,right:G.right,total:L.qs.length,best:best,at:Date.now(),topic:L.topic||''};
   if(first){S.coins=(S.coins||0)+20;S.xp+=30;rewardPop('🔬 Lab complete!','+20 coins · +30 XP')}
+  else{S.coins=(S.coins||0)+5;S.xp+=8}
   const got=checkBadges();save();cloudSync();
-  app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(G.right>=L.qs.length?3:G.right>=2?2:1)}</div>
+  const stars=G.right>=L.qs.length?3:G.right>=2?2:1;
+  app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <h2>Lab finished!</h2><p>You got ${G.right} of ${L.qs.length} challenge questions right.</p>
-  ${first?'<p class="pill">🪙 +20 coins for first completion</p>':''}
+  ${first?'<p class="pill">🪙 +20 coins for first completion</p>':'<p class="pill">🪙 +5 coins for practice</p>'}
   ${got.length?`<p>New badge: ${got.map(b=>b.ic+' '+b.t).join(', ')}</p>`:''}
   <div class="row center"><button class="btn" onclick="scienceLab()">More labs</button>
   <button class="btn teal" onclick="nav('fun')">Fun Zone</button>
   <button class="btn ghost" onclick="nav('home')">Home</button></div></div>`;
+}
+function labDoneCount(p){const s=(p||S).sciLab||{};return Object.keys(s).filter(k=>{const v=s[k];return v===1||(v&&v.done)}).length}
+function labEntry(p,id){const v=(p.sciLab||{})[id];if(!v)return null;if(v===1)return{done:1,right:null,total:null,best:null};return v}
+
+
+
+/* ---------- Math learning modules ---------- */
+const MATH_LABS=[
+{id:'place',title:'Tens and ones',icon:'🧱',topic:'Place value',skill:'add',grades:[0,1,2,3],
+ stage:`<div class="math-stage"><span class="eq">${blocks(23)}</span><span class="eq">= 2 tens + 3 ones</span></div>`,
+ story:`Numbers are built from <b>tens</b> and <b>ones</b>. A tall bar is 10. A small square is 1. The number <b>23</b> means 2 tens and 3 ones — that is twenty-three. Place value helps us add and subtract bigger numbers.`,
+ qs:[
+  {q:'How many tens are in 47?',ans:'4',opts:['4','7','47','11']},
+  {q:'34 means...',ans:'3 tens and 4 ones',opts:['3 tens and 4 ones','4 tens and 3 ones','34 tens','3 ones only']},
+  {q:'Which is the same as 5 tens and 2 ones?',ans:'52',opts:['52','25','7','50']}
+ ]},
+{id:'make10',title:'Making 10',icon:'🔟',topic:'Addition strategy',skill:'add',grades:[0,1,2],
+ stage:`<div class="math-stage"><div class="ten-frame"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><span class="eq">7 + ? = 10</span></div>`,
+ story:`A <b>ten-frame</b> has 10 spots. If 7 are filled, 3 are empty — so 7 + 3 = 10. Making 10 is a superpower for addition: 8 + 5 becomes 8 + 2 + 3 = 10 + 3 = 13.`,
+ qs:[
+  {q:'What do you add to 6 to make 10?',ans:'4',opts:['4','6','10','2']},
+  {q:'9 + 1 = ?',ans:'10',opts:['10','8','11','0']},
+  {q:'8 + 5 is the same as 10 + ?',ans:'3',opts:['3','5','8','13']}
+ ]},
+{id:'subtake',title:'Take away stories',icon:'🍪',topic:'Subtraction',skill:'sub',grades:[0,1,2,3],
+ stage:`<div class="math-stage"><span class="eq" style="font-size:2.4rem">🍪🍪🍪🍪🍪</span><span class="eq">→ eat 2 →</span><span class="eq" style="font-size:2.4rem">🍪🍪🍪</span></div>`,
+ story:`Subtraction means <b>taking away</b> or finding how many more. If you have 5 cookies and eat 2, 3 are left: 5 − 2 = 3. You can also think: “What do I add to 2 to get to 5?”`,
+ qs:[
+  {q:'You had 9 stickers and gave away 4. How many left?',ans:'5',opts:['5','13','4','9']},
+  {q:'12 − 7 = ?',ans:'5',opts:['5','19','7','12']},
+  {q:'What do you add to 6 to get 11?',ans:'5',opts:['5','17','6','11']}
+ ]},
+{id:'doubles',title:'Doubles and near doubles',icon:'👯',topic:'Addition strategy',skill:'add',grades:[0,1,2,3],
+ stage:`<div class="math-stage"><span class="eq">6 + 6 = 12</span><span class="eq">6 + 7 = 12 + 1 = 13</span></div>`,
+ story:`<b>Doubles</b> are easy: 4+4=8, 7+7=14. A <b>near double</b> is one more or less: 7+8 = 7+7+1 = 15. Knowing doubles makes many addition facts faster.`,
+ qs:[
+  {q:'Double 9 is...',ans:'18',opts:['18','17','9','27']},
+  {q:'8 + 9 is like 8 + 8 + ?',ans:'1',opts:['1','8','9','17']},
+  {q:'5 + 5 = 10, so 5 + 6 = ?',ans:'11',opts:['11','10','12','1']}
+ ]},
+{id:'groups',title:'Equal groups (times)',icon:'🧁',topic:'Multiplication',skill:'mul',grades:[2,3,4,5],
+ stage:`<div class="math-stage"><div class="group-row"><div class="group-box">🧁🧁</div><div class="group-box">🧁🧁</div><div class="group-box">🧁🧁</div></div><span class="eq">3 groups of 2 = 6</span></div>`,
+ story:`<b>Multiplication</b> is equal groups. 3 plates with 2 cupcakes each is 3 × 2 = 6. You can skip-count: 2, 4, 6. Arrays (rows and columns) show the same idea.`,
+ qs:[
+  {q:'4 groups of 3 is...',ans:'12',opts:['12','7','43','9']},
+  {q:'2 × 5 means...',ans:'2 groups of 5',opts:['2 groups of 5','2 + 5 only','25','5 − 2']},
+  {q:'Skip-count by 4 three times: 4, 8, ?',ans:'12',opts:['12','10','16','7']}
+ ]},
+{id:'share',title:'Fair shares (divide)',icon:'🍕',topic:'Division',skill:'mul',grades:[2,3,4,5],
+ stage:`<div class="math-stage"><span class="eq" style="font-size:2.2rem">🍕🍕🍕🍕🍕🍕</span><span class="eq">÷ 3 friends</span><span class="eq">→ 2 each</span></div>`,
+ story:`<b>Division</b> is sharing equally or making equal groups. 6 slices shared by 3 friends is 6 ÷ 3 = 2 each. It is the opposite of multiplication: 3 × 2 = 6.`,
+ qs:[
+  {q:'12 stickers shared by 4 kids. Each gets...',ans:'3',opts:['3','8','16','4']},
+  {q:'15 ÷ 5 = ?',ans:'3',opts:['3','10','20','5']},
+  {q:'If 4 × 6 = 24, then 24 ÷ 4 = ?',ans:'6',opts:['6','4','28','20']}
+ ]},
+{id:'fracpie',title:'Fair fractions',icon:'🥧',topic:'Fractions',skill:'frac',grades:[1,2,3,4,5],
+ stage:`<div class="math-stage">${pie(1,4)}<span class="eq">1 out of 4 equal parts = 1/4</span></div>`,
+ story:`A fraction names equal parts of a whole. The bottom number (denominator) is how many equal pieces. The top number (numerator) is how many pieces you have. <b>1/4</b> means 1 out of 4 equal parts.`,
+ qs:[
+  {q:'A pizza cut into 8 equal slices. One slice is...',ans:'1/8',opts:['1/8','8/1','1/2','8/8']},
+  {q:'In 3/5, the 5 tells you...',ans:'The whole is in 5 equal parts',opts:['The whole is in 5 equal parts','You have 5 pieces','Always multiply by 5','Ignore the 3']},
+  {q:'Which is larger if pieces are equal size: 1/2 or 1/4?',ans:'1/2',opts:['1/2','1/4','They are the same','1/8']}
+ ]},
+{id:'money',title:'Coins and cents',icon:'🪙',topic:'Money',skill:'add',grades:[1,2,3,4],
+ stage:`<div class="math-stage"><span class="money-row">🪙🪙🪙 💵</span><span class="eq">3 dimes + 1 dollar</span></div>`,
+ story:`In US money: penny = 1¢, nickel = 5¢, dime = 10¢, quarter = 25¢, dollar = 100¢. Count coins from largest to smallest. 3 dimes = 30¢. A dollar is the same as 100 cents.`,
+ qs:[
+  {q:'How many cents is a nickel?',ans:'5',opts:['5','10','1','25']},
+  {q:'2 dimes and 1 nickel = ? cents',ans:'25',opts:['25','15','30','7']},
+  {q:'How many cents in one dollar?',ans:'100',opts:['100','10','50','25']}
+ ]},
+{id:'time',title:'Reading a clock',icon:'🕐',topic:'Time',skill:'pat',grades:[1,2,3,4],
+ stage:`<div class="math-stage"><div class="clock-face"><div class="h" style="transform:rotate(90deg)"></div><div class="m" style="transform:rotate(0deg)"></div></div><span class="eq">About 3:00</span></div>`,
+ story:`The <b>short hand</b> is hours. The <b>long hand</b> is minutes. When the long hand points at 12, it is “o’clock.” When it points at 6, it is half past (:30). 60 minutes make one hour.`,
+ qs:[
+  {q:'The short hand on a clock shows...',ans:'Hours',opts:['Hours','Seconds only','Days','Years']},
+  {q:'When the long hand is on 12, the time is...',ans:'Something o’clock',opts:['Something o’clock','Always 6:00','Midnight only','Not a real time']},
+  {q:'Half an hour is how many minutes?',ans:'30',opts:['30','60','15','12']}
+ ]},
+{id:'measure',title:'How long is it?',icon:'📏',topic:'Measurement',skill:'add',grades:[0,1,2,3],
+ stage:`<div class="math-stage"><span class="eq" style="font-size:2rem">📏 ▬▬▬▬</span><span class="eq">About 4 units</span></div>`,
+ story:`We measure length with units: inches, centimeters, feet, meters. Line up the zero mark with one end. Estimate first, then check. Bigger units (meters) for big things; smaller units (cm) for small things.`,
+ qs:[
+  {q:'Which unit is better for a pencil length?',ans:'Centimeters or inches',opts:['Centimeters or inches','Kilometers','Hours','Kilograms']},
+  {q:'A meter is ___ than a centimeter.',ans:'Longer',opts:['Longer','Shorter','The same','Heavier always']},
+  {q:'Before measuring, it helps to...',ans:'Estimate first',opts:['Estimate first','Guess a color','Skip the zero mark','Only use hands']}
+ ]},
+{id:'wordprob',title:'Story problems',icon:'📖',topic:'Problem solving',skill:'add',grades:[1,2,3,4,5],
+ stage:`<div class="math-stage"><span class="eq">📖 → numbers → operation → answer</span></div>`,
+ story:`A <b>word problem</b> hides math in a story. Steps: (1) Read carefully. (2) Find what you know and what you need. (3) Choose +, −, ×, or ÷. (4) Solve. (5) Check if the answer makes sense.`,
+ qs:[
+  {q:'Mia has 8 apples and picks 5 more. What operation?',ans:'Addition',opts:['Addition','Subtraction','Division','Ignore the numbers']},
+  {q:'12 friends share 36 stickers equally. What operation?',ans:'Division',opts:['Division','Only addition','Subtraction only','Multiplication of names']},
+  {q:'After solving, you should...',ans:'Check if the answer makes sense',opts:['Check if the answer makes sense','Never look back','Always multiply by 2','Throw away the story']}
+ ]},
+{id:'patterns',title:'Number patterns',icon:'🔢',topic:'Patterns',skill:'pat',grades:[0,1,2,3,4],
+ stage:`<div class="math-stage"><span class="eq">2, 4, 6, 8, ❓</span></div>`,
+ story:`Patterns follow a rule. Count by 2s: 2, 4, 6, 8, 10… Count by 5s: 5, 10, 15… Growing patterns add or multiply each step. Finding the rule helps you predict what comes next.`,
+ qs:[
+  {q:'What comes next? 5, 10, 15, 20, ?',ans:'25',opts:['25','21','30','10']},
+  {q:'The rule for 3, 6, 9, 12 is...',ans:'Add 3 each time',opts:['Add 3 each time','Add 1','Multiply by 5','Subtract 3']},
+  {q:'10, 20, 30, 40… these are multiples of...',ans:'10',opts:['10','2 only','3','7']}
+ ]},
+{id:'area',title:'Covering with squares (area)',icon:'🟦',topic:'Area',skill:'mul',grades:[2,3,4,5],
+ stage:`<div class="math-stage"><div class="group-row"><div class="group-box" style="display:grid;grid-template-columns:repeat(3,24px);gap:3px"><span style="width:24px;height:24px;background:var(--blue);border:1px solid #141413;border-radius:3px"></span><span style="width:24px;height:24px;background:var(--blue);border:1px solid #141413;border-radius:3px"></span><span style="width:24px;height:24px;background:var(--blue);border:1px solid #141413;border-radius:3px"></span><span style="width:24px;height:24px;background:var(--blue);border:1px solid #141413;border-radius:3px"></span><span style="width:24px;height:24px;background:var(--blue);border:1px solid #141413;border-radius:3px"></span><span style="width:24px;height:24px;background:var(--blue);border:1px solid #141413;border-radius:3px"></span></div></div><span class="eq">2 rows × 3 = 6 square units</span></div>`,
+ story:`<b>Area</b> is how much surface a shape covers. Count the unit squares inside, or multiply rows × columns for a rectangle. A 2-by-3 rectangle has area 6 square units. Area is measured in square units (like cm²).`,
+ qs:[
+  {q:'A rectangle has 3 rows of 4 squares. Area is...',ans:'12',opts:['12','7','34','4']},
+  {q:'Area measures...',ans:'How much surface is covered',opts:['How much surface is covered','How long the edge is only','How heavy something is','How loud a sound is']},
+  {q:'5 × 2 rectangle area = ?',ans:'10 square units',opts:['10 square units','7 square units','52 square units','3 square units']}
+ ]},
+{id:'perimeter',title:'Walking the edge (perimeter)',icon:'▱',topic:'Perimeter',skill:'add',grades:[2,3,4,5],
+ stage:`<div class="math-stage"><span class="eq" style="border:3px solid var(--ink);padding:18px 28px;border-radius:8px">5 + 3 + 5 + 3</span><span class="eq">= 16 units around</span></div>`,
+ story:`<b>Perimeter</b> is the distance around a shape — like walking the fence line. Add all the side lengths. A rectangle that is 5 long and 3 wide has perimeter 5+3+5+3 = 16 (or 2×5 + 2×3).`,
+ qs:[
+  {q:'A square has sides of 4. Perimeter is...',ans:'16',opts:['16','8','4','12']},
+  {q:'Perimeter is the distance...',ans:'Around the outside',opts:['Around the outside','Only across the middle','Inside the area only','Of the height only']},
+  {q:'Rectangle sides 6 and 2. Perimeter = ?',ans:'16',opts:['16','12','8','26']}
+ ]},
+{id:'decimals',title:'Tenths and hundredths',icon:'.5',topic:'Decimals',skill:'frac',grades:[3,4,5],
+ stage:`<div class="math-stage"><span class="eq">0.5 = 5/10 = one half</span><div class="ten-frame"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div></div>`,
+ story:`Decimals are another way to write fractions of 10 or 100. <b>0.5</b> means 5 tenths (5/10), which is the same as one half. <b>0.25</b> means 25 hundredths (25/100), the same as one quarter. The first digit after the point is tenths; the second is hundredths.`,
+ qs:[
+  {q:'0.7 means...',ans:'7 tenths',opts:['7 tenths','7 tens','7 hundredths','70']},
+  {q:'Which equals one half?',ans:'0.5',opts:['0.5','0.05','5.0','0.2']},
+  {q:'0.25 is the same as...',ans:'25/100 or 1/4',opts:['25/100 or 1/4','25 only','2.5','1/25']}
+ ]},
+{id:'hundreds',title:'Hundreds, tens, ones',icon:'🏢',topic:'Place value',skill:'add',grades:[2,3,4,5],
+ stage:`<div class="math-stage"><span class="eq">${blocks(142)}</span><span class="eq">1 hundred + 4 tens + 2 ones</span></div>`,
+ story:`Bigger numbers use <b>hundreds</b> too. A flat of 100, rods of 10, and ones. <b>142</b> is 1 hundred, 4 tens, and 2 ones. Knowing place value helps you compare numbers and regroup when you add or subtract.`,
+ qs:[
+  {q:'How many hundreds in 305?',ans:'3',opts:['3','0','5','30']},
+  {q:'240 means...',ans:'2 hundreds and 4 tens',opts:['2 hundreds and 4 tens','24 tens only','2 + 40','4 hundreds']},
+  {q:'Which is greater: 199 or 201?',ans:'201',opts:['201','199','They are equal','Neither']}
+ ]},
+{id:'equivfrac',title:'Same amount, different fractions',icon:'⚖️',topic:'Equivalent fractions',skill:'frac',grades:[3,4,5],
+ stage:`<div class="math-stage">${pie(1,2)}<span class="eq">=</span>${pie(2,4)}<span class="eq">1/2 = 2/4</span></div>`,
+ story:`Equivalent fractions name the same amount with different-sized pieces. Half a pizza is the same as 2/4 or 3/6. Multiply (or divide) the top and bottom by the same number to find another name for the same fraction.`,
+ qs:[
+  {q:'Which equals 1/2?',ans:'2/4',opts:['2/4','1/4','2/2','1/3']},
+  {q:'1/3 = ?/6',ans:'2',opts:['2','3','6','1']},
+  {q:'To make an equivalent fraction you...',ans:'Multiply top and bottom by the same number',opts:['Multiply top and bottom by the same number','Only change the top','Add 1 to both','Ignore the bottom']}
+ ]},
+{id:'rounding',title:'Rounding to the nearest 10',icon:'🎯',topic:'Rounding',skill:'add',grades:[2,3,4,5],
+ stage:`<div class="math-stage"><span class="eq">23 → closer to 20</span><span class="eq">27 → closer to 30</span></div>`,
+ story:`<b>Rounding</b> finds a nearby friendly number. Look at the ones digit: 0–4 rounds down; 5–9 rounds up. 23 is closer to 20; 27 is closer to 30. Rounding helps you estimate totals quickly.`,
+ qs:[
+  {q:'Round 34 to the nearest 10.',ans:'30',opts:['30','40','34','20']},
+  {q:'Round 85 to the nearest 10.',ans:'90',opts:['90','80','85','100']},
+  {q:'Ones digit 6 means you usually...',ans:'Round up',opts:['Round up','Round down','Stay the same','Skip counting']}
+ ]},
+{id:'arrays',title:'Rows and columns (arrays)',icon:'▦',topic:'Multiplication',skill:'mul',grades:[2,3,4,5],
+ stage:`<div class="math-stage"><div style="display:grid;grid-template-columns:repeat(4,22px);gap:4px"><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span><span style="width:22px;height:22px;background:var(--acc);border-radius:50%;border:1px solid #141413"></span></div><span class="eq">3 × 4 = 12</span></div>`,
+ story:`An <b>array</b> shows multiplication as rows and columns. 3 rows of 4 is 3 × 4 = 12 — and also 4 × 3 = 12 (the turnaround fact). Arrays make times tables easier to see and remember.`,
+ qs:[
+  {q:'2 rows of 6 = ?',ans:'12',opts:['12','8','26','6']},
+  {q:'An array of 5 × 3 has how many total?',ans:'15',opts:['15','8','53','2']},
+  {q:'4 × 3 is the same total as...',ans:'3 × 4',opts:['3 × 4','4 + 3 only','4 − 3','43']}
+ ]}
+];
+];
+
+function mathLabsForGrade(g, showAll){
+  if(showAll||g==null)return MATH_LABS;
+  const forG=MATH_LABS.filter(L=>!L.grades||L.grades.includes(g));
+  return forG.length?forG:MATH_LABS;
+}
+function mathLab(showAll){
+  const done=S.mathLab||{};
+  const g=S.grade;
+  const list=mathLabsForGrade(g, showAll);
+  const pathLabel=showAll||g==null?'All modules':(g===0?'Kindergarten path':'Grade '+g+' path');
+  const doneN=list.filter(L=>done[L.id]&&done[L.id].done).length;
+  app.innerHTML=`<h2>🧮 Math Lab</h2>
+  <p class="lead">Learn big ideas with pictures and stories, then try challenge questions!</p>
+  <div class="row between" style="margin:8px 0;flex-wrap:wrap;gap:8px">
+    <span class="pill">${pathLabel} · ${doneN}/${list.length} done</span>
+    <span class="row">${showAll?`<button class="iconbtn" onclick="mathLab(false)">Show my grade</button>`:`<button class="iconbtn" onclick="mathLab(true)">Show all modules</button>`}</span>
+  </div>
+  <div class="sg">${list.map(L=>`<button class="scard" onclick="mathOpen('${L.id}')"><span class="big">${L.icon}</span><b>${L.title}</b><small>${(done[L.id]&&done[L.id].done)?'✅ '+(done[L.id].best!=null?done[L.id].best+'/'+done[L.id].total:'Done'):L.topic}</small></button>`).join('')}</div>
+  <p class="row center"><button class="btn ghost" onclick="nav('learn')">← Learn</button><button class="btn ghost" onclick="nav('fun')">Fun Zone</button></p>`;
+}
+function mathOpen(id){
+  const L=MATH_LABS.find(x=>x.id===id);if(!L)return;
+  G={mode:'mathlab',lab:L,qi:0,right:0};
+  app.innerHTML=`<div class="card"><span class="eyebrow">Math Lab · ${L.topic||''}</span><h2>${L.icon} ${L.title}</h2>
+  ${L.stage}
+  <p>${L.story}</p>
+  <p class="row center" style="margin-top:16px"><button class="btn" onclick="mathQuiz()">Challenge me! 🧠</button>
+  <button class="btn ghost" onclick="mathLab()">Back</button></p></div>`;
+}
+function mathQuiz(){
+  const L=G.lab,qi=G.qi;if(qi>=L.qs.length)return mathDone();
+  const q=L.qs[qi];
+  app.innerHTML=`<div class="card q"><span class="eyebrow">Question ${qi+1} of ${L.qs.length}</span>
+  <h2 class="qt">${q.q}</h2>
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="mathPick(${i})">${o}</button>`).join('')}</div>
+  <div id="fb" aria-live="polite"></div></div>`;
+}
+function mathPick(i){
+  const L=G.lab,q=L.qs[G.qi],btns=document.querySelectorAll('.opt');
+  const ok=btns[i].textContent===q.ans;
+  btns.forEach(b=>b.disabled=true);
+  if(ok){btns[i].classList.add('good');G.right++;S.xp+=8;S.coins=(S.coins||0)+3;beep(1)}
+  else{btns[i].classList.add('no');const good=[...btns].find(b=>b.textContent===q.ans);if(good)good.classList.add('good');beep(0)}
+  $('fb').innerHTML=ok?`<p class="big">${S.av} Nice thinking!</p>`:`<p>The answer is <b>${q.ans}</b>.</p>`;
+  G.qi++;save();setTimeout(mathQuiz, ok?900:1400);
+}
+function mathDone(){
+  const L=G.lab;
+  const prev=S.mathLab[L.id];
+  const first=!(prev&&prev.done);
+  const best=prev&&prev.best!=null?Math.max(prev.best,G.right):G.right;
+  S.mathLab[L.id]={done:1,right:G.right,total:L.qs.length,best:best,at:Date.now(),topic:L.topic||'',skill:L.skill||''};
+  if(first){S.coins=(S.coins||0)+20;S.xp+=30;rewardPop('🧮 Module complete!','+20 coins · +30 XP')}
+  else{S.coins=(S.coins||0)+5;S.xp+=8}
+  // gentle skill boost on strong finish
+  if(L.skill&&S.st[L.skill]&&G.right>=L.qs.length){const s=S.st[L.skill];s.rec.push(1);if(s.rec.length>8)s.rec.shift()}
+  const got=checkBadges();save();cloudSync();
+  const stars=G.right>=L.qs.length?3:G.right>=2?2:1;
+  app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <h2>Module finished!</h2><p>You got ${G.right} of ${L.qs.length} challenge questions right.</p>
+  ${first?'<p class="pill">🪙 +20 coins for first completion</p>':'<p class="pill">🪙 +5 coins for practice</p>'}
+  ${got.length?`<p>New badge: ${got.map(b=>b.ic+' '+b.t).join(', ')}</p>`:''}
+  <div class="row center"><button class="btn" onclick="mathLab()">More modules</button>
+  ${L.skill?`<button class="btn teal" onclick="start('practice','${L.skill}')">Practice ${T[L.skill]?T[L.skill].n:L.skill}</button>`:''}
+  <button class="btn ghost" onclick="nav('learn')">Learn</button></div></div>`;
+}
+function mathDoneCount(p){const s=(p||S).mathLab||{};return Object.keys(s).filter(k=>s[k]&&s[k].done).length}
+function mathEntry(p,id){return ((p||S).mathLab||{})[id]||null}
+
+
+
+
+/* ---------- frog journey (motivation path) ---------- */
+function frogInit(n){
+  G.frog=0;           // pads reached (0 = start shore)
+  G.frogStreak=0;     // consecutive first-try corrects
+  G.frogCatch=0;      // bonus jumps from streaks
+  G.frogN=n;
+}
+function frogOnCorrect(){
+  // Always jump one leaf on a correct first-try answer
+  if(G.frog<G.frogN) G.frog++;
+  G.frogStreak=(G.frogStreak||0)+1;
+  // Catch-up: every 2-in-a-row correct grants an extra jump if behind schedule
+  // "Behind" = frog position < questions completed so far (G.i+1 after increment happens later)
+  const answered=(G.i||0)+1; // about to complete this question
+  if(G.frogStreak>=2 && G.frog<G.frogN && G.frog<answered){
+    G.frog++;
+    G.frogCatch=(G.frogCatch||0)+1;
+    G.frogStreak=0; // need a fresh pair for the next bonus
+    return 'catch';
+  }
+  return 'jump';
+}
+function frogOnWrong(){
+  G.frogStreak=0;
+  // Frog stays on its leaf — no move, no fall back
+  return 'stay';
+}
+function frogPathHTML(){
+  const n=G.frogN||G.queue.length, pos=Math.min(G.frog||0,n);
+  const pads=[];
+  for(let i=1;i<=n;i++){
+    const cls=i<=pos?'pad done':(i===n?'pad goal':'pad');
+    pads.push(`<div class="${cls}" data-i="${i}"><div class="leaf" aria-hidden="true"></div></div>`);
+  }
+  // Frog left %: shore + pads. pos 0 at left shore, pos n at last pad / near right shore
+  const pct=n===0?0:(pos/n)*100;
+  const msg=pos>=n?'🎉 The frog made it across!':
+    (G.frogStreak>=1?`🔥 Streak ${G.frogStreak}! Keep going to catch up!`:
+    `Help the frog hop to the other side!`);
+  return `<div class="pond" role="img" aria-label="Frog on lily pad ${pos} of ${n}">
+    <div class="pond-label">🐸 Lily-pad journey · ${pos}/${n}</div>
+    <div class="pads" id="frogPads">
+      <span class="shore" title="Start">🌱</span>
+      ${pads.join('')}
+      <span class="shore" title="Finish">🏁</span>
+      <span class="frog${G._frogAnim?' jump':''}" id="frogChar" style="left:calc(${6+pct*0.82}% - 12px);bottom:8px">🐸</span>
+    </div>
+    <div class="frog-msg" id="frogMsg">${msg}</div>
+  </div>`;
 }
 
 /* ---------- sessions ---------- */
 function start(mode,topic){let queue;
  if(mode=='place')queue=shuf(AV().flatMap(t=>[t,t]));
  else if(topic)queue=Array(8).fill(topic);
- else{const w=weakest();queue=Array.from({length:8},()=>Math.random()<.65?w[R(0,Math.min(3,w.length-1))]:w[R(0,w.length-1)])}
- G={mode,topic,queue,i:0,right:0,stat:{}};next()}
+ else{const w=weakest();
+  // ~70% from weakest skills (adaptive focus), ~20% mid, ~10% stretch/stronger
+  queue=Array.from({length:8},()=>{
+    const r=Math.random();
+    if(r<.70)return w[R(0,Math.min(2,w.length-1))];
+    if(r<.90)return w[R(0,Math.min(4,w.length-1))];
+    return w[R(0,w.length-1)];
+  })}
+ G={mode,topic,queue,i:0,right:0,stat:{},lvlDelta:{}};frogInit(queue.length);next()}
 function next(){if(G.i>=G.queue.length)return finish();G.q=makeQ(G.queue[G.i]);G.tries=0;G.hinted=0;game();if(ST.auto)readQ()}
-function game(){const q=G.q,n=G.queue.length;
+function game(){const q=G.q,n=G.queue.length;G._frogAnim=false;
  app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="pause()" aria-label="Pause game">⏸ Pause</button><span class="pill">${T[q.t].e} ${T[q.t].n} · Lv ${S.st[q.t].lvl}</span><button class="btn ghost" onclick="readQ()" aria-label="Read question aloud">🔊</button><span class="pill" aria-label="Question ${G.i+1} of ${n}">${G.i+1}/${n}</span></div>
- <div class="bar" style="margin-top:14px" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${G.i}"><i style="width:${G.i/n*100}%"></i></div>
+ ${frogPathHTML()}
  <div class="card q"><div class="vis">${q.vis}</div><h2 class="qt">${q.q}</h2>
  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})">${o}</button>`).join('')}</div><div class="row center" style="margin-top:14px"><button class="btn ghost" onclick="hint()">💡 Hint</button><button class="btn ghost" onclick="skip()">⏭ Skip</button></div><div id="fb" aria-live="polite"></div></div>`}
 function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
  if(b.textContent===q.ans){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');b.textContent='✓ '+b.textContent;
-  bump();const lv0=S.st[q.t].lvl;if(G.tries==0){record(q.t,1);G.right++;S.xp+=10}else S.xp+=3;
-  const up=S.st[q.t].lvl>lv0;if(up){S.coins=(S.coins||0)+12;S.xp+=15;checkBadges();rewardPop('⬆️ Level up!','Harder questions ahead · +12 coins')}$('fb').innerHTML=up?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':`<p class="big">${S.av} ${PR[R(0,PR.length-1)]}</p>`;beep(up?2:1);save();G.i++;setTimeout(next,up?1800:G.tries?600:900)}
+  bump();let delta=0;let frogEv='';
+  if(G.tries==0){delta=record(q.t,1);G.right++;S.xp+=10;frogEv=frogOnCorrect()}
+  else S.xp+=3;
+  if(delta>0){S.coins=(S.coins||0)+12;S.xp+=15;checkBadges();rewardPop('⬆️ Level up!','Harder questions ahead · +12 coins')}
+  // Animate frog path in place before next question
+  G._frogAnim=true;
+  const pond=app.querySelector('.pond');
+  if(pond){pond.outerHTML=frogPathHTML()}
+  let msg=delta>0?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':`<p class="big">${S.av} ${PR[R(0,PR.length-1)]}</p>`;
+  if(frogEv==='catch')msg+=`<p>🐸 <b>Catch-up hop!</b> Streak bonus — the frog jumped extra!</p>`;
+  else if(frogEv==='jump')msg+=`<p>🐸 Splash! The frog hopped forward.</p>`;
+  $('fb').innerHTML=msg;
+  if(frogEv)frogSfx(frogEv); else beep(1);
+  if(delta>0)beep(2);
+  save();G.i++;
+  const wait=delta>0?1800:(frogEv==='catch'?1400:900);
+  setTimeout(next,G.tries?600:wait)}
  else{b.classList.add('no');b.disabled=true;b.textContent='✗ '+b.textContent;
-  if(G.tries==0){record(q.t,0);const s=G.stat[q.t]=G.stat[q.t]||0;G.stat[q.t]++;save()}
-  G.tries++;beep(0);$('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;$('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+  let delta=0;
+  if(G.tries==0){delta=record(q.t,0);frogOnWrong();frogSfx('stay');const s=G.stat[q.t]=G.stat[q.t]||0;G.stat[q.t]++;save()}
+  G.tries++;beep(0);
+  const adapt=delta<0?'<p><small>We\'ll ease the next ones a bit so you can rebuild confidence.</small></p>':'';
+  const frogTip='<p>🐸 The frog waits on its leaf. Get the next ones right — a streak can help it catch up!</p>';
+  // refresh pond message
+  const pond=app.querySelector('.pond');if(pond){G._frogAnim=false;pond.outerHTML=frogPathHTML()}
+  $('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}${adapt}${frogTip}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;
+  $('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+
 function finish(){const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:1;
- const coinsEarned=st*8+G.right*2;S.xp+=st*5;S.coins=(S.coins||0)+coinsEarned;
+ const frogWin=(G.frog||0)>=n;const coinsEarned=st*8+G.right*2+(frogWin?15:0);S.xp+=st*5+(frogWin?10:0);S.coins=(S.coins||0)+coinsEarned;if(frogWin)sfx('win');
  if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();
  if(st>=3)bumpDaily('stars',null,3);
  for(let i=0;i<G.right;i++)bumpDaily('ans',G.topic);
@@ -582,6 +1080,8 @@ function finish(){const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:
  const ks=AV(),strong=ks.filter(k=>status(k)=='strong'),weak=ks.filter(k=>status(k)=='weak');
  app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${G.mode=='place'?'Your Skill Map is ready!':'Mission complete!'}</h2>
  <p>${G.right} of ${n} right on the first try</p>
+ ${frogWin?'<p class="big">🐸🏁 The frog reached the other shore! · +15 coins</p>':`<p>🐸 The frog made it to leaf <b>${G.frog||0}</b> of ${n}. ${(G.frogCatch||0)?`Catch-up hops: ${G.frogCatch}. `:''}Play again to help it finish!</p>`}
+ <p><small>Adaptive practice aims for about 70–85% success — the best zone for learning.</small></p>
  <p class="coin">🪙 +${coinsEarned} coins · Total ${S.coins}</p>
  ${got.length?`<p>🏅 New badge: ${got.map(b=>b.ic+' '+b.t).join(', ')}</p>`:''}</div>
  ${strong.length?`<div class="card"><h3>💪 Your superpowers</h3><p>${strong.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:''}
@@ -617,22 +1117,23 @@ function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)retur
  <div class="card"><div class="row between"><b>Daily quests</b><button class="iconbtn" onclick="nav('rewards')">View</button></div>
  ${getDaily().quests.slice(0,2).map(q=>`<div class="daily-card ${q.have>=q.need?'done':''}"><span>${q.have>=q.need?'✅':'🎯'}</span><div style="flex:1"><b>${q.t}</b><br><small>${Math.min(q.have,q.need)}/${q.need} · 🪙 ${q.reward}</small></div></div>`).join('')}</div>
  <button class="cta" onclick="${S.placed?"start('practice')":"start('place')"}"><span class="big" style="font-size:2.6rem">${S.placed?T[w].e:'🚀'}</span><span><b style="font-size:1.4rem">${S.placed?'Continue: '+T[w].n:'Start Explorer Quest'}</b><br>${S.placed?'A mission picked just for you':`${AV().length*2} quick questions to find your strengths`}</span></button>
- <div class="sg"><button class="scard" onclick="nav('learn')"><span class="big">📚</span><b>My skills</b></button><button class="scard" onclick="nav('lab')"><span class="big">🔬</span><b>Science Lab</b></button>
- <button class="scard" onclick="nav('rewards')"><span class="big">🏅</span><b>Badges</b><small>🪙 ${S.coins||0}</small></button><button class="scard" onclick="nav('progress')"><span class="big">📈</span><b>My progress</b></button></div>`}
+ <div class="sg"><button class="scard" onclick="nav('learn')"><span class="big">📚</span><b>My skills</b></button><button class="scard" onclick="nav('mathlab')"><span class="big">🧮</span><b>Math Lab</b></button>
+ <button class="scard" onclick="nav('lab')"><span class="big">🔬</span><b>Science Lab</b></button><button class="scard" onclick="nav('rewards')"><span class="big">🏅</span><b>Badges · 🪙 ${S.coins||0}</b></button></div>`}
 function fun(){app.innerHTML=`<h2>🎲 Fun Zone</h2><div class="sg">
-<button class="scard" onclick="nav('lab')"><span class="big">🔬</span><b>Science Lab</b><small>Real-world experiments & challenges</small></button>
+<button class="scard" onclick="nav('mathlab')"><span class="big">🧮</span><b>Math Lab</b><small>Lessons & challenges</small></button>
+<button class="scard" onclick="nav('lab')"><span class="big">🔬</span><b>Science Lab</b><small>Real-world experiments</small></button>
 <button class="scard" onclick="nav('sudoku')"><span class="big">🧩</span><b>Sudoku</b><small>Puzzles with numbers or pictures</small></button>
 <button class="scard" onclick="nav('scientists')"><span class="big">🔭</span><b>Meet Scientists</b><small>${SCN.filter(x=>rd()[x.n]).length} of ${SCN.length} read</small></button>
 <button class="scard" onclick="nav('rewards')"><span class="big">🏅</span><b>Badges & Quests</b><small>${Object.keys(S.badges||{}).length} badges · 🪙 ${S.coins||0}</small></button>
 </div>`}
-function learn(){skills();app.querySelector('h2').textContent='📚 Learn';app.insertAdjacentHTML('afterbegin','<div class="row center"><button class="btn" onclick="start(\'practice\')">▶ Mission for me</button><button class="btn teal" onclick="start(\'place\')">🗺️ Explorer Quest</button></div>')}
+function learn(){skills();app.querySelector('h2').textContent='📚 Learn';app.insertAdjacentHTML('afterbegin','<div class="row center"><button class="btn" onclick="start(\'practice\')">▶ Mission for me</button><button class="btn teal" onclick="start(\'place\')">🗺️ Explorer Quest</button><button class="btn alt" onclick="nav(\'mathlab\')">🧮 Math Lab</button></div>')}
 async function install(){DEF.prompt();await DEF.userChoice;DEF=null;me()}
 function skills(){const ks=weakest();
  app.innerHTML=`<div class="row between"><h2>My Skill Map</h2><span></span></div>
  <div class="card">${ks.map(k=>{const a=acc(k),s=status(k);return`<div class="sk"><div><b>${T[k].e} ${T[k].n}</b><br><span class="tag ${s}">${label[s]}</span></div>
- <div><div class="bar ${s}"><i style="width:${(a??0)*100}%"></i></div><div class="row between" style="margin-top:6px"><small>Level ${S.st[k].lvl} of 5</small>
+ <div><div class="bar ${s}"><i style="width:${(a??0)*100}%"></i></div><div class="row between" style="margin-top:6px"><small>Lv ${S.st[k].lvl}/5${a==null?'':` · ${Math.round(a*100)}% recent`}</small>
  <button class="btn ${s=='weak'?'':'ghost'}" style="font-size:.95rem;padding:4px 14px" onclick="start('practice','${k}')">Practice</button></div></div></div>`}).join('')}</div>
- <p class="center"><small>Orange = needs practice · Yellow = getting there · Green = super strong. Skills level up as you play!</small></p>`}
+ <p class="center"><small>Adaptive: level rises near 80%+ success, eases near 50% or below. Target zone ~70–85%. Orange = needs practice · Green = strong.</small></p>`}
 const MODE={place:'🗺️ Explorer Quest',practice:'🎯 Mission',sudoku:'🧩 Sudoku solved'};
 function progress(){const h=S.hist||[],g=h.filter(x=>x.m!='sudoku'),pc=x=>Math.round(x.r/x.n*100),last=g.slice(-12);
  const pts=last.map((x,i)=>[last.length>1?12+i*276/(last.length-1):150,72-pc(x)*.64]);
@@ -755,7 +1256,7 @@ function players(){const ids=Object.keys(P.list);
  <p class="center"><small><a href="#" onclick="nav('grown');return false" style="color:inherit">Grown-ups</a></small></p>`}
 /* ---------- Supabase accounts ---------- */
 const SB_URL='https://svkergbiagsjlichweag.supabase.co',SB_KEY='sb_publishable_v7KO2rbelNv0Yybu5nwV4g_OMMpWCh9';   // Paste your Supabase Project URL and anon (public) key here. Never use the service_role key.
-const CLOUD=!!(SB_URL&&SB_KEY),APP_VER='v4.0 (harder questions + Science Lab + rewards)';
+const CLOUD=!!(SB_URL&&SB_KEY),APP_VER='v4.6 (frog hop sound effects)';
 const HINT='<p class="err" role="status">Cloud accounts are off: no Supabase URL or key was found in this index.html.</p>';
 async function diag(){const set=(ok,t)=>{const e=$('diag');if(e){e.textContent=t;e.className='diag '+(ok?'okc':'badc')}};
  if(!SB_URL||!SB_KEY)return set(0,'Setup needed: no Supabase URL or key found in index.html.');
@@ -836,8 +1337,54 @@ function say(t){if(!window.speechSynthesis)return toast('Read-aloud is not avail
 const plain=h=>String(h).replace(/<[^>]*>/g,' ');
 function readQ(){say(plain(G.q.q)+'. Choices: '+G.q.opts.join(', '))}
 function beep(k){if(!ST.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=[200,520,780][k];g.gain.value=.06;o.start();o.stop(AC.currentTime+.15)}catch(e){}}
-const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),rewards:()=>rewards()};
-const TAB={home:'home',learn:'learn',skills:'learn',fun:'fun',scientists:'fun',scPage:'fun',sudoku:'fun',lab:'fun',rewards:'fun',progress:'progress',report:'progress',me:'me',setup:'me',grown:'me'};
+/** Play a short synthesized SFX. kind: hop | catch | stay | splash | win */
+function sfx(kind){
+  if(!ST.snd)return;
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const t0=AC.currentTime;
+    const tone=(freq,start,dur,type,vol,slide)=>{
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.type=type||'sine';
+      o.frequency.setValueAtTime(freq,t0+start);
+      if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,slide),t0+start+dur);
+      g.gain.setValueAtTime(0.0001,t0+start);
+      g.gain.exponentialRampToValueAtTime(vol||0.08,t0+start+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+start+dur);
+      o.connect(g);g.connect(AC.destination);
+      o.start(t0+start);o.stop(t0+start+dur+0.02);
+    };
+    if(kind==='hop'){
+      // springy hop: quick up-down blip
+      tone(320,0,0.09,'triangle',0.07,520);
+      tone(520,0.07,0.1,'sine',0.05,280);
+    } else if(kind==='catch'){
+      // double hop + sparkle for streak bonus
+      tone(360,0,0.08,'triangle',0.07,600);
+      tone(540,0.09,0.09,'sine',0.06,720);
+      tone(880,0.18,0.12,'sine',0.04,1200);
+    } else if(kind==='stay'){
+      // soft “wait” plop — not punishing
+      tone(180,0,0.12,'sine',0.04,120);
+    } else if(kind==='splash'){
+      tone(240,0,0.05,'square',0.03,100);
+      tone(140,0.04,0.14,'sine',0.04,80);
+    } else if(kind==='win'){
+      tone(523,0,0.12,'sine',0.06);      // C
+      tone(659,0.12,0.12,'sine',0.06);   // E
+      tone(784,0.24,0.18,'sine',0.07);   // G
+      tone(1046,0.4,0.25,'triangle',0.05); // C
+    }
+  }catch(e){}
+}
+function frogSfx(ev){
+  if(ev==='catch')sfx('catch');
+  else if(ev==='jump')sfx('hop');
+  else if(ev==='stay')sfx('stay');
+}
+
+const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>mathLab(),rewards:()=>rewards()};
+const TAB={home:'home',learn:'learn',skills:'learn',fun:'fun',scientists:'fun',scPage:'fun',sudoku:'fun',lab:'fun',mathlab:'learn',rewards:'fun',progress:'progress',report:'progress',me:'me',setup:'me',grown:'me'};
 function nav(n,...a){const d=(history.state?.d||0)+1;history.pushState({n,a,d},'','#'+n+(a.length?'/'+a.join('/'):''));draw({n,a})}
 function draw(s){CUR=s.n;(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
 function back(){history.state&&history.state.d>0?history.back():nav('home')}
@@ -868,7 +1415,7 @@ function me(){pe=pe||{n:S.name,a:S.av,g:S.grade};const sy=+localStorage.getItem(
 async function grown(){if(!await pinGate()){back();return}const sy=+localStorage.getItem('lq_sync')||0;
  app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="back()">← Back</button><h2>Grown-ups</h2><span></span></div>
  <div class="card"><h3>Account and saving</h3><p>${USER?`Signed in as <b>${USER.email}</b>. Progress saves to your account after every game.`:'Progress is saved on this device only.'}</p><p><small>${sy?'Last saved '+new Date(sy).toLocaleString():'Not saved yet.'}</small></p>${USER?'<p style="margin-top:10px"><button class="btn teal" onclick="saveNow()">Save now</button></p>':''}</div>
- <div class="card"><h3>Progress report</h3><p><button class="btn ghost" onclick="nav('report','${P.cur}')">View and print the report</button></p></div>
+ <div class="card"><h3>Progress report</h3><p>Includes skill levels, accuracy, and <b>Science Lab</b> completion with quiz scores.</p><p><button class="btn ghost" onclick="nav('report','${P.cur}')">View and print the report</button></p></div>
  <div class="card"><h3>PIN</h3><p><button class="btn ghost" onclick="localStorage.removeItem('lq_pin');toast('PIN cleared. You will make a new one next time.')">Change PIN</button></p></div>
  <div class="card"><h3>Privacy</h3><p>Nickname, buddy, grade and scores are stored in your Supabase project and protected by login. Use a nickname instead of a full name. If a child is under 13, a parent should create the account.</p></div>`}
 async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
@@ -899,12 +1446,41 @@ async function pinGate(){const pin=localStorage.getItem('lq_pin');
   return false}}
 function report(id){const p=P.list[id]||S,ks=GT[p.grade==null?5:p.grade],ac=k=>{const r=p.st[k].rec;return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length*100):null},h=p.hist||[],g=h.filter(x=>x.m!='sudoku'),
  avg=g.length?Math.round(g.reduce((a,x)=>a+x.r/x.n*100,0)/g.length):0,st=k=>{const a=ac(k);return a===null?'Not tried':a>=80?'Strong':a>=55?'Getting there':'Needs practice'};
+ const labN=labDoneCount(p);
+ const labRows=LABS.map(L=>{
+   const e=labEntry(p,L.id);
+   if(!e)return `<tr><td>${L.icon} ${L.title}</td><td>${L.topic||'—'}</td><td>Not started</td><td>—</td><td>—</td></tr>`;
+   const score=e.best!=null?`${e.best}/${e.total||3}`:(e.right!=null?`${e.right}/${e.total}`:'Completed');
+   const when=e.at?new Date(e.at).toLocaleDateString():'—';
+   const stars=e.best!=null?(e.best>=(e.total||3)?'⭐⭐⭐':e.best>=2?'⭐⭐':'⭐'):'✅';
+   return `<tr><td>${L.icon} ${L.title}</td><td>${L.topic||'—'}</td><td>Completed</td><td>${score} ${stars}</td><td>${when}</td></tr>`;
+ }).join('');
+ const notStarted=LABS.filter(L=>!labEntry(p,L.id)).map(L=>L.title);
  app.innerHTML=`<div class="row between noprint"><button class="btn ghost" onclick="back()">← Back</button><button class="btn" onclick="print()">🖨️ Print</button></div>
- <div class="card"><h2>${p.av} ${p.name}: progress report</h2><p>${gname(p.grade)} · Level ${Math.floor((p.xp||0)/100)+1} · ${p.xp||0} XP · ${new Date().toLocaleDateString()}</p><p>Games played: ${g.length} · Average score: ${avg}% · Sudoku solved: ${h.filter(x=>x.m=='sudoku').length} · Scientists read: ${Object.keys(p.read||{}).length}/${SCN.length}</p></div>
- <div class="card" style="overflow-x:auto"><table class="rt"><tr><th>Topic</th><th>Level</th><th>Recent accuracy</th><th>Status</th></tr>${ks.map(k=>`<tr><td>${T[k].e} ${T[k].n}</td><td>${p.st[k].lvl}/5</td><td>${ac(k)===null?'-':ac(k)+'%'}</td><td>${st(k)}</td></tr>`).join('')}</table></div>
- <div class="card"><h3>Focus next</h3><p>${ks.filter(k=>st(k)=='Needs practice').map(k=>T[k].n).join(', ')||'No weak spots right now. Keep playing!'}</p></div>`}
+ <div class="card"><h2>${p.av} ${p.name}: progress report</h2><p>${gname(p.grade)} · Level ${Math.floor((p.xp||0)/100)+1} · ${p.xp||0} XP · 🪙 ${p.coins||0} coins · ${new Date().toLocaleDateString()}</p>
+ <p>Games played: ${g.length} · Average score: ${avg}% · Sudoku solved: ${h.filter(x=>x.m=='sudoku').length} · Scientists read: ${Object.keys(p.read||{}).length}/${SCN.length} · Science labs: ${labN}/${LABS.length} · Math modules: ${mathDoneCount(p)}/${MATH_LABS.length}</p></div>
+ <div class="card" style="overflow-x:auto"><h3>Skill map</h3><table class="rt"><tr><th>Topic</th><th>Level</th><th>Recent accuracy</th><th>Status</th></tr>${ks.map(k=>`<tr><td>${T[k].e} ${T[k].n}</td><td>${p.st[k].lvl}/5</td><td>${ac(k)===null?'-':ac(k)+'%'}</td><td>${st(k)}</td></tr>`).join('')}</table></div>
+ <div class="card" style="overflow-x:auto"><h3>🔬 Science Lab progress</h3>
+ <p><small>Each lab teaches a real-world idea, then checks understanding with 3 challenge questions. Best score is kept.</small></p>
+ <table class="rt"><tr><th>Lab</th><th>Topic</th><th>Status</th><th>Best score</th><th>Last done</th></tr>${labRows}</table>
+ ${notStarted.length?`<p style="margin-top:12px"><b>Not started yet:</b> ${notStarted.join(', ')}</p>`:`<p style="margin-top:12px">🌟 All Science Lab lessons completed!</p>`}
+ </div>
+ <div class="card" style="overflow-x:auto"><h3>🧮 Math Lab progress</h3>
+ <p><small>Concept lessons with challenge questions. Best score is kept.</small></p>
+ <table class="rt"><tr><th>Module</th><th>Topic</th><th>Status</th><th>Best score</th><th>Last done</th></tr>
+ ${MATH_LABS.map(L=>{const e=mathEntry(p,L.id);if(!e)return `<tr><td>${L.icon} ${L.title}</td><td>${L.topic||'—'}</td><td>Not started</td><td>—</td><td>—</td></tr>`;
+ const score=e.best!=null?`${e.best}/${e.total}`:'Completed';const when=e.at?new Date(e.at).toLocaleDateString():'—';
+ const stars=e.best!=null?(e.best>=e.total?'⭐⭐⭐':e.best>=2?'⭐⭐':'⭐'):'✅';
+ return `<tr><td>${L.icon} ${L.title}</td><td>${L.topic||'—'}</td><td>Completed</td><td>${score} ${stars}</td><td>${when}</td></tr>`;}).join('')}
+ </table>
+ <p style="margin-top:10px">Math modules completed: <b>${mathDoneCount(p)}/${MATH_LABS.length}</b></p>
+ </div>
+ <div class="card"><h3>Focus next</h3><p><b>Skills:</b> ${ks.filter(k=>st(k)=='Needs practice').map(k=>T[k].n).join(', ')||'No weak skill spots right now.'}</p>
+ <p><b>Science labs:</b> ${notStarted.length?notStarted.slice(0,4).join(', ')+(notStarted.length>4?'…':''):'All science labs done!'}</p>
+ <p><b>Math modules:</b> ${MATH_LABS.filter(L=>!mathEntry(p,L.id)).map(L=>L.title).slice(0,4).join(', ')||'All math modules done!'}</p></div>
+ <p class="noprint center"><small>Grown-ups: this report is designed for printing or sharing at conferences.</small></p>`}
 async function reset(){if(await ask('Reset progress?','This erases all of '+S.name+'’s scores and levels on this device.',[['Yes, reset','alt'],['Keep my progress','ghost']])!==0)return;
- const bak=JSON.stringify(S),f=fresh(S.grade||0);Object.assign(S,{xp:0,placed:false,st:f.st,hist:[],read:{},streak:0,day:null});save();cloudSync();home();
+ const bak=JSON.stringify(S),f=fresh(S.grade||0);Object.assign(S,{xp:0,coins:0,placed:false,st:f.st,hist:[],read:{},streak:0,day:null,badges:{},daily:{},sciLab:{},mathLab:{},recentQs:{}});save();cloudSync();home();
  toast('Progress reset.','Undo',()=>{Object.assign(S,JSON.parse(bak));save();cloudSync();home()})}
 
 init();
