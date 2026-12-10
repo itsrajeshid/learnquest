@@ -93,13 +93,8 @@ details{background:var(--soft);border:1px solid var(--line);border-radius:12px;p
 #top .who{font:inherit;color:var(--ink);background:none;border:0;display:flex;gap:8px;align-items:center;cursor:pointer;flex:1;min-width:0;text-align:left;padding:0}
 #top .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sync{font-size:.8rem;font-weight:600;color:var(--mute);white-space:nowrap}.sync.err{color:var(--bad)}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{flex:1;font:inherit;font-weight:600;font-size:.75rem;background:none;border:0;color:var(--mute);padding:6px 2px;min-height:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
-#tabs button span{font-size:1.4rem}#tabs [aria-current=page]{color:var(--ink);background:var(--soft);box-shadow:inset 0 3px 0 var(--acc)}
-body.hasnav #app{padding-bottom:100px}
-@media(min-width:900px){body.hasnav{padding-left:104px}#tabs{right:auto;top:0;width:96px;flex-direction:column;justify-content:flex-start;padding-top:70px;border-top:0;border-right:1px solid var(--line)}#tabs button{flex:0 0 auto;min-height:76px}#tabs [aria-current=page]{box-shadow:inset 3px 0 0 var(--acc)}}
 @media(max-width:480px){.sk{grid-template-columns:1fr}h1{font-size:1.7rem}.opt{font-size:1.25rem}#top .bar{display:none}}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw}#toast.on{display:flex}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw}#toast.on{display:flex}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);width:min(92vw,420px);padding:22px;font:inherit}dialog::backdrop{background:rgba(20,20,19,.55)}
 @media print{#top,#tabs,.noprint,#toast{display:none!important}body{background:#fff;color:#000;padding:0!important}.card{break-inside:avoid}}
 
@@ -182,39 +177,79 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);co
 .clock-face .m{position:absolute;width:3px;height:40px;background:var(--acc);left:50%;bottom:50%;transform-origin:bottom center;border-radius:2px}
 
 
-.pond{margin:12px 0 4px;padding:10px 8px 14px;border-radius:16px;background:linear-gradient(180deg,#7ec8e3 0%,#4fa3c7 55%,#3d8fb5 100%);border:1px solid var(--line);position:relative;overflow:hidden}
-.pond-label{text-align:center;font-size:.8rem;font-weight:700;color:#0b3a4a;margin-bottom:6px}
-.pads{display:flex;align-items:flex-end;justify-content:space-between;gap:2px;position:relative;min-height:56px;padding:0 4px}
-.shore{font-size:1.4rem;flex:0 0 auto;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
-.pad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;position:relative;height:52px}
-.pad .leaf{width:min(100%,36px);height:22px;background:radial-gradient(ellipse at 40% 40%,#7dce6a,#3d9b45);border-radius:50% 50% 45% 45%;border:1px solid #2d6b32;box-shadow:0 2px 0 #2d6b32;position:relative}
-.pad .leaf::after{content:"";position:absolute;left:50%;top:2px;width:1px;height:10px;background:#2d6b32;opacity:.5}
-.pad.done .leaf{background:radial-gradient(ellipse at 40% 40%,#a8e08a,#5bb85f)}
-.pad.goal .leaf{background:radial-gradient(ellipse at 40% 40%,#f0e68c,#d4a017);border-color:#a67c00}
-.frog{position:absolute;font-size:1.55rem;line-height:1;transition:left .45s cubic-bezier(.34,1.4,.64,1), bottom .45s cubic-bezier(.34,1.4,.64,1);z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25));pointer-events:none}
-.frog.jump{animation:frogHop .45s ease}
-@keyframes frogHop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-18px) scale(1.08)}100%{transform:translateY(0) scale(1)}}
-.frog-msg{text-align:center;font-size:.85rem;font-weight:600;color:#0b3a4a;margin-top:4px;min-height:1.2em}
-html.rm .frog{transition:none}html.rm .frog.jump{animation:none}
 
+/* side navigation */
+#side{position:fixed;top:0;bottom:0;left:0;width:272px;max-width:86vw;background:var(--card);border-right:1px solid var(--line);z-index:40;display:flex;flex-direction:column;padding:14px 12px;overflow-y:auto;transform:translateX(-100%);transition:transform .25s ease;visibility:hidden}
+#side.open{transform:none;visibility:visible;box-shadow:0 0 40px rgba(0,0,0,.25)}
+#scrim{position:fixed;inset:0;background:rgba(20,20,19,.5);z-index:35}
+.side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.side-brand{font-family:Lora,Georgia,serif;font-weight:600;font-size:1.25rem}
+.side-me{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:6px}.side-me .sav{font-size:2rem}
+.side-h{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 4px}
+.side-i{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-weight:600;color:var(--ink);background:none;border:0;border-radius:12px;padding:11px 12px;min-height:46px;cursor:pointer;text-align:left;position:relative}
+.side-i span{font-size:1.25rem;width:26px;text-align:center}.side-i:hover{background:var(--soft)}.side-i em{margin-left:auto;font-style:normal;font-size:.8rem;background:var(--acc);color:#141413;border-radius:999px;padding:0 8px}
+.side-i[aria-current=page]{background:var(--soft)}.side-i[aria-current=page]::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:4px;background:var(--acc)}
+.side-out{margin-top:auto;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding-top:14px}
+@media(min-width:900px){#side{transform:none;visibility:visible;box-shadow:none}#side[hidden]{display:none}body.hasnav{padding-left:272px}.hb,.side-x,#scrim{display:none!important}#top .out{display:none}}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:60}.skip:focus{left:8px}
+/* home */
+.pcard{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}.pav-big{font-size:3.4rem;line-height:1;background:var(--soft);border-radius:50%;width:84px;height:84px;display:grid;place-items:center}
+.pinfo .sub{color:var(--mute);margin:2px 0 8px}.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.stat{background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center}.stat b{display:block;font-size:1.05rem}.stat small{font-size:.75rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin:14px 0}.tagrow{display:flex;gap:8px;flex-wrap:wrap}
+.bdg{display:inline-flex;gap:6px;align-items:center;background:#dbe8cf;color:#1f3a14;border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:600}
+.resume{border:2px solid var(--acc)}.mini-q{font-size:.88rem;margin-top:6px}.mini-q.done{opacity:.7}
+@media(max-width:600px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+/* leaderboard */
+.lbr{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.lbr:last-child{border-bottom:0}.lbr.me{background:var(--soft);border-radius:12px;font-weight:700}
+.lbr .rk{width:44px;font-weight:700;text-align:center}.lbr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* puzzles */
+.colv{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.5rem;text-align:right;margin:0;line-height:1.3;display:inline-block}
+.arrows{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:1.3rem}.arrows span{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:2px 12px;font-weight:700}.arrows i{font-style:normal;color:var(--acc);font-weight:700}
+.bal{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.crate{background:#c9975b;border:2px solid #7a5428;border-radius:6px;padding:6px 14px;font-weight:700;color:#141413}.wt{background:var(--blue);border:2px solid #141413;border-radius:8px;padding:4px 12px;font-weight:700;color:#141413}.big2{font-size:1.5rem}.fulc{font-size:1.8rem}
+.sqgrid{display:grid;grid-template-columns:repeat(var(--k),44px);gap:0;border:3px solid #7a5428}.sqgrid i{display:block;width:44px;height:44px;border:2px solid #c9975b;background:var(--card)}
+.pvt{border-collapse:collapse;margin:6px auto}.pvt th,.pvt td{border:1px solid var(--line);padding:4px 10px;text-align:center}.pvt td{font-size:1.4rem}
+@media(prefers-reduced-motion:reduce){*,.pond::before,.spot.pad,.frog-svg,.pupil{animation:none!important;transition:none!important}}
+html.rm .pond::before,html.rm .spot.pad,html.rm .frog-svg,html.rm .pupil{animation:none}
+/* frog pond */
+.pond{--fw:42px;margin:12px 0 6px;padding:12px 10px 10px;border-radius:20px;position:relative;overflow:hidden;background:linear-gradient(180deg,#9bdcf0 0%,#58b2d2 55%,#2f89b0 100%);border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 -14px 24px rgba(10,60,90,.25)}
+.pond::before{content:"";position:absolute;inset:-10% -10%;background:radial-gradient(ellipse 70px 8px at 18% 30%,rgba(255,255,255,.4),transparent 70%),radial-gradient(ellipse 100px 10px at 62% 62%,rgba(255,255,255,.3),transparent 70%),radial-gradient(ellipse 80px 8px at 86% 24%,rgba(255,255,255,.34),transparent 70%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
+.pond-label{position:relative;text-align:center;font-size:.8rem;font-weight:700;color:#06384a;margin-bottom:4px}
+.pads{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:3px;min-height:76px}
+.spot{position:relative;flex:1;min-width:0;height:76px;display:flex;align-items:flex-end;justify-content:center}.spot.shore{flex:0 0 46px}
+.grass{font-size:1.6rem;line-height:1;margin-bottom:6px}
+.spot.pad{animation:padBob 4.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.55s)}@keyframes padBob{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+.leaf{position:relative;width:min(100%,48px);height:24px;margin-bottom:4px;border-radius:50%;background:radial-gradient(ellipse at 38% 32%,#a6e68a,#43a047 72%);border:1px solid #2e7d32;box-shadow:0 3px 0 #2b6e30,0 7px 8px rgba(0,40,60,.28)}
+.leaf::after{content:"";position:absolute;inset:3px 10px 9px;border-radius:50%;background:radial-gradient(ellipse at 40% 30%,rgba(255,255,255,.45),transparent 65%)}
+.pad.done .leaf{background:radial-gradient(ellipse at 38% 32%,#c4f0a8,#5bb85f 72%)}
+.pad.done .leaf::before{content:"";position:absolute;left:50%;top:-8px;width:12px;height:12px;margin-left:-6px;border-radius:50% 50% 50% 50%/70% 70% 40% 40%;background:radial-gradient(circle at 50% 70%,#ffe0ec,#ff7fae);box-shadow:-6px 3px 0 -2px #ff9ec0,6px 3px 0 -2px #ff9ec0;z-index:1}
+.pad.goal .leaf{background:radial-gradient(ellipse at 38% 32%,#fff0a0,#d4a017 72%);border-color:#a67c00;box-shadow:0 3px 0 #8a6a00,0 7px 8px rgba(0,40,60,.28)}
+.leaf .flag{position:absolute;top:-24px;right:2px;font-size:1.1rem;font-weight:400}
+.frog{position:absolute;left:50%;bottom:16px;width:var(--fw);margin-left:calc(var(--fw)/-2);z-index:3;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,30,40,.3))}
+.spot.shore .frog{bottom:6px}
+.frog-svg{display:block;width:100%;height:auto;transform-origin:50% 100%;animation:breathe2 3.2s ease-in-out infinite}@keyframes breathe2{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+.pupil{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.ripple{position:absolute;bottom:2px;left:50%;width:22px;height:8px;margin-left:-11px;border-radius:50%;border:2px solid rgba(255,255,255,.85);animation:ripple 1s ease-out forwards;pointer-events:none}@keyframes ripple{to{transform:scale(3.4,2.4);opacity:0}}
+.frog-msg{position:relative;text-align:center;font-size:.85rem;font-weight:600;color:#06384a;margin-top:2px;min-height:1.2em}
 </style>
 </head>
 <body>
+<a class="skip" href="#app">Skip to main content</a>
 <header id="top" hidden></header>
 <main id="app" tabindex="-1"></main>
-<nav id="tabs" aria-label="Main" hidden><button data-r="home"><span aria-hidden="true">🏠</span>Home</button><button data-r="learn"><span aria-hidden="true">📚</span>Learn</button><button data-r="fun"><span aria-hidden="true">🎲</span>Fun</button><button data-r="progress"><span aria-hidden="true">📈</span>Progress</button><button data-r="me"><span aria-hidden="true">👤</span>Me</button></nav>
+<aside id="side" aria-label="Main menu" hidden></aside><div id="scrim" hidden onclick="closeSide()"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <script>addEventListener("error",function(e){var m=document.getElementById("app");if(m&&!m.innerHTML)m.innerHTML='<p style="padding:24px;font-family:sans-serif">LearnQuest could not start: '+(e.message||"script error")+'. Please reload, or check index.html for a typing mistake near SB_URL / SB_KEY.</p>'})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const T={add:{n:'Adding',e:'➕'},sub:{n:'Subtracting',e:'➖'},mul:{n:'Times Tables',e:'✖️'},frac:{n:'Fractions',e:'🍕'},pat:{n:'Patterns',e:'🔷'},word:{n:'Spelling',e:'🔤'},vow:{n:'Vowel Sounds',e:'🅰️'},dig:{n:'Digraphs',e:'🗣️'},sci:{n:'Science',e:'🔬'}};
+const T={add:{n:'Adding',e:'➕'},sub:{n:'Subtracting',e:'➖'},mul:{n:'Times Tables',e:'✖️'},frac:{n:'Fractions',e:'🍕'},pat:{n:'Patterns',e:'🔷'},word:{n:'Spelling',e:'🔤'},vow:{n:'Vowel Sounds',e:'🅰️'},dig:{n:'Digraphs',e:'🗣️'},sci:{n:'Science',e:'🔬'},rsm:{n:'Brain Puzzles',e:'🧠'}};
 const AVS=['🦊','🐼','🦄','🐙','🐸','🚀'];
 const K='learnquest_v1';
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const GR=['K','1','2','3','4','5'],LV=[1,1,2,3,4,5];
-const MAXL=[2,3,3,4,5,5],fl=g=>Math.max(1,LV[g]-3),ALL=Object.keys(T),GT=[['add','sub','pat','word','vow','sci'],['add','sub','pat','word','vow','dig','sci','frac'],['add','sub','pat','word','vow','dig','sci','frac'],ALL,ALL,ALL];
+const MAXL=[2,3,3,4,5,5],fl=g=>Math.max(1,LV[g]-3),ALL=Object.keys(T),GT=[['add','sub','pat','word','vow','sci','rsm'],['add','sub','pat','word','vow','dig','sci','frac','rsm'],['add','sub','pat','word','vow','dig','sci','frac','rsm'],ALL,ALL,ALL];
 const AV=()=>GT[S.grade==null?5:S.grade];
 const gname=i=>GR[i]==='K'?'Kinder':'Grade '+GR[i];
 const fresh=(g=0)=>({name:'',av:'🦊',grade:null,xp:0,coins:0,placed:false,badges:{},daily:{},recentQs:{},sciLab:{},mathLab:{},st:Object.fromEntries(Object.keys(T).map(k=>[k,{lvl:LV[g]||1,rec:[],run:0}]))});
@@ -344,6 +379,104 @@ function qSig(q){return (q.t||'')+'|'+(q.q||'')+'|'+(q.ans||'')}
 function seenQ(t,sig){const r=S.recentQs[t]||[];return r.includes(sig)}
 function rememberQ(t,sig){const r=S.recentQs[t]=S.recentQs[t]||[];r.push(sig);if(r.length>12)r.shift()}
 
+/* ---------- Brain Puzzles: modeled on Eureka Math + Russian School of Mathematics worksheets ---------- */
+const fmt=n=>Number(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NM=['Misha','Anya','Dima','Vera','Chase','Marcy','Brian','Halle','Rose','Leo','Maya','Sam','Nina','Oleg'];
+const nm=()=>NM[R(0,NM.length-1)];
+const Q=(q,vis,ans,lesson,opts)=>({q,vis,ans:String(ans),opts:opts||numOpts(ans),lesson});
+const SYMS=()=>shuf(['<','>','=']),cmpS=(a,b)=>a<b?'<':a>b?'>':'=';
+const colv=(a,b,op)=>{const r=op=='+'?a+b:a-b,w=Math.max(String(a).length,String(b).length+2,String(r).length);return `<pre class="colv">${String(a).padStart(w)}\n${op} ${String(b).padStart(w-2)}\n${'─'.repeat(w)}</pre>`};
+const fmtT=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${h%12||12}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const clockSVG=(h,m)=>{const pt=(a,l)=>{const r=(a-90)*Math.PI/180;return[50+l*Math.cos(r),50+l*Math.sin(r)]},H=pt(((h%12)+m/60)*30,26),M=pt(m*6,38);let t='';
+ for(let i=0;i<12;i++){const p=pt(i*30,40),q=pt(i*30,46);t+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#141413" stroke-width="2"/>`}
+ return `<svg viewBox="0 0 100 100" width="130" height="130" role="img" aria-label="Clock showing ${h}:${String(m).padStart(2,'0')}"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#141413" stroke-width="3"/>${t}<text x="50" y="30" font-size="10" text-anchor="middle" fill="#141413">12</text><text x="75" y="54" font-size="10" text-anchor="middle" fill="#141413">3</text><text x="50" y="80" font-size="10" text-anchor="middle" fill="#141413">6</text><text x="25" y="54" font-size="10" text-anchor="middle" fill="#141413">9</text><line x1="50" y1="50" x2="${H[0]}" y2="${H[1]}" stroke="#141413" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${M[0]}" y2="${M[1]}" stroke="#d97757" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#141413"/></svg>`};
+const RULE={1:'one more',[-1]:'one less',2:'two more',[-2]:'two less',5:'five more',[-5]:'five less',10:'ten more',[-10]:'ten less',100:'a hundred more',[-100]:'a hundred less'};
+const gOneMore=l=>{const big=l>=4,st=l==1?1:big?[1,10,100][R(0,2)]:[1,10][R(0,1)],n=l==1?R(3,19):big?R(120,890):R(12,89),up=R(0,1),a=up?n+st:n-st;
+ return Q(`What is ${st} ${up?'more':'less'} than ${n}?`,`<span class="big">${blocks(n)}</span>`,a,`${st==1?'Count one step':'Change the '+(st==10?'tens':'hundreds')+' digit by 1'}: ${n} ${up?'+':'−'} ${st} = <b>${a}</b>.`)};
+const gBond=l=>{const S_=l==1?R(4,10):R(8,20),a=R(1,S_-1),b=S_-a,pr=(x,y)=>`${x} and ${y}`;
+ return Q(`${nm()} thought of two numbers. Their sum is ${S_}. Which two numbers could they be?`,'<span class="big">🤔➕</span>',pr(a,b),`The two numbers must add up to ${S_}. ${a} + ${b} = ${S_}.`,shuf([pr(a,b),pr(a+1,b),pr(a,b+2),pr(a+2,b+1)]))};
+const gOdd=l=>{if(l<=2){const ev=R(0,1),A=new Set();while(A.size<3)A.add(R(1,20)*2-(ev?0:1));let o;do{o=R(1,40)}while(o%2==(ev?0:1)||A.has(o));
+  return Q('Cross out the number that does not belong.',`<span class="big">${shuf([...A,o]).join('  ')}</span>`,o,`${ev?'The others are even numbers':'The others are odd numbers'}. ${o} is ${ev?'odd':'even'}.`,shuf([...A,o].map(String)))}
+ const k=R(3,9),A=new Set();while(A.size<3)A.add(k*R(2,12));let o;do{o=R(5,100)}while(o%k==0);
+ return Q('Cross out the number that does not belong.',`<span class="big">${shuf([...A,o]).join('  ')}</span>`,o,`The others are all in the ${k} times table. ${o} is not a multiple of ${k}.`,shuf([...A,o].map(String)))};
+const gStamps=l=>{const k=l<=2?2:R(2,5),c=R(2,l<=2?7:12);if(R(0,1))return Q(`To send a letter you need ${k} stamps on each envelope. How many stamps do you need for ${c} letters?`,'<span class="big">✉️</span>',c*k,`${c} letters × ${k} stamps = <b>${c*k}</b>. You can also add ${k} again and again.`);
+ return Q(`To send a letter you need ${k} stamps on each envelope. How many letters can you send with ${c*k} stamps?`,'<span class="big">✉️</span>',c,`Share ${c*k} stamps into groups of ${k}: ${c*k} ÷ ${k} = <b>${c}</b> letters.`)};
+const gFamily=l=>{const a=R(2,l<=2?9:25),b=R(1,l<=2?9:25),S_=a+b,e1=`${S_} − ${b} = ${a}`,e2=`${S_} − ${a} = ${b}`,ans=R(0,1)?e1:e2;
+ return Q(`Which number sentence is in the same fact family as ${a} + ${b} = ${S_}?`,'<span class="big">👪</span>',ans,`A fact family uses the same three numbers: ${a}, ${b} and ${S_}. If ${a} + ${b} = ${S_}, then <b>${e1}</b> and <b>${e2}</b> are related.`,shuf([ans,`${Math.max(a,b)} − ${Math.min(a,b)} = ${Math.abs(a-b)}`,`${S_} + ${b} = ${S_+b}`,`${S_+1} − ${b} = ${S_+1-b}`]))};
+const tOpts=x=>shuf([fmtT(x),...shuf([30,-30,60,-60,90]).slice(0,3).map(d=>fmtT(x+d))]);
+const gClock=l=>{if(l<=1){const h=R(1,12),m=R(0,1)*30,f=(x,y)=>`${x}:${String(y).padStart(2,'0')}`,ans=f(h,m);
+  return Q('What time does the clock show?',clockSVG(h,m),ans,`The short hand points to ${h}. The long hand points to ${m?'6, which means 30 minutes':'12, which means o\u2019clock'}. The time is <b>${ans}</b>.`,shuf([ans,f(h,m?0:30),f(h%12+1,m),f((h+10)%12+1,m)]))}
+ if(l==2){const n=nm(),h=R(5,9),m=R(0,1)*30,s=h*60+m,d=R(1,2)*60,ans=fmtT(s+d);
+  return Q(`${n} wakes up at ${fmtT(s)} and leaves for the pool ${d==60?'one hour':'two hours'} later. What time does ${n} leave?`,'<span class="big">⏰</span>',ans,`${fmtT(s)} plus ${d/60} hour${d>60?'s':''} is <b>${ans}</b>.`,tOpts(s+d))}
+ const n=nm(),s=R(7,9)*60,h=R(5,7),m=R(0,1)*30,ans=fmtT(s+h*60+m);
+ return Q(`${n} arrives at school at ${fmtT(s)} and stays for ${h} hours${m?' and 30 minutes':''}. What time does ${n} leave school?`,clockSVG(s/60,0),ans,`Add the hours first: ${fmtT(s)} + ${h} hours = ${fmtT(s+h*60)}${m?', then add 30 minutes':''}. The answer is <b>${ans}</b>.`,tOpts(s+h*60+m))};
+const gPattern=l=>{const steps=l<=2?[1,-1,10,-10,2,-2]:[5,-5,10,-10,100,-100,2,-2],st=steps[R(0,steps.length-1)],s0=st>0?R(10,60):R(60,150)+(st==-100?400:0),arr=[0,1,2,3,4].map(i=>s0+st*i);
+ if(R(0,1))return Q('What is the rule for this pattern?',`<span class="big">${arr.join(', ')}</span>`,RULE[st],`Look at how each number changes. ${arr[0]} → ${arr[1]} is <b>${RULE[st]}</b>.`,shuf([RULE[st],...shuf(Object.values(RULE).filter(x=>x!==RULE[st])).slice(0,3)]));
+ const b=R(1,3),sh=arr.map((x,i)=>i==b?'❓':x).join(', ');return Q('Fill in the missing number.',`<span class="big">${sh}</span>`,arr[b],`The rule is <b>${RULE[st]}</b>. So the missing number is ${arr[b]}.`)};
+const gCompare=l=>{const t=R(0,3);let L_,R_,a;
+ if(t==0){const x=R(10,60),b=R(2,25),c=R(2,25);L_=`${x} + ${b}`;R_=`${x} + ${c}`;a=cmpS(b,c)}
+ else if(t==1){const x=R(40,99),b=R(2,30),c=R(2,30);L_=`${x} − ${b}`;R_=`${x} − ${c}`;a=cmpS(c,b)}
+ else if(t==2){const x=R(10,60),y=R(2,40);L_=`${x} + ${y}`;R_=`${y} + ${x}`;a='='}
+ else{const x=R(10,50),y=R(10,50),s=x+y+R(-3,3);L_=`${x} + ${y}`;R_=String(s);a=cmpS(x+y,s)}
+ return Q('Compare. Which sign goes in the circle?',`<span class="big">${L_} ◯ ${R_}</span>`,a,t<3?`Compare without calculating: ${t==2?'adding the same two numbers in any order gives the same total':t==1?'taking away more leaves less':'adding more makes more'}.`:`Work it out: ${L_} = ${x_(L_)}. Then compare with ${R_}.`,SYMS())};
+const x_=e=>{const m=e.match(/(\d+) ([+−]) (\d+)/);return m?(m[2]=='+'?+m[1]+ +m[3]:m[1]-m[3]):e};
+const gArrow=l=>{const big=l>=4,a=big?R(120,800):R(21,79),ty=R(0,3);let b,q,steps,ans;
+ if(ty==0){const t=R(1,big?9:(100-a-9)/10|0||1),u=R(1,4);b=t*10+u;ans=a+b;steps=[`+${t*10}`,`+${u}`];q=`${a} + ${b}`}
+ else if(ty==1){const t=R(2,big?9:Math.max(2,(100-a)/10|0));b=t*10-1;ans=a+b;steps=[`+${t*10}`,'−1'];q=`${a} + ${b}`}
+ else if(ty==2){const t=R(2,Math.min(9,(a/10|0)||2));b=t*10-1;ans=a-b;steps=[`−${t*10}`,'+1'];q=`${a} − ${b}`}
+ else{const t=R(1,Math.min(9,(a/10|0)-1||1)),u=R(1,4);b=t*10+u;ans=a-b;steps=[`−${t*10}`,`−${u}`];q=`${a} − ${b}`}
+ if(ans<0||ans>(big?1000:100))return gArrow(l);let mid=ty%2==0&&ty<2?a+ +steps[0]:0;
+ const run=[a];steps.forEach(s=>run.push(run[run.length-1]+(s[0]=='−'?-1:1)*parseInt(s.slice(1))));
+ return Q(`${q} = ?`,`<div class="arrows"><span>${a}</span> <i>${steps[0]}</i>→ <span>${run[1]}</span> <i>${steps[1]}</i>→ <span>❓</span></div>`,ans,`Use the arrow way. Break the number into easy jumps: ${a} → ${run[1]} → ${run[2]}.<br><b>${q} = ${ans}</b>`)};
+const gEasy=l=>{const M=l<=2?40:l<=3?99:900,t=R(0,3);
+ if(t==0){const b=R(5,M/2|0||5),a=R(b,M);return Q(`Find the answer the easiest way: ${a} − ${b} + ${b}`,'<span class="big">✨</span>',a,`Taking away ${b} and then adding ${b} back changes nothing. The answer is <b>${a}</b>.`)}
+ if(t==1){const b=R(5,M/2|0||5),a=R(5,M);return Q(`Find the answer the easiest way: ${a} + ${b} − ${b}`,'<span class="big">✨</span>',a,`Adding ${b} and then taking away ${b} cancels out. The answer is <b>${a}</b>.`)}
+ if(t==2&&l>=3){const a=R(10,M);return Q(`Find the answer the easiest way: ${a} + n − n  (n is any number)`,'<span class="big">🔤</span>',a,`n − n is zero, so ${a} + n − n = <b>${a}</b>.`,shuf([String(a),'n','0',String(a+1)]))}
+ const a=R(20,M),x=R(2,6),y=R(2,6);return Q(`${a} + ${x} − ${y} = ?`,'<span class="big">➕➖</span>',a+x-y,`Combine the small steps: +${x} then −${y} is ${x>=y?'+':'−'}${Math.abs(x-y)}. ${a} ${x>=y?'+':'−'} ${Math.abs(x-y)} = <b>${a+x-y}</b>.`)};
+const gFindX=l=>{const M=l<=2?20:l<=3?50:150,t=R(0,2),a=R(2,M/2|0||2),x=R(2,M);let q,b,lesson;
+ if(t==0){b=x+a;q=`X + ${a} = ${b}`;lesson=`X = ${b} − ${a} = ${x}. Check: ${x} + ${a} = ${b} ✓`}
+ else if(t==1){b=x-a;if(b<1){return gFindX(l)}q=`X − ${a} = ${b}`;lesson=`X = ${b} + ${a} = ${x}. Check: ${x} − ${a} = ${b} ✓`}
+ else{const A=x+a;b=A-x;q=`${A} − X = ${b}`;return Q(`Find X: ${q}`,'<span class="big">❓</span>',x,`X = ${A} − ${b} = ${x}. Check: ${A} − ${x} = ${b} ✓`)}
+ return Q(`Find X: ${q}`,'<span class="big">❓</span>',x,lesson)};
+const gMissing=l=>{const t=R(1,6),u1=R(1,5),a=R(1,4)*10+R(0,9),b=t*10+u1,s_=a+b;if(a%10+u1>=10)return gMissing(l);
+ return Q(`Find the missing digit: ${a} + ${t}❓ = ${s_}`,`<pre class="colv">${String(a).padStart(4)}\n+ ${t}❓\n────</pre>`,u1,`Look at the ones: ${a%10} + ❓ = ${s_%10}. So the missing digit is <b>${u1}</b>.`)};
+const gPerim=l=>{if(l<=3){const n=[3,4,5,6][R(0,3)],s=R(2,l==3?9:5),nmx={3:'triangle',4:'square',5:'pentagon',6:'hexagon'}[n];
+  return Q(`A regular ${nmx} has sides of ${s} cm. What is its perimeter?`,`<span class="big">${{3:'🔺',4:'🟦',5:'⬠',6:'⬡'}[n]}</span>`,n*s,`Perimeter means the distance around. ${n} sides of ${s} cm: ${Array(n).fill(s).join(' + ')} = <b>${n*s} cm</b>.`)}
+ const a=R(3,15),b=R(2,a);return Q(`A rectangle is ${a} cm long and ${b} cm wide. What is its perimeter?`,'<span class="big">▭</span>',2*(a+b),`Two long sides and two short sides: ${a} + ${b} + ${a} + ${b} = <b>${2*(a+b)} cm</b>.`)};
+const gDouble=l=>{const a=R(1,5),k=R(3,5);return Q(`${nm()} gets ${a} point${a>1?'s':''} and moves to Level 2. Each level needs double the points of the level before. How many points to move to Level ${k}?`,'<span class="big">🎮×2</span>',a*2**(k-2),`Level 2: ${a}. Then double each time: ${Array.from({length:k-1},(_,i)=>a*2**i).join(' → ')}. Level ${k} needs <b>${a*2**(k-2)}</b>.`)};
+const gColumn=l=>{const sub=R(0,1)&&l>=2;let a,b;
+ if(l<=2){a=R(12,59);b=R(12,59)}else if(l==3){a=R(100,600);b=R(2,99)}else{a=R(200,900);b=R(100,999-a+99)}
+ if(!sub){const r=a+b;return Q(`${a} + ${b} = ?`,colv(a,b,'+'),r,`Line up the ones, tens and hundreds. Add from the right and regroup (carry) when you reach 10 or more.<br><b>${a} + ${b} = ${r}</b>`)}
+ if(a<b)[a,b]=[b,a];if(a==b)a+=7;return Q(`${a} − ${b} = ?`,colv(a,b,'−'),a-b,`Subtract from the right. If the top digit is too small, regroup (borrow) from the next place.<br><b>${a} − ${b} = ${a-b}</b>`)};
+const gMartian=l=>{const A=R(1,6)*10+R(1,9),B=R(1,3)*10+R(1,9),sub=l>=3&&R(0,1);
+ if(sub&&A>B)return Q('Martian math! Tall bars are tens and small squares are ones. What is the answer?',`${blocks(A)}<span class="op">−</span>${blocks(B)}`,A-B,`${A} has ${Math.floor(A/10)} tens and ${A%10} ones. ${B} has ${Math.floor(B/10)} tens and ${B%10} ones. ${A} − ${B} = <b>${A-B}</b>.`);
+ return Q('Martian math! Tall bars are tens and small squares are ones. What is the total?',`${blocks(A)}<span class="op">+</span>${blocks(B)}`,A+B,`Add the tens, then the ones: ${Math.floor(A/10)+Math.floor(B/10)} tens and ${A%10+B%10} ones. <b>${A} + ${B} = ${A+B}</b>.`)};
+const gThought=l=>{const M=l<=3?100:l<=4?300:900,add=R(0,1),k=R(3,40),x=R(k+2,M);const r=add?x+k:x-k;
+ return Q(`${nm()} thought of a number, ${add?'added':'subtracted'} ${k}, and got ${r}. What was the number?`,'<span class="big">🤔💭</span>',x,`Work backwards. The opposite of ${add?'adding':'subtracting'} ${k} is ${add?'subtracting':'adding'} ${k}: ${r} ${add?'−':'+'} ${k} = <b>${x}</b>.`)};
+const gBalance=l=>{const a=R(3,25),x=R(3,30),two=l>=4,c=two?R(2,20):0,b=x+a+c;
+ return Q(`The scale is balanced. How heavy is the box X?`,`<div class="bal"><span class="crate">X</span>${[a,c].filter(Boolean).map(w=>`<span class="wt">${w}</span>`).join('')}<span class="fulc">⚖️</span><span class="wt big2">${b}</span></div>`,x,`Both sides weigh the same. X + ${a}${two?' + '+c:''} = ${b}, so X = ${b} − ${a}${two?' − '+c:''} = <b>${x}</b>.`)};
+const gFrog=l=>{let s=R(3,18),run=s,steps=[];const n=l>=3?5:4;for(let i=0;i<n;i++){let v=R(1,12);if(R(0,2)==0&&run-v>=0)v=-v;steps.push(v);run+=v}
+ const ls=[s];steps.forEach((v,i)=>ls.push(ls[i]+v));
+ return Q('The frog starts on the first lily pad and hops along the calculations. Where does it land?',`<div class="arrows"><span>${s}</span> ${steps.map(v=>`<i>${v>0?'+':'−'}${Math.abs(v)}</i>`).join(' ')} <span>❓</span></div>`,run,`Go one hop at a time: ${ls.join(' → ')}. The frog lands on <b>${run}</b>.`)};
+const gSquares=l=>{const k=l>=5?R(3,4):R(2,3),ans=Array.from({length:k},(_,i)=>(i+1)**2).reduce((a,b)=>a+b);
+ return Q('How many squares of ALL sizes can you find in this grid?',`<div class="sqgrid" style="--k:${k}">${'<i></i>'.repeat(k*k)}</div>`,ans,`Count each size: ${Array.from({length:k},(_,i)=>`${k-i}×${k-i} = ${(k-i)**2} square${(k-i)>1?'s':''} of size ${i+1}`).join(', ')}.<br>Total: <b>${ans}</b>.`)};
+const gTriangles=l=>{const n=R(1,3),ans=(n+1)*(n+2)/2,xs=Array.from({length:n},(_,j)=>6+108*(j+1)/(n+1));
+ return Q(`The top corner of this triangle is joined to the bottom side by ${n} line${n>1?'s':''}. How many triangles can you count in all?`,`<svg viewBox="0 0 120 86" width="170" height="122" role="img" aria-label="Triangle with ${n} lines from the top corner"><polygon points="60,4 6,80 114,80" fill="none" stroke="#141413" stroke-width="2.5"/>${xs.map(x=>`<line x1="60" y1="4" x2="${x}" y2="80" stroke="#d97757" stroke-width="2.5"/>`).join('')}</svg>`,ans,`Every triangle uses 2 of the ${n+2} points on the bottom side. That makes ${n+2}×${n+1}÷2 = <b>${ans}</b> triangles.`)};
+const gSumDiff=l=>{const sm=R(5,40),d=R(2,20),L_=sm+d;return Q(`Two numbers add up to ${L_+sm}. One is ${d} more than the other. What is the bigger number?`,'<span class="big">➕➖</span>',L_,`Take away the difference: ${L_+sm} − ${d} = ${sm*2}. Share equally: ${sm} each. The bigger number is ${sm} + ${d} = <b>${L_}</b>.`)};
+const gWord=l=>{const hi=l<=2?50:l<=3?100:l<=4?200:900,n1=nm(),Tm=[];
+ Tm.push(()=>{const a=R(10,Math.min(50,hi)),b=R(10,Math.min(49,hi));return Q(`${a} markers were in the bin. ${n1} added ${b} more. How many markers are in the bin now?`,'<span class="big">🖍️</span>',a+b,`Add: ${a} + ${b} = <b>${a+b}</b>.`)});
+ Tm.push(()=>{const L_=R(30,hi),d=R(5,L_-5);return Q(`There are ${d} fewer big stickers than little stickers. There are ${L_} little stickers. How many big stickers are there?`,'<span class="big">⭐</span>',L_-d,`"Fewer" means subtract: ${L_} − ${d} = <b>${L_-d}</b>.`)});
+ Tm.push(()=>{const a=R(40,hi),b=R(10,a-5);return Q(`${n1} had $${a} in the bank. ${n1} took out $${b}. How much is left?`,'<span class="big">🏦</span>',a-b,`${a} − ${b} = <b>${a-b}</b>.`)});
+ Tm.push(()=>{const a=R(5,12),d=R(1,4);return Q(`Rex is ${a} years old. He is ${d} year${d>1?'s':''} older than Hector. How old is Hector?`,'<span class="big">🐶</span>',a-d,`Older means Rex has more years, so Hector has fewer: ${a} − ${d} = <b>${a-d}</b>.`)});
+ Tm.push(()=>{const a=R(20,hi),d=R(5,30);return Q(`The blue ribbon is ${a} cm. The green ribbon is ${d} cm longer. How long is the green ribbon?`,'<span class="big">🎀</span>',a+d,`Longer means add: ${a} + ${d} = <b>${a+d}</b> cm.`)});
+ if(l>=3){Tm.push(()=>{const a=R(12,Math.min(60,hi)),o=R(2,a-3),on=R(2,15);return Q(`${a} passengers are in a train car. At the station ${o} passengers get off and ${on} get on. How many passengers are in the train car now?`,'<span class="big">🚆</span>',a-o+on,`${a} − ${o} = ${a-o}. Then ${a-o} + ${on} = <b>${a-o+on}</b>.`)});
+  Tm.push(()=>{const a=R(10,40+l*10),d=R(5,30);return Q(`${n1} bought a shirt for $${a} and shoes for $${d} more than the shirt. How much did ${n1} spend in all?`,'<span class="big">👕👟</span>',2*a+d,`The shoes cost ${a} + ${d} = $${a+d}. In all: ${a} + ${a+d} = <b>$${2*a+d}</b>.`)})}
+ if(l>=4)Tm.push(()=>{const a=R(60,hi),b=R(10,a-10),c=R(2,b-2);return Q(`Brian cuts a ${b} cm piece from ${a} cm of rope. He needs another piece that is ${c} cm shorter than the piece he cut. How long is the other piece?`,'<span class="big">🧵</span>',b-c,`Shorter means subtract: ${b} − ${c} = <b>${b-c}</b> cm.`)});
+ return Tm[R(0,Tm.length-1)]()};
+const RSM=[[1,gOneMore],[1,gBond],[1,gOdd],[1,gStamps],[1,gFamily],[1,gClock],[2,gPattern],[2,gCompare],[2,gArrow],[2,gMartian],[2,gFindX],[2,gMissing],[2,gWord],[2,gEasy],[2,gDouble],[2,gColumn],[2,gFrog],[2,gPerim],[3,gThought],[3,gBalance],[4,gSquares],[4,gTriangles],[4,gSumDiff]];
+function rsmQ(l){const p=RSM.filter(x=>l>=x[0]&&l<=x[0]+3);return p[R(0,p.length-1)][1](l)}
+
 /* ---------- question generators (harder + varied) ---------- */
 function makeQ(t){
   const l=S.st[t].lvl;let q=null,tries=0;
@@ -421,6 +554,7 @@ function makeQ(t){
       lesson:`Say it slowly and tap each sound:<div class="vis"><b>${w.split('').join(' · ')}</b></div>${e} = <b>${w}</b>`}
     }
     if(t=='vow'||t=='dig')q=phon(t,l);
+    if(t=='rsm')q=rsmQ(l);
     if(t=='sci')q=sci(l);
     tries++;
   } while(q && seenQ(t,qSig(q)) && tries<8);
@@ -974,7 +1108,7 @@ function frogInit(n){
   G.frogCatch=0;      // bonus jumps from streaks
   G.frogN=n;
 }
-function frogOnCorrect(){
+function frogOnCorrect(){G._frogFrom=G.frog||0;
   // Always jump one leaf on a correct first-try answer
   if(G.frog<G.frogN) G.frog++;
   G.frogStreak=(G.frogStreak||0)+1;
@@ -994,30 +1128,6 @@ function frogOnWrong(){
   // Frog stays on its leaf — no move, no fall back
   return 'stay';
 }
-function frogPathHTML(){
-  const n=G.frogN||G.queue.length, pos=Math.min(G.frog||0,n);
-  const pads=[];
-  for(let i=1;i<=n;i++){
-    const cls=i<=pos?'pad done':(i===n?'pad goal':'pad');
-    pads.push(`<div class="${cls}" data-i="${i}"><div class="leaf" aria-hidden="true"></div></div>`);
-  }
-  // Frog left %: shore + pads. pos 0 at left shore, pos n at last pad / near right shore
-  const pct=n===0?0:(pos/n)*100;
-  const msg=pos>=n?'🎉 The frog made it across!':
-    (G.frogStreak>=1?`🔥 Streak ${G.frogStreak}! Keep going to catch up!`:
-    `Help the frog hop to the other side!`);
-  return `<div class="pond" role="img" aria-label="Frog on lily pad ${pos} of ${n}">
-    <div class="pond-label">🐸 Lily-pad journey · ${pos}/${n}</div>
-    <div class="pads" id="frogPads">
-      <span class="shore" title="Start">🌱</span>
-      ${pads.join('')}
-      <span class="shore" title="Finish">🏁</span>
-      <span class="frog${G._frogAnim?' jump':''}" id="frogChar" style="left:calc(${6+pct*0.82}% - 12px);bottom:8px">🐸</span>
-    </div>
-    <div class="frog-msg" id="frogMsg">${msg}</div>
-  </div>`;
-}
-
 /* ---------- sessions ---------- */
 function start(mode,topic){let queue;
  if(mode=='place')queue=shuf(AV().flatMap(t=>[t,t]));
@@ -1030,7 +1140,7 @@ function start(mode,topic){let queue;
     if(r<.90)return w[R(0,Math.min(4,w.length-1))];
     return w[R(0,w.length-1)];
   })}
- G={mode,topic,queue,i:0,right:0,stat:{},lvlDelta:{}};frogInit(queue.length);next()}
+ G={mode,topic,queue,i:0,right:0,stat:{},lvlDelta:{},active:true};S.paused=null;frogInit(queue.length);next()}
 function next(){if(G.i>=G.queue.length)return finish();G.q=makeQ(G.queue[G.i]);G.tries=0;G.hinted=0;game();if(ST.auto)readQ()}
 function game(){const q=G.q,n=G.queue.length;G._frogAnim=false;
  app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="pause()" aria-label="Pause game">⏸ Pause</button><span class="pill">${T[q.t].e} ${T[q.t].n} · Lv ${S.st[q.t].lvl}</span><button class="btn ghost" onclick="readQ()" aria-label="Read question aloud">🔊</button><span class="pill" aria-label="Question ${G.i+1} of ${n}">${G.i+1}/${n}</span></div>
@@ -1046,7 +1156,7 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   // Animate frog path in place before next question
   G._frogAnim=true;
   const pond=app.querySelector('.pond');
-  if(pond){pond.outerHTML=frogPathHTML()}
+  if(pond){pond.outerHTML=frogPathHTML();frogHop()}
   let msg=delta>0?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':`<p class="big">${S.av} ${PR[R(0,PR.length-1)]}</p>`;
   if(frogEv==='catch')msg+=`<p>🐸 <b>Catch-up hop!</b> Streak bonus — the frog jumped extra!</p>`;
   else if(frogEv==='jump')msg+=`<p>🐸 Splash! The frog hopped forward.</p>`;
@@ -1063,11 +1173,11 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   const adapt=delta<0?'<p><small>We\'ll ease the next ones a bit so you can rebuild confidence.</small></p>':'';
   const frogTip='<p>🐸 The frog waits on its leaf. Get the next ones right — a streak can help it catch up!</p>';
   // refresh pond message
-  const pond=app.querySelector('.pond');if(pond){G._frogAnim=false;pond.outerHTML=frogPathHTML()}
+  const pond=app.querySelector('.pond');if(pond){G._frogAnim=false;pond.outerHTML=frogPathHTML();frogOops()}
   $('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}${adapt}${frogTip}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;
   $('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
 
-function finish(){const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:1;
+function finish(){G.active=false;S.paused=null;const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:1;
  const frogWin=(G.frog||0)>=n;const coinsEarned=st*8+G.right*2+(frogWin?15:0);S.xp+=st*5+(frogWin?10:0);S.coins=(S.coins||0)+coinsEarned;if(frogWin)sfx('win');
  if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();
  if(st>=3)bumpDaily('stars',null,3);
@@ -1109,15 +1219,6 @@ function finishSetup(){if(ob.g==null){toast('Pick your grade to continue.');retu
  if(S.grade!==gi){S.st=fresh(gi).st;S.placed=false;S.grade=gi}ob=null;save();cloudSync();
  history.replaceState({n:'home',a:[],d:history.state?.d||0},'','#home');CUR='home';home();
  if(first)ask('How to play 🎮','1. Answer questions to earn XP and level up.<br>2. If you miss one, a picture lesson helps you learn.<br>3. Questions get harder as you do well!',[["Let's play!"]])}
-function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return CLOUD?authScreen():Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();
- const w=weakest()[0],n=S.day&&S.day.d==ymd(0)?S.day.n:0,pct=Math.min(100,n*10);
- app.innerHTML=`<div class="hero"><h1>${S.placed?`Hi ${S.name}! Ready to play?`:`Welcome ${S.name}!`}</h1></div>
- <div class="card goal"><div class="ring" style="--p:${pct}" role="img" aria-label="${n} of 10 questions today"><b>${Math.min(n,10)}/10</b></div><div><b>Today's goal</b><br>${n>=10?'🎉 Goal reached!':'Answer 10 questions'}<br><span class="pill">🔥 ${streakNow()} day streak</span> <span class="pill coin">🪙 ${S.coins||0}</span></div></div>
- <div class="card"><div class="row between"><b>Daily quests</b><button class="iconbtn" onclick="nav('rewards')">View</button></div>
- ${getDaily().quests.slice(0,2).map(q=>`<div class="daily-card ${q.have>=q.need?'done':''}"><span>${q.have>=q.need?'✅':'🎯'}</span><div style="flex:1"><b>${q.t}</b><br><small>${Math.min(q.have,q.need)}/${q.need} · 🪙 ${q.reward}</small></div></div>`).join('')}</div>
- <button class="cta" onclick="${S.placed?"start('practice')":"start('place')"}"><span class="big" style="font-size:2.6rem">${S.placed?T[w].e:'🚀'}</span><span><b style="font-size:1.4rem">${S.placed?'Continue: '+T[w].n:'Start Explorer Quest'}</b><br>${S.placed?'A mission picked just for you':`${AV().length*2} quick questions to find your strengths`}</span></button>
- <div class="sg"><button class="scard" onclick="nav('learn')"><span class="big">📚</span><b>My skills</b></button><button class="scard" onclick="nav('mathlab')"><span class="big">🧮</span><b>Math Lab</b></button>
- <button class="scard" onclick="nav('lab')"><span class="big">🔬</span><b>Science Lab</b></button><button class="scard" onclick="nav('rewards')"><span class="big">🏅</span><b>Badges · 🪙 ${S.coins||0}</b></button></div>`}
 function fun(){app.innerHTML=`<h2>🎲 Fun Zone</h2><div class="sg">
 <button class="scard" onclick="nav('mathlab')"><span class="big">🧮</span><b>Math Lab</b><small>Lessons & challenges</small></button>
 <button class="scard" onclick="nav('lab')"><span class="big">🔬</span><b>Science Lab</b><small>Real-world experiments</small></button>
@@ -1276,7 +1377,8 @@ function setSync(s){SYNC={s,t:Date.now()};if(s=='ok')try{localStorage.setItem('l
 function wsList(){const w=[],g=[];AV().forEach(k=>{const t=status(k);if(t=='weak')w.push(k);if(t=='strong')g.push(k)});return{w,g}}
 function cloudSync(){if(!SB||!USER||!P.cur)return;clearTimeout(syncT);setSync('busy');syncT=setTimeout(pushRemote,700)}
 async function pushRemote(){if(!SB||!USER||!S.name)return;const{w,g}=wsList();
- const{error}=await SB.from('profiles').upsert({id:USER.id,nickname:S.name,avatar:S.av,grade:S.grade,xp:S.xp,strengths:g,weaknesses:w,progress:S,updated_at:new Date().toISOString()});
+ const row={id:USER.id,nickname:S.name,avatar:S.av,grade:S.grade,xp:S.xp,strengths:g,weaknesses:w,progress:S,show_board:S.board!==false,updated_at:new Date().toISOString()};
+ let{error}=await SB.from('profiles').upsert(row);if(error&&/show_board/.test(error.message||'')){delete row.show_board;({error}=await SB.from('profiles').upsert(row))}
  setSync(error?'err':'ok');if(error&&!pushRemote.w){pushRemote.w=1;toast('Could not save to your account yet. We will try again.')}}
 async function saveNow(){await pushRemote();toast(SYNC.s=='ok'?'✅ Saved to your account':'Could not save. Check your internet.')}
 function logResult(mode,right,total){if(SB&&USER)SB.from('game_results').insert({mode,correct:right,total}).then(()=>{},()=>{})}
@@ -1317,6 +1419,7 @@ function recoverScreen(){app.innerHTML=`<span class="nc" hidden></span><div clas
 async function doRecover(e){e.preventDefault();const pw=$('pw').value;if(pw.length<6){$('aerr').textContent='Your password needs at least 6 characters.';return}
  const{error}=await SB.auth.updateUser({password:pw});if(error){$('aerr').textContent=nice(error.message);return}await loadRemote();history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home();toast('✅ Password changed')}
 async function logout(){if(await ask('Log out?',USER?'Your progress is saved to your account.':'Your progress stays on this device.',[['Log out'],['Stay logged in','ghost']])!==0)return;
+ if(G&&G.active)savePaused();
  if(SB&&USER){clearTimeout(syncT);await pushRemote();try{await SB.auth.signOut()}catch(e){}USER=null;P={cur:null,list:{}};S=fresh()}else{save();P.cur=null;S=fresh()}
  persist();SYNC={s:'off'};history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home()}
 function tab(n){history.replaceState({n,a:[],d:history.state?.d||0},'','#'+n);draw({n,a:[]})}
@@ -1382,16 +1485,11 @@ function frogSfx(ev){
   else if(ev==='stay')sfx('stay');
 }
 
-const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>mathLab(),rewards:()=>rewards()};
-const TAB={home:'home',learn:'learn',skills:'learn',fun:'fun',scientists:'fun',scPage:'fun',sudoku:'fun',lab:'fun',mathlab:'learn',rewards:'fun',progress:'progress',report:'progress',me:'me',setup:'me',grown:'me'};
+const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>mathLab(),rewards:()=>rewards(),board:()=>board()};
+const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',mathlab:'mathlab',lab:'lab',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',rewards:'rewards',board:'board',progress:'progress',report:'progress',me:'me',setup:'me',grown:'grown'};
 function nav(n,...a){const d=(history.state?.d||0)+1;history.pushState({n,a,d},'','#'+n+(a.length?'/'+a.join('/'):''));draw({n,a})}
-function draw(s){CUR=s.n;(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
+function draw(s){if(G&&G.active&&G.queue&&G.i<G.queue.length){savePaused();toast('Game paused. Resume it from Home.')}CUR=s.n;(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
 function back(){history.state&&history.state.d>0?history.back():nav('home')}
-function afterRender(){const on=!!P.cur&&!app.querySelector('.nc');$('tabs').hidden=!on;$('top').hidden=!on;document.body.classList.toggle('hasnav',on);
- if(on){const d=history.state&&history.state.d>0,sy=SYNC.s;
-  $('top').innerHTML=`<div class="topin">${d?'<button class="iconbtn" onclick="back()" aria-label="Go back">← Back</button>':''}<button class="who" onclick="nav('me')" aria-label="Open my profile and settings"><span style="font-size:1.5rem">${S.av}</span><b>${S.name}</b><span class="pill">Lv ${Math.floor(S.xp/100)+1}</span><span class="pill coin">🪙 ${S.coins||0}</span><span class="bar" style="flex:1;min-width:40px"><i style="width:${S.xp%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span></button>${CLOUD?`<span id="sync" class="sync ${sy}" role="status">${sy=='ok'?'☁️ Saved':sy=='busy'?'☁️ Saving…':sy=='err'?'⚠️ Not saved':''}</span>`:''}<button class="iconbtn" onclick="logout()">Log out</button></div>`;
-  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.r==TAB[CUR]?'page':'false'))}
- const h=app.querySelector('h1,h2'),t=h?h.textContent:'';if(t&&t!==lastH){lastH=t;scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}}
 let pe=null;
 function pdirty(){const b=$('psave');if(b)b.disabled=!((pe.n||'').trim()&&(pe.n!==S.name||pe.a!==S.av||pe.g!==S.grade))}
 function pickAv(b,a){document.querySelectorAll('.pav').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');pe.a=a;pdirty()}
@@ -1416,16 +1514,87 @@ async function grown(){if(!await pinGate()){back();return}const sy=+localStorage
  <div class="card"><h3>Account and saving</h3><p>${USER?`Signed in as <b>${USER.email}</b>. Progress saves to your account after every game.`:'Progress is saved on this device only.'}</p><p><small>${sy?'Last saved '+new Date(sy).toLocaleString():'Not saved yet.'}</small></p>${USER?'<p style="margin-top:10px"><button class="btn teal" onclick="saveNow()">Save now</button></p>':''}</div>
  <div class="card"><h3>Progress report</h3><p>Includes skill levels, accuracy, and <b>Science Lab</b> completion with quiz scores.</p><p><button class="btn ghost" onclick="nav('report','${P.cur}')">View and print the report</button></p></div>
  <div class="card"><h3>PIN</h3><p><button class="btn ghost" onclick="localStorage.removeItem('lq_pin');toast('PIN cleared. You will make a new one next time.')">Change PIN</button></p></div>
+ <div class="card"><h3>Leaderboard</h3><label class="sw"><input type="checkbox" role="switch" ${S.board!==false?'checked':''} onchange="setBoard(this.checked)"> Show this nickname on the leaderboard</label></div>
  <div class="card"><h3>Privacy</h3><p>Nickname, buddy, grade and scores are stored in your Supabase project and protected by login. Use a nickname instead of a full name. If a child is under 13, a parent should create the account.</p></div>`}
+/* ---------- side navigation, home, pause/resume, frog pond, leaderboard ---------- */
+const SIDE=[['Play',[['home','🏠','Home']]],
+ ['Learn',[['learn','📚','My skills'],['mathlab','🧮','Math Lab'],['lab','🔬','Science Lab']]],
+ ['Explore',[['sudoku','🧩','Sudoku'],['scientists','🔭','Meet Scientists']]],
+ ['My space',[['progress','📈','My progress'],['rewards','🏅','Badges & quests'],['board','🏆','Leaderboard'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
+function renderSide(){const sd=$('side'),act=TAB[CUR]||'home',lv=Math.floor((S.xp||0)/100)+1,had=document.activeElement&&sd.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.r:null;
+ sd.innerHTML=`<div class="side-head"><div class="side-brand"><span aria-hidden="true">🐸</span> LearnQuest</div><button class="iconbtn side-x" onclick="closeSide()" aria-label="Close menu">✕</button></div>
+ <div class="side-me"><span class="sav" aria-hidden="true">${S.av}</span><div><b>${S.name}</b><br><small>${gname(S.grade)} · Level ${lv}</small></div></div>
+ <nav aria-label="Main menu">${SIDE.map(g=>`<p class="side-h">${g[0]}</p>${g[1].map(i=>`<button class="side-i" data-r="${i[0]}"${i[0]==act?' aria-current="page"':''}><span aria-hidden="true">${i[1]}</span>${i[2]}${i[0]=='rewards'?`<em>${Object.keys(S.badges||{}).length}</em>`:''}</button>`).join('')}`).join('')}</nav>
+ <button class="side-i side-out" onclick="logout()"><span aria-hidden="true">🚪</span>Log out</button>`;
+ if(had){const b=sd.querySelector(`[data-r="${had}"]`);if(b)b.focus()}}
+function openSide(){$('side').classList.add('open');$('scrim').hidden=false;const h=$('hb');if(h)h.setAttribute('aria-expanded','true');const f=$('side').querySelector('.side-i');if(f)f.focus()}
+function closeSide(silent){$('side').classList.remove('open');$('scrim').hidden=true;const h=$('hb');if(h){h.setAttribute('aria-expanded','false');if(!silent&&h.focus)h.focus()}}
+function afterRender(){const on=!!P.cur&&!app.querySelector('.nc');$('side').hidden=!on;$('top').hidden=!on;document.body.classList.toggle('hasnav',on);if(!on)closeSide(true);
+ if(on){const d=history.state&&history.state.d>0,sy=SYNC.s;
+  $('top').innerHTML=`<div class="topin"><button class="iconbtn hb" id="hb" aria-label="Open menu" aria-controls="side" aria-expanded="false" onclick="openSide()">☰ Menu</button>${d?'<button class="iconbtn" onclick="back()" aria-label="Go back">← Back</button>':''}<button class="who" onclick="nav('me')" aria-label="Open my profile and settings"><span style="font-size:1.5rem">${S.av}</span><b>${S.name}</b><span class="pill">Lv ${Math.floor((S.xp||0)/100)+1}</span><span class="pill coin">🪙 ${S.coins||0}</span><span class="bar" style="flex:1;min-width:40px"><i style="width:${(S.xp||0)%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span></button>${CLOUD?`<span id="sync" class="sync ${sy}" role="status">${sy=='ok'?'☁️ Saved':sy=='busy'?'☁️ Saving…':sy=='err'?'⚠️ Not saved':''}</span>`:''}<button class="iconbtn out" onclick="logout()">Log out</button></div>`;
+  renderSide()}
+ const h=app.querySelector('h1,h2'),t=h?h.textContent:'';if(t&&t!==lastH){lastH=t;scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}}
+/* ----- pause / resume ----- */
+function savePaused(){if(!G||!G.queue||G.i>=G.queue.length)return;
+ S.paused={mode:G.mode,topic:G.topic||null,queue:G.queue,i:G.i,right:G.right||0,stat:G.stat||{},lvlDelta:G.lvlDelta||{},frog:G.frog||0,frogN:G.frogN,frogStreak:G.frogStreak||0,frogCatch:G.frogCatch||0,at:Date.now()};
+ G.active=false;save();cloudSync()}
+function resumeGame(){const p=S.paused;if(!p||!Array.isArray(p.queue)||p.i>=p.queue.length){S.paused=null;save();return home()}
+ G=Object.assign({},p,{tries:0,hinted:0,active:true});S.paused=null;save();next()}
+async function discardPaused(){if(await ask('Start a new game?','Your paused game will be discarded.',[['Start new game'],['Keep it paused','ghost']])!==0)return;S.paused=null;save();cloudSync();start(S.placed?'practice':'place')}
+async function pause(){if($('dlg').open)return;const i=await ask('Game paused ⏸️','Save your spot and come back any time, or keep playing.',[['▶ Keep playing'],['💾 Save and exit','alt'],['🔄 Restart','ghost']]);
+ if(i==1){savePaused();toast('Game saved. Resume it from Home.');nav('home')}else if(i==2)start(G.mode,G.topic)}
+/* ----- home ----- */
+function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return CLOUD?authScreen():Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();
+ const ks=AV(),strong=ks.filter(k=>status(k)=='strong'),weak=weakest().filter(k=>status(k)=='weak'),nx=weakest()[0],xp=S.xp||0,lv=Math.floor(xp/100)+1,
+  n=S.day&&S.day.d==ymd(0)?S.day.n:0,pz=S.paused&&Array.isArray(S.paused.queue)?S.paused:null,got=BADGES.filter(b=>S.badges&&S.badges[b.k]);
+ const main=pz?`<section class="card resume" aria-labelledby="rh"><p class="eyebrow">Paused game</p><h2 id="rh" style="font-size:1.3rem">${MODE[pz.mode]||'Mission'}${pz.topic?' · '+T[pz.topic].n:''}</h2><p>Question ${pz.i+1} of ${pz.queue.length} · ${pz.right} right so far</p><div class="bar" style="margin:8px 0 14px"><i style="width:${pz.i/pz.queue.length*100}%"></i></div><div class="row"><button class="btn alt" onclick="resumeGame()">▶ Resume game</button><button class="btn ghost" onclick="discardPaused()">Start a new game</button></div></section>`
+  :`<button class="cta" onclick="start('${S.placed?'practice':'place'}')"><span class="big" style="font-size:2.6rem">▶</span><span><b style="font-size:1.4rem">Start playing</b><br>${S.placed?`A mission picked for you · focus: ${T[nx].e} ${T[nx].n}`:`Begin with the Explorer Quest (${ks.length*2} quick questions)`}</span></button>`;
+ app.innerHTML=`<section class="card pcard" aria-label="My scores"><div class="pav-big" aria-hidden="true">${S.av}</div><div class="pinfo"><h1>Hi ${S.name}!</h1><p class="sub">${gname(S.grade)} · Level ${lv}</p>
+  <div class="bar" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xp%100}"><i style="width:${xp%100}%"></i></div><small>${100-xp%100} XP to Level ${lv+1}</small></div>
+  <div class="stats"><div class="stat"><b>⭐ ${fmt(xp)}</b><small>points</small></div><div class="stat"><b>🪙 ${fmt(S.coins||0)}</b><small>coins</small></div><div class="stat"><b>🔥 ${streakNow()}</b><small>day streak</small></div><div class="stat"><b>🏅 ${got.length}/${BADGES.length}</b><small>badges</small></div></div></section>
+ ${main}
+ <div class="two"><section class="card" aria-labelledby="sh"><h3 id="sh">💪 My strengths</h3>${strong.length?`<div class="tagrow">${strong.map(k=>`<span class="tag strong">${T[k].e} ${T[k].n}</span>`).join('')}</div>`:'<p><small>Play a few missions and your strengths will show up here.</small></p>'}</section>
+ <section class="card" aria-labelledby="wh"><h3 id="wh">🌱 Let's improve</h3>${weak.length?weak.slice(0,4).map(k=>`<div class="row between" style="margin:6px 0"><span class="tag weak">${T[k].e} ${T[k].n}</span><button class="iconbtn" onclick="start('practice','${k}')">Practice</button></div>`).join(''):'<p><small>No weak spots right now. Great work!</small></p>'}</section></div>
+ <section class="card goal" aria-label="Daily goal"><div class="ring" style="--p:${Math.min(100,n*10)}" role="img" aria-label="${n} of 10 questions today"><b>${Math.min(n,10)}/10</b></div><div style="flex:1"><b>Today's goal</b><br><small>${n>=10?'🎉 Goal reached!':'Answer 10 questions'}</small>
+  ${getDaily().quests.slice(0,2).map(q=>`<div class="mini-q ${q.have>=q.need?'done':''}">${q.have>=q.need?'✅':'🎯'} ${q.t} <small>${Math.min(q.have,q.need)}/${q.need}</small></div>`).join('')}</div><button class="iconbtn" onclick="nav('rewards')">Quests</button></section>
+ <section class="card" aria-labelledby="bh"><div class="row between"><h3 id="bh">🏅 My badges</h3><button class="iconbtn" onclick="nav('rewards')">View all</button></div>${got.length?`<div class="tagrow">${got.slice(0,8).map(b=>`<span class="bdg" title="${b.t}"><span aria-hidden="true">${b.ic}</span> ${b.t}</span>`).join('')}</div>`:'<p><small>Answer 10 questions to earn your first badge.</small></p>'}</section>`}
+/* ----- frog pond ----- */
+const FROG_SVG='<svg class="frog-svg" viewBox="0 0 64 54" aria-hidden="true"><ellipse cx="32" cy="49" rx="20" ry="3.5" fill="rgba(0,0,0,.18)"/><ellipse cx="13" cy="44" rx="8" ry="4.5" fill="#43a047"/><ellipse cx="51" cy="44" rx="8" ry="4.5" fill="#43a047"/><ellipse cx="32" cy="33" rx="23" ry="15" fill="#66bb6a" stroke="#2e7d32" stroke-width="1.5"/><ellipse cx="32" cy="39" rx="14" ry="8" fill="#c5e8a5"/><circle cx="19" cy="17" r="9" fill="#66bb6a" stroke="#2e7d32" stroke-width="1.5"/><circle cx="45" cy="17" r="9" fill="#66bb6a" stroke="#2e7d32" stroke-width="1.5"/><circle cx="19" cy="16" r="6" fill="#fff"/><circle cx="45" cy="16" r="6" fill="#fff"/><circle class="pupil" cx="20" cy="17" r="3.2" fill="#1b2a1b"/><circle class="pupil" cx="44" cy="17" r="3.2" fill="#1b2a1b"/><circle cx="21" cy="15.5" r="1.1" fill="#fff"/><circle cx="45" cy="15.5" r="1.1" fill="#fff"/><circle cx="12" cy="31" r="3" fill="#ff8a9b" opacity=".55"/><circle cx="52" cy="31" r="3" fill="#ff8a9b" opacity=".55"/><path d="M24 31q8 7 16 0" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round"/></svg>';
+const fShown=n=>Math.min(n,10),fPad=(pos,n)=>pos<=0?0:Math.max(1,Math.round(pos/n*fShown(n)));
+function frogPathHTML(){const n=G.frogN||G.queue.length,pos=Math.min(G.frog||0,n),sh=fShown(n),at=fPad(pos,n),fr=`<span class="frog" id="frogChar">${FROG_SVG}</span>`;
+ const sp=[`<div class="spot shore" data-i="0"><span class="grass" aria-hidden="true">🌿</span>${at===0?fr:''}</div>`];
+ for(let i=1;i<=sh;i++)sp.push(`<div class="spot pad ${i<at?'done':''} ${i===sh?'goal':''}" data-i="${i}" style="--i:${i}"><div class="leaf" aria-hidden="true">${i===sh?'<b class="flag">🏁</b>':''}</div>${i===at?fr:''}</div>`);
+ const msg=pos>=n?'🎉 The frog made it across!':(G.frogStreak>=1?`🔥 Streak ${G.frogStreak}! Keep going to catch up!`:'Help the frog hop to the other side!');
+ return `<div class="pond" style="--fw:${sh>8?34:42}px" role="img" aria-label="Frog on lily pad ${pos} of ${n}"><div class="pond-label">🐸 Lily-pad journey · ${pos}/${n}</div><div class="pads" id="frogPads">${sp.join('')}</div><div class="frog-msg" id="frogMsg">${msg}</div></div>`}
+function frogHop(){const f=$('frogChar');if(!f||!f.parentElement)return;const n=G.frogN||G.queue.length,a=fPad(G._frogFrom||0,n),b=fPad(G.frog||0,n),sp=app.querySelectorAll('.pads .spot'),to=sp[b],fr=sp[a];if(!to)return;
+ const rp=document.createElement('i');rp.className='ripple';to.appendChild(rp);setTimeout(()=>rp.remove(),1100);
+ const reduce=ST.rm||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);if(reduce||!f.animate)return;
+ let dx=0;if(fr&&a!==b){const A=fr.getBoundingClientRect(),B=to.getBoundingClientRect();dx=(A.left+A.width/2)-(B.left+B.width/2)}
+ const h=Math.min(90,40+Math.abs(dx)*.14);
+ f.animate([{transform:`translate(${dx}px,0) scale(1,1)`},{transform:`translate(${dx*.5}px,${-h}px) scale(.9,1.14)`,offset:.45},{transform:`translate(${dx*.08}px,${-h*.25}px) scale(1,1)`,offset:.8},{transform:'translate(0,2px) scale(1.14,.84)',offset:.92},{transform:'translate(0,0) scale(1,1)'}],{duration:a===b?420:780,easing:'cubic-bezier(.33,.7,.4,1)'});
+ const lf=to.querySelector('.leaf');if(lf&&lf.animate)lf.animate([{transform:'translateY(0)'},{transform:'translateY(0)',offset:.6},{transform:'translateY(4px) scale(1.05,.9)',offset:.75},{transform:'translateY(0)'}],{duration:780})}
+function frogOops(){const f=$('frogChar');if(!f||ST.rm||!f.animate)return;f.animate([{transform:'rotate(0)'},{transform:'translateX(-3px) rotate(-7deg)'},{transform:'translateX(3px) rotate(7deg)'},{transform:'translateX(-2px) rotate(-4deg)'},{transform:'rotate(0)'}],{duration:480})}
+/* ----- leaderboard ----- */
+let BF='all';
+async function board(f){if(f)BF=f;const mine=BF=='grade';
+ const top=`<h2>🏆 Leaderboard</h2><p class="lead">See how you rank with other players. Rankings use total points (XP), so every question you answer counts!</p><div class="row" role="group" aria-label="Compare with"><button class="btn ${mine?'ghost':''}" aria-pressed="${!mine}" onclick="board('all')">All players</button><button class="btn ${mine?'':'ghost'}" aria-pressed="${mine}" onclick="board('grade')">My grade (${gname(S.grade)})</button></div><div id="lb" style="margin-top:14px" aria-live="polite">`;
+ if(!SB||!USER){app.innerHTML=top+'<div class="card"><p>Log in with an account to see the leaderboard.</p></div></div>';return}
+ app.innerHTML=top+'<p role="status">Loading…</p></div>';await pushRemote();
+ const{data,error}=await SB.rpc('leaderboard',{p_grade:mine?S.grade:null}),el=$('lb');if(!el)return;
+ if(error){el.innerHTML=`<div class="card"><p class="err">Could not load the leaderboard (${esc(error.message)}). A grown-up needs to run the latest supabase.sql.</p></div>`;return}
+ const me=data.find(x=>x.is_me),tot=data.length?data[0].total:0,medal=r=>r==1?'🥇':r==2?'🥈':r==3?'🥉':'#'+r;let h='';
+ if(me)h+=`<div class="card"><p class="eyebrow">Your rank</p><h3 style="font-size:1.8rem">${medal(me.rank)} of ${fmt(tot)} ${mine?'in '+gname(S.grade):'players'}</h3><p><small>${fmt(me.xp)} points</small></p></div>`;
+ h+=`<div class="card" style="padding:8px">${data.map((x,i)=>`${i&&x.rank-data[i-1].rank>1&&x.is_me?'<div class="lbr" aria-hidden="true">…</div>':''}<div class="lbr ${x.is_me?'me':''}"><span class="rk">${medal(x.rank)}</span><span style="font-size:1.5rem">${esc(x.avatar||'🙂')}</span><span class="nm">${x.is_me?'You ('+esc(x.nickname)+')':esc(x.nickname)}</span><span class="tag">${x.grade==null?'':gname(x.grade)}</span><b>${fmt(x.xp)}</b></div>`).join('')||'<p>No players yet.</p>'}</div>`;
+ if(tot<2)h+='<p class="lead">You are the first player so far. Invite friends to join the race!</p>';el.innerHTML=h}
+function setBoard(v){S.board=v;save();cloudSync();toast(v?'Shown on the leaderboard':'Hidden from the leaderboard')}
 async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
  history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
  addEventListener('offline',()=>toast('You are offline. Progress is saved on this device.'));addEventListener('online',()=>{if(P.cur)cloudSync()});
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e});
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
- $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.r)};
+ $('side').onclick=e=>{const b=e.target.closest('.side-i[data-r]');if(b){tab(b.dataset.r);closeSide(true)}};addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open'))closeSide()});
  if(SB){try{await authStart()}catch(e){}}
  draw({n:'home',a:[]})}
-async function pause(){if($('dlg').open)return;const i=await ask('Paused ⏸️','Take a break! Your answers so far are saved.',[['▶ Resume'],['🔄 Restart','alt'],['Leave game','ghost']]);if(i==1)start(G.mode,G.topic);else if(i==2)nav('home')}
 function hint(){const o=[...app.querySelectorAll('.opt')].filter(b=>!b.disabled&&b.textContent!==G.q.ans);if(o.length<2||G.hinted)return toast('No more hints for this question.');
  G.hinted=1;G.tries++;shuf(o).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add('no');b.textContent='✗ '+b.textContent});toast('💡 Two wrong answers are crossed out!')}
 function skip(){G.i++;next()}
