@@ -232,42 +232,122 @@ html.rm .pond::before,html.rm .spot.pad,html.rm .frog-svg,html.rm .pupil{animati
 .ripple{position:absolute;bottom:2px;left:50%;width:22px;height:8px;margin-left:-11px;border-radius:50%;border:2px solid rgba(255,255,255,.85);animation:ripple 1s ease-out forwards;pointer-events:none}@keyframes ripple{to{transform:scale(3.4,2.4);opacity:0}}
 .frog-msg{position:relative;text-align:center;font-size:.85rem;font-weight:600;color:#06384a;margin-top:2px;min-height:1.2em}
 .clips{font-size:1.4rem;line-height:1.7;text-align:left}
-/* My Universe */
+/* My Universe — 3D Space & Voice Buddy */
 .uhub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
-.uprev svg,.hfront{width:100%;height:auto;border-radius:14px;display:block}.uprev.big{max-width:420px;margin:0 auto 10px}
+.uprev{perspective:900px}
+.uprev svg,.hfront{width:100%;height:auto;border-radius:16px;display:block;box-shadow:0 14px 32px rgba(20,20,19,.16);transition:transform .35s ease}
+.uprev:hover .hfront{transform:rotateX(4deg) rotateY(-5deg) translateY(-2px)}
+.uprev.big{max-width:440px;margin:0 auto 12px}
 @media(max-width:700px){.uhub{grid-template-columns:1fr}}
 .colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
-.colit{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.colit{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s,border-color .15s}
+.colit:hover{transform:translateY(-2px);border-color:var(--ink)}
 .colit .svg{width:56px;height:56px;display:block;filter:grayscale(1) opacity(.45)}.colit.got .svg{filter:none}
 .colit .svg svg,.ti svg,.sp svg,.ia svg{width:100%;height:100%;display:block}
-.uview{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:#cfe9f7;width:100%}
-.ustage{position:absolute;left:0;top:0;transform-origin:0 0;width:1440px;height:300px}.ustage.single{width:360px}
-.room{position:absolute;top:0;width:360px;height:300px;overflow:hidden}
-.room .floor{position:absolute;left:0;right:0;top:200px;bottom:0;box-shadow:inset 0 8px 10px rgba(0,0,0,.18)}
-.room .base{position:absolute;left:0;right:0;top:194px;height:8px;background:rgba(0,0,0,.18)}
-.room .dwy{position:absolute;left:0;top:70px;width:16px;height:130px;background:linear-gradient(90deg,rgba(0,0,0,.32),transparent);border-radius:0 40px 0 0}
-.room .exitd{position:absolute;left:4px;top:128px;font-size:46px;opacity:.55;font-style:normal}
-.room .rname{position:absolute;right:8px;top:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.78);color:#141413;border-radius:999px;padding:1px 10px;z-index:900}
-.sunb{position:absolute;right:30px;top:20px;width:48px;height:48px;border-radius:50%;background:radial-gradient(#fff6b0,#ffd54a)}
-.cld{position:absolute;font-style:normal;font-size:40px;opacity:.9}.c1{left:40px;top:30px}.c2{left:190px;top:60px}
-.it{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;line-height:1;transform-origin:50% 100%}
-.it .em{display:block;text-align:center;font-size:calc(var(--s)*.82);line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.it .svg{display:block;width:100%;height:100%}.it svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.it.sel{outline:3px dashed var(--blue);outline-offset:3px;border-radius:8px}.it:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.edit .it{touch-action:none;cursor:grab}
-.me{position:absolute;top:214px;width:48px;height:60px;z-index:272;font-size:44px;line-height:1;text-align:center;pointer-events:none}
-.me span{display:inline-block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}.me.walk span{animation:wbob .32s ease-in-out infinite}@keyframes wbob{50%{transform:translateY(-5px)}}
-.walkpad{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}.wmid{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.wbtn{min-width:72px;font-size:1.6rem;touch-action:manipulation;user-select:none}
+/* Voice Buddy Dock */
+.vbar{background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:14px 16px;margin:12px 0 16px;box-shadow:0 8px 24px rgba(217,119,87,.14)}
+.vbar.listening{border-color:#d9381e;box-shadow:0 0 0 4px rgba(217,56,30,.14),0 10px 28px rgba(217,56,30,.18)}
+.vbar-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.vmic{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px 22px;border-radius:999px;border:0;font:inherit;font-weight:700;font-size:1.05rem;background:var(--acc);color:#141413;cursor:pointer;box-shadow:0 4px 12px rgba(217,119,87,.35);transition:transform .12s,background .2s}
+.vmic:hover{transform:translateY(-1px)}.vmic:active{transform:scale(.97)}
+.vmic.on{background:#d9381e;color:#fff;animation:vpulse 1.3s ease-in-out infinite}
+@keyframes vpulse{0%,100%{box-shadow:0 0 0 0 rgba(217,56,30,.45)}60%{box-shadow:0 0 0 12px rgba(217,56,30,0)}}
+.vbar-meta{flex:1;min-width:190px}
+.vbar-title{font-family:Lora,Georgia,serif;font-weight:600;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vstatus{font-size:.82rem;font-weight:600;color:var(--mute)}
+.vbar.listening .vstatus{color:#c0392b}
+.vwave{display:none;gap:3px;align-items:center;height:18px;margin-left:4px}.vbar.listening .vwave{display:inline-flex}
+.vwave i{display:block;width:3px;height:6px;border-radius:3px;background:#d9381e;animation:vwv .7s ease-in-out infinite}
+.vwave i:nth-child(2){animation-delay:.12s}.vwave i:nth-child(3){animation-delay:.24s}.vwave i:nth-child(4){animation-delay:.36s}
+@keyframes vwv{0%,100%{height:5px}50%{height:18px}}
+.vbubble{margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:.94rem;line-height:1.45}
+.vbubble .vheard{font-size:.84rem;color:var(--mute);margin-bottom:3px}
+.vbubble .vreply{font-weight:600;color:var(--ink)}
+.vconfirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:14px;background:#fff3d6;color:#141413;border:1px solid #e6c678}
+.vconfirm p{flex:1;min-width:180px;font-weight:600;font-size:.95rem}
+.vchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.vchip{font:inherit;font-size:.82rem;font-weight:600;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;transition:background .15s,border-color .15s}
+.vchip:hover{background:var(--card);border-color:var(--ink)}
+.vtype{display:flex;gap:8px;margin-top:10px}
+.vtype input{min-height:42px;padding:8px 14px;font-size:.92rem;border-radius:999px}
+.vtype button{min-height:42px;padding:6px 18px}
+.vtoggles{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.vtog{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.vtog.on{background:#dbe8cf;color:#1f3a14;border-color:var(--green)}
+/* 3D Interactive House Space */
+.u3d-shell{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 25%,#d8eefc 0%,#a7d4f2 55%,#7fb3db 100%);width:100%;aspect-ratio:16/10;min-height:290px;max-height:460px;perspective:960px;perspective-origin:50% 48%;touch-action:none;user-select:none;box-shadow:0 14px 34px rgba(20,20,19,.14)}
+.u3d-shell.night{background:radial-gradient(ellipse at 50% 20%,#1b2548 0%,#0f1630 65%,#090d1e 100%)}
+.u3d-shell.garden-day{background:linear-gradient(180deg,#7bc4f2 0%,#bfe6fb 55%,#daf3ff 100%)}
+.u3d-shell.garden-night{background:linear-gradient(180deg,#0c1433 0%,#1d2b57 58%,#273666 100%)}
+.u3d-hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:25;pointer-events:none}
+.u3d-hud>*{pointer-events:auto}
+.u3d-pill{background:rgba(255,255,255,.88);color:#141413;border:1px solid rgba(20,20,19,.12);border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:700;backdrop-filter:blur(6px);display:inline-flex;align-items:center;gap:6px}
+.u3d-cap{text-align:center;font-size:.8rem;color:var(--mute);margin:6px 0 2px}
+.u3d-scale{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:scale(var(--u3sc,1))}
+.u3d-cam{position:relative;width:0;height:0;transform-style:preserve-3d;transition:transform .22s cubic-bezier(.22,.61,.36,1)}
+.u3d-cam.dragging{transition:none}
+.u3d-room{position:absolute;left:-270px;top:-160px;width:540px;height:320px;transform-style:preserve-3d}
+.u3d-face{position:absolute;backface-visibility:hidden}
+.u3d-back{left:0;top:0;width:540px;height:320px;transform:translateZ(-130px);box-shadow:inset 32px 0 44px rgba(0,0,0,.15),inset -32px 0 44px rgba(0,0,0,.15),inset 0 22px 34px rgba(0,0,0,.12);overflow:hidden}
+.u3d-back::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(0,0,0,.22));border-top:2px solid rgba(255,255,255,.45)}
+.u3d-room.is-garden .u3d-back{box-shadow:none}
+.u3d-room.is-garden .u3d-back::after{display:none}
+.u3d-left{left:0;top:0;width:260px;height:320px;transform-origin:left center;transform:translateZ(-130px) rotateY(-90deg);filter:brightness(.9);box-shadow:inset -24px 0 36px rgba(0,0,0,.16),inset 0 -14px 0 rgba(0,0,0,.18);overflow:hidden}
+.u3d-right{right:0;top:0;width:260px;height:320px;transform-origin:right center;transform:translateZ(-130px) rotateY(90deg);filter:brightness(.86);box-shadow:inset 24px 0 36px rgba(0,0,0,.18),inset 0 -14px 0 rgba(0,0,0,.18);overflow:hidden}
+.u3d-floor{left:0;top:320px;width:540px;height:260px;transform-origin:center top;transform:translateZ(-130px) rotateX(90deg);box-shadow:inset 0 26px 40px rgba(0,0,0,.22),inset 24px 0 32px rgba(0,0,0,.1),inset -24px 0 32px rgba(0,0,0,.1)}
+.u3d-ceil{left:0;bottom:320px;width:540px;height:260px;transform-origin:center bottom;transform:translateZ(-130px) rotateX(-90deg);background:radial-gradient(ellipse at 50% 50%,#fffaf0 0%,#ece4d5 72%,#d7ccb8 100%);box-shadow:inset 0 -18px 34px rgba(0,0,0,.12)}
+.u3d-shell.night .u3d-ceil{background:radial-gradient(ellipse at 50% 50%,#4f4330 0%,#26283b 70%,#171a2b 100%)}
+.u3d-shell.night .u3d-back,.u3d-shell.night .u3d-left,.u3d-shell.night .u3d-right,.u3d-shell.night .u3d-floor{filter:brightness(.68) saturate(1.1)}
+.u3d-lamp{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0%,#ffe394 42%,rgba(255,227,148,0) 74%);pointer-events:none}
+.u3d-shell.night .u3d-lamp{width:160px;height:160px;margin:-80px 0 0 -80px;background:radial-gradient(circle,#fff8c9 0%,rgba(255,215,120,.55) 38%,rgba(255,215,120,0) 74%)}
+/* 3D Doorways & Garden Scenery */
+.u3d-portal{position:absolute;bottom:14px;width:92px;height:168px;border-radius:46px 46px 0 0;border:4px solid rgba(90,62,36,.55);background:linear-gradient(180deg,rgba(20,20,19,.35),rgba(20,20,19,.62));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:6px;text-align:center;box-shadow:inset 0 8px 18px rgba(0,0,0,.35)}
+.u3d-portal:hover{background:linear-gradient(180deg,rgba(217,119,87,.55),rgba(20,20,19,.72))}
+.u3d-left .u3d-portal{left:72px}.u3d-right .u3d-portal{right:72px}
+.u3d-fdoor{position:absolute;left:74px;bottom:14px;width:88px;height:164px;border-radius:10px 10px 0 0;border:4px solid rgba(30,20,10,.5);box-shadow:inset 0 0 0 6px rgba(255,255,255,.14);display:flex;align-items:center;justify-content:flex-end;padding-right:14px}
+.u3d-fdoor::after{content:"";width:12px;height:12px;border-radius:50%;background:#ffd54a;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.u3d-fence{position:absolute;left:0;right:0;bottom:0;height:66px;background:repeating-linear-gradient(90deg,#fffaf2 0 18px,transparent 18px 26px);opacity:.92;filter:drop-shadow(0 -2px 3px rgba(0,0,0,.15))}
+.u3d-fence::before{content:"";position:absolute;left:0;right:0;top:16px;height:8px;background:#f3e9d8;box-shadow:0 24px 0 #f3e9d8}
+.u3d-hedge{position:absolute;left:0;right:0;bottom:0;height:78px;background:radial-gradient(circle at 20px 34px,#5aa84f 28px,transparent 29px),radial-gradient(circle at 64px 28px,#4c9643 32px,transparent 33px),radial-gradient(circle at 112px 34px,#65b558 30px,transparent 31px),radial-gradient(circle at 164px 28px,#4c9643 32px,transparent 33px),radial-gradient(circle at 218px 34px,#5aa84f 30px,transparent 31px),linear-gradient(180deg,transparent 28px,#3d7d35 28px)}
+.u3d-sun{position:absolute;right:46px;top:24px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0%,#ffd54a 65%,rgba(255,213,74,0) 100%);box-shadow:0 0 36px rgba(255,213,74,.7)}
+.u3d-moon{position:absolute;right:52px;top:26px;font-size:44px;filter:drop-shadow(0 0 14px rgba(255,244,179,.8))}
+.u3d-stars{position:absolute;inset:0;background:radial-gradient(#fff 1.5px,transparent 2px) 12px 18px/72px 54px,radial-gradient(#ffe9a8 1.2px,transparent 2px) 44px 36px/86px 64px;opacity:.85}
+.u3d-cld{position:absolute;font-size:44px;opacity:.9;animation:cld3d 18s ease-in-out infinite alternate}
+.u3d-cld.c1{left:36px;top:28px}.u3d-cld.c2{left:210px;top:52px;font-size:34px;animation-delay:-7s}
+@keyframes cld3d{from{transform:translateX(-12px)}to{transform:translateX(22px)}}
+/* 3D Items & Avatar */
+.it3d{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;line-height:1;transform-style:preserve-3d;transform-origin:50% 100%;transition:filter .15s}
+.it3d-body{display:block;width:100%;height:100%;transform-origin:50% 100%;transition:transform .2s ease}
+.it3d .em{display:block;text-align:center;font-size:calc(var(--s)*.84);line-height:1;filter:drop-shadow(0 5px 5px rgba(0,0,0,.28))}
+.it3d .svg{display:block;width:100%;height:100%}.it3d svg{width:100%;height:100%;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,.28))}
+.it3d-sh{position:absolute;left:12%;right:12%;bottom:-4px;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 72%);transform:rotateX(90deg);pointer-events:none}
+.it3d.is-rug{transform-origin:50% 50%}.it3d.is-rug .it3d-sh{display:none}
+.it3d.is-wall .it3d-sh{display:none}.it3d.is-wall .em,.it3d.is-wall svg{filter:drop-shadow(0 3px 4px rgba(0,0,0,.24))}
+.it3d.sel .it3d-body{filter:drop-shadow(0 0 10px rgba(106,155,204,.95))}
+.it3d.sel::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-6px;height:26px;border-radius:50%;border:3px dashed #2f6db5;background:rgba(106,155,204,.22);transform:rotateX(90deg);pointer-events:none}
+.it3d.is-wall.sel::after{inset:-4px;height:auto;border-radius:10px;transform:none}
+.u3d-shell.edit .it3d{cursor:grab}
+.me3d{position:absolute;width:62px;height:74px;font-size:52px;line-height:1;text-align:center;pointer-events:none;transform-style:preserve-3d;transform-origin:50% 100%}
+.me3d-sp{display:inline-block;filter:drop-shadow(0 5px 4px rgba(0,0,0,.32))}.me3d.walk .me3d-sp{animation:wbob .32s ease-in-out infinite}@keyframes wbob{50%{transform:translateY(-7px)}}
+.me3d-sh{position:absolute;left:10px;right:10px;bottom:-4px;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.36),transparent 72%);transform:rotateX(90deg)}
+/* 3D Camera & Room Controls */
+.u3d-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
+.u3d-bar .iconbtn{min-height:40px;padding:4px 12px;font-size:.86rem}
+.u3d-bar .iconbtn.on{background:var(--acc);color:#141413;border-color:var(--acc)}
+.walkpad{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0}.wmid{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.wbtn{min-width:68px;font-size:1.5rem;touch-action:manipulation;user-select:none}
 .infocard{display:flex;gap:14px;align-items:center}.ia{width:84px;height:84px;flex:none;background:var(--soft);border-radius:14px;display:grid;place-items:center}.ia .svg{width:70px;height:70px}.ia .em{font-size:56px}
 .price{display:inline-block;background:#fff3c4;color:#5a4300;border-radius:999px;padding:0 10px;font-weight:700}
 .tour{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.tourit{display:flex;gap:10px;align-items:center;font:inherit;color:var(--ink);text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer}
 .ti{width:44px;height:44px;flex:none;display:grid;place-items:center}.ti .svg{width:40px;height:40px}.ti .em{font-size:32px}
-.invgrid,.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.invgrid,.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
 .invit{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}.invit:disabled{opacity:.4}.invit em{font-style:normal;font-size:.75rem;color:var(--mute)}
 .shopit{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.shopit.got{background:var(--soft)}
 .sp{width:84px;height:84px;display:grid;place-items:center}.sp .svg{width:78px;height:78px}.sp .em{font-size:58px}
 .swgrid{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:58px;height:58px;border-radius:12px;border:2px solid var(--line);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:0}.swatch.on{border:3px solid var(--ink)}.swatch.ro{cursor:default}
 .swatch small{background:rgba(255,255,255,.9);color:#141413;border-radius:6px;padding:0 4px;font-size:.7rem;margin-bottom:2px}
+.vhelp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.vhelp-card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px}
+.vhelp-card h4{margin:0 0 6px;font-size:.92rem}.vhelp-card ul{margin:0;padding-left:18px;font-size:.86rem}.vhelp-card li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -1463,7 +1543,7 @@ function players(){const ids=Object.keys(P.list);
  <p class="center"><small><a href="#" onclick="nav('grown');return false" style="color:inherit">Grown-ups</a></small></p>`}
 /* ---------- Supabase accounts ---------- */
 const SB_URL='https://svkergbiagsjlichweag.supabase.co',SB_KEY='sb_publishable_v7KO2rbelNv0Yybu5nwV4g_OMMpWCh9';   // Paste your Supabase Project URL and anon (public) key here. Never use the service_role key.
-const CLOUD=!!(SB_URL&&SB_KEY),APP_VER='v4.6 (frog hop sound effects)';
+const CLOUD=!!(SB_URL&&SB_KEY),APP_VER='v5.0 (3D My Universe & Voice Buddy)';
 const HINT='<p class="err" role="status">Cloud accounts are off: no Supabase URL or key was found in this index.html.</p>';
 async function diag(){const set=(ok,t)=>{const e=$('diag');if(e){e.textContent=t;e.className='diag '+(ok?'okc':'badc')}};
  if(!SB_URL||!SB_KEY)return set(0,'Setup needed: no Supabase URL or key found in index.html.');
@@ -1595,7 +1675,7 @@ function frogSfx(ev){
 const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>mathLab(),rewards:()=>rewards(),board:()=>board(),universe:()=>universe(),uwalk:()=>uWalk(),uedit:()=>uEdit(),ushop:c=>uShop(c),uvisit:()=>uVisit(),uview:id=>uView(id)};
 const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',mathlab:'mathlab',lab:'lab',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',rewards:'rewards',board:'board',progress:'progress',report:'progress',me:'me',setup:'me',grown:'grown',universe:'universe',uwalk:'universe',uedit:'universe',ushop:'universe',uvisit:'universe',uview:'universe'};
 function nav(n,...a){const d=(history.state?.d||0)+1;history.pushState({n,a,d},'','#'+n+(a.length?'/'+a.join('/'):''));draw({n,a})}
-function draw(s){if(G&&G.active&&G.queue&&G.i<G.queue.length){savePaused();toast('Game paused. Resume it from Home.')}CUR=s.n;(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
+function draw(s){if(G&&G.active&&G.queue&&G.i<G.queue.length){savePaused();toast('Game paused. Resume it from Home.')}if(TAB[s.n]!=='universe'&&typeof uvStopAll==='function')uvStopAll();CUR=s.n;(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
 function back(){history.state&&history.state.d>0?history.back():nav('home')}
 let pe=null;
 function pdirty(){const b=$('psave');if(b)b.disabled=!((pe.n||'').trim()&&(pe.n!==S.name||pe.a!==S.av||pe.g!==S.grade))}
@@ -1754,130 +1834,559 @@ const hName=(h,o)=>(h.name&&String(h.name).replace(/[<>&"'`]/g,'').slice(0,22))|
 const ctLabel=c=>(UCATS.find(x=>x[0]==c)||[0,'Item'])[1];
 const artHTML=it=>it.a?`<span class="svg">${FIG[it.a]()}</span>`:`<span class="em">${it.e}</span>`;
 const wallBG=id=>{const p=PN[id]||PN['w-cream'];return p.bg.includes('(')?p.bg:p.c},floorBG=id=>(PN[id]||PN['f-wood']).bg;
-const itemHTML=(p,mode)=>{const it=IT[p.k];if(!it)return'';const s=Math.round(it.s*(p.z||1)),x=Math.max(-40,Math.min(380,+p.x||0)),y=Math.max(-20,Math.min(300,+p.y||0));
- return `<button class="it${UW&&UW.sel===p.i?' sel':''}" data-i="${esc(p.i)}" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;--s:${s}px;z-index:${Math.round(y+s)}${p.f?';transform:scaleX(-1)':''}" aria-label="${esc(it.n)}, ${it.p} coins" onclick="uTap('${esc(p.i)}')"${mode=='edit'?` onpointerdown="uDown(event,'${esc(p.i)}')"`:''}>${artHTML(it)}</button>`};
-function roomHTML(ri,h,mode){const R_=ROOMS[ri],gar=R_.id=='garden',left=mode=='edit'?0:ri*360;
- const wall=gar?'linear-gradient(180deg,#8fd0f5,#d7f0ff)':wallBG(h.walls[R_.id]);
- return `<div class="room r-${R_.id}" data-r="${ri}" style="left:${left}px;background:${wall}"><div class="floor" style="background:${floorBG(h.floors[R_.id])}"></div>${gar?'<i class="sunb"></i><i class="cld c1">☁️</i><i class="cld c2">☁️</i>':'<i class="base"></i>'}${ri>0?'<i class="dwy"></i>':'<i class="exitd">🚪</i>'}<span class="rname" aria-hidden="true">${R_.e} ${R_.n}</span>${h.placed.filter(p=>p.r===ri).map(p=>itemHTML(p,mode)).join('')}</div>`}
+/* --- 3D room & item rendering --- */
+const u3dDepth=(p,it)=>{if(p.d!=null&&!isNaN(+p.d))return Math.max(-96,Math.min(86,+p.d));
+ return Math.round(Math.max(-85,Math.min(72,(((+p.y||200)+it.s-255)/45)*68-12)))};
+const u3dItemHTML=(p,mode)=>{const it=IT[p.k];if(!it)return'';
+ const s=Math.round(it.s*(p.z||1)*1.16),x3=Math.round(Math.max(46,Math.min(494,((+p.x||0)/360)*420+60)));
+ const isWall=it.k==='w',isRug=it.id==='rug',sel=UW&&UW.sel===p.i?' sel':'';
+ const handlers=`onclick="uTap('${esc(p.i)}')"${mode==='edit'?` onpointerdown="uDown(event,'${esc(p.i)}')"`:''}`;
+ if(isWall){const y3=Math.round(Math.max(26,Math.min(206,((+p.y||44)/300)*230+18)));
+  return `<button class="it3d is-wall${sel}" data-i="${esc(p.i)}" style="width:${s}px;height:${s}px;--s:${s}px;transform:translate3d(${x3-s/2}px,${y3}px,-124px);z-index:120" aria-label="${esc(it.n)}, ${it.p} coins" ${handlers}><span class="it3d-body" style="${p.f?'transform:scaleX(-1)':''}">${artHTML(it)}</span></button>`}
+ const d3=u3dDepth(p,it);
+ if(isRug){const rw=Math.round(s*1.25),rh=Math.round(s*0.75);
+  return `<button class="it3d is-rug${sel}" data-i="${esc(p.i)}" style="width:${rw}px;height:${rh}px;--s:${s}px;transform:translate3d(${x3-rw/2}px,${318-rh/2}px,${d3}px) rotateX(90deg);z-index:130" aria-label="${esc(it.n)}, ${it.p} coins" ${handlers}><span class="it3d-body">${artHTML(it)}</span></button>`}
+ const flip=p.f?' scaleX(-1)':'';
+ return `<button class="it3d${sel}" data-i="${esc(p.i)}" style="width:${s}px;height:${s}px;--s:${s}px;transform:translate3d(${x3-s/2}px,${319-s}px,${d3}px);z-index:${Math.round(d3+300)}" aria-label="${esc(it.n)}, ${it.p} coins" ${handlers}><span class="it3d-sh" aria-hidden="true"></span><span class="it3d-body" style="transform:rotateY(calc(var(--u3yaw,0deg) * -0.42))${flip}">${artHTML(it)}</span></button>`};
+function u3dRoomHTML(ri,h,mode){const R_=ROOMS[ri],gar=R_.id==='garden',night=!!(UW&&UW.night);
+ const wall=gar?(night?'linear-gradient(180deg,#0c1433,#1e2e5c)':'linear-gradient(180deg,#7ec8f4,#d7f0ff)'):wallBG(h.walls[R_.id]);
+ const fl=floorBG(h.floors[R_.id]),doorC=(PN[h.door]||PN['d-brown']).c;
+ const goRoom=idx=>mode==='edit'?`uRoomTab(${idx})`:`uSetRoom(${idx})`;
+ const leftPortal=ri>0?`<button class="u3d-portal" onclick="${goRoom(ri-1)}" aria-label="Go to ${ROOMS[ri-1].n}"><span>${ROOMS[ri-1].e}</span><span>← ${ROOMS[ri-1].n}</span></button>`:`<div class="u3d-fdoor" style="background:${doorC}" aria-hidden="true"></div>`;
+ const rightPortal=ri<3?`<button class="u3d-portal" onclick="${goRoom(ri+1)}" aria-label="Go to ${ROOMS[ri+1].n}"><span>${ROOMS[ri+1].e}</span><span>${ROOMS[ri+1].n} →</span></button>`:'';
+ const garSky=night?'<div class="u3d-stars"></div><div class="u3d-moon" aria-hidden="true">🌙</div>':'<div class="u3d-sun" aria-hidden="true"></div><i class="u3d-cld c1" aria-hidden="true">☁️</i><i class="u3d-cld c2" aria-hidden="true">☁️</i>';
+ const backInner=gar?`${garSky}<div class="u3d-fence" aria-hidden="true"></div>`:'';
+ const leftFace=gar?`<div class="u3d-face u3d-left" style="background:transparent"><div class="u3d-hedge"></div>${leftPortal}</div>`:`<div class="u3d-face u3d-left" style="background:${wall}">${leftPortal}</div>`;
+ const rightFace=gar?`<div class="u3d-face u3d-right" style="background:transparent"><div class="u3d-hedge"></div></div>`:`<div class="u3d-face u3d-right" style="background:${wall}">${rightPortal}</div>`;
+ const ceilFace=gar?'':`<div class="u3d-face u3d-ceil"><div class="u3d-lamp" aria-hidden="true"></div></div>`;
+ const items=h.placed.filter(p=>p.r===ri).map(p=>u3dItemHTML(p,mode)).join('');
+ const av=mode!=='edit'?`<div class="me3d" id="uavatar" aria-hidden="true" style="transform:translate3d(${(UW?UW.ax:110)-31}px,245px,${UW?UW.az:35}px);z-index:${Math.round((UW?UW.az:35)+302)}"><div class="me3d-sh"></div><span class="me3d-sp">${S.av}</span></div>`:'';
+ return `<div class="u3d-room${gar?' is-garden':''}" id="u3droom" data-r="${ri}"><div class="u3d-face u3d-back" style="background:${wall}">${backInner}</div>${leftFace}${rightFace}<div class="u3d-face u3d-floor" style="background:${fl}"></div>${ceilFace}${items}${av}</div>`}
 function houseFront(h){const roof=PN[h.roof].c,door=PN[h.door].c,wb=PN[h.walls.living]&&!PN[h.walls.living].bg.includes('(')?PN[h.walls.living].c:'#f6efe2';
- return `<svg viewBox="0 0 360 250" class="hfront" role="img" aria-label="The front of the house"><defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient></defs><rect width="360" height="250" fill="url(#hsky)"/><circle cx="312" cy="44" r="24" fill="#ffd966"/><ellipse cx="86" cy="46" rx="32" ry="10" fill="#fff" opacity=".9"/><ellipse cx="130" cy="58" rx="22" ry="8" fill="#fff" opacity=".8"/><rect y="200" width="360" height="50" fill="#8bc86a"/><rect x="236" y="40" width="24" height="46" fill="#a0522d" stroke="#2b2b2b" stroke-width="2"/><rect x="70" y="100" width="220" height="110" fill="${wb}" stroke="#2b2b2b" stroke-width="2"/><polygon points="50,106 180,28 310,106" fill="${roof}" stroke="#2b2b2b" stroke-width="2"/><rect x="92" y="124" width="48" height="44" rx="3" fill="#bfe6fb" stroke="#2b2b2b" stroke-width="2"/><path d="M116 124v44M92 146h48" stroke="#2b2b2b"/><rect x="220" y="124" width="48" height="44" rx="3" fill="#bfe6fb" stroke="#2b2b2b" stroke-width="2"/><path d="M244 124v44M220 146h48" stroke="#2b2b2b"/><rect x="150" y="138" width="60" height="72" rx="5" fill="${door}" stroke="#2b2b2b" stroke-width="2"/><circle cx="198" cy="176" r="4" fill="#ffd966"/><path d="M150 210h60l22 40H128z" fill="#e8dcc3"/><circle cx="62" cy="204" r="16" fill="#5aa84f"/><circle cx="302" cy="204" r="16" fill="#5aa84f"/><circle cx="56" cy="198" r="4" fill="#ff7fae"/><circle cx="306" cy="198" r="4" fill="#ffd166"/></svg>`}
-/* --- state + helpers --- */
-let UW=null,UA=null;
-const uSc=()=>{const e=$('uview');const w=(e&&e.clientWidth)||(app&&app.clientWidth)||360;return Math.max(.6,Math.min(w/360,1.6))};
-function uStop(){if(UW)UW.on=false}
+ return `<svg viewBox="0 0 360 250" class="hfront" role="img" aria-label="The 3D front of the house"><defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad6f8"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient><linearGradient id="hgrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8bc86a"/><stop offset="1" stop-color="#69a94b"/></linearGradient></defs><rect width="360" height="250" fill="url(#hsky)"/><circle cx="312" cy="44" r="24" fill="#ffd966"/><circle cx="312" cy="44" r="34" fill="#ffd966" opacity=".22"/><ellipse cx="86" cy="46" rx="32" ry="10" fill="#fff" opacity=".92"/><ellipse cx="130" cy="58" rx="22" ry="8" fill="#fff" opacity=".82"/><rect y="198" width="360" height="52" fill="url(#hgrass)"/><ellipse cx="184" cy="214" rx="132" ry="12" fill="rgba(20,50,20,.18)"/><rect x="236" y="40" width="24" height="46" fill="#a0522d" stroke="#2b2b2b" stroke-width="2"/><polygon points="290,100 314,88 314,196 290,210" fill="${wb}" stroke="#2b2b2b" stroke-width="2" opacity=".82"/><polygon points="290,100 314,88 314,196 290,210" fill="#000" opacity=".14"/><rect x="70" y="100" width="220" height="110" fill="${wb}" stroke="#2b2b2b" stroke-width="2"/><polygon points="180,28 310,106 326,95 202,22" fill="${roof}" stroke="#2b2b2b" stroke-width="2"/><polygon points="180,28 310,106 326,95 202,22" fill="#000" opacity=".18"/><polygon points="50,106 180,28 310,106" fill="${roof}" stroke="#2b2b2b" stroke-width="2"/><rect x="92" y="124" width="48" height="44" rx="4" fill="#bfe6fb" stroke="#2b2b2b" stroke-width="2"/><path d="M116 124v44M92 146h48" stroke="#2b2b2b"/><rect x="220" y="124" width="48" height="44" rx="4" fill="#bfe6fb" stroke="#2b2b2b" stroke-width="2"/><path d="M244 124v44M220 146h48" stroke="#2b2b2b"/><rect x="150" y="138" width="60" height="72" rx="6" fill="${door}" stroke="#2b2b2b" stroke-width="2"/><circle cx="198" cy="176" r="4" fill="#ffd966"/><path d="M150 210h60l24 40H126z" fill="#e8dcc3"/><circle cx="62" cy="204" r="16" fill="#5aa84f"/><circle cx="312" cy="202" r="17" fill="#4f9946"/><circle cx="56" cy="198" r="4" fill="#ff7fae"/><circle cx="316" cy="196" r="4" fill="#ffd166"/></svg>`}
+
+/* --- 3D camera + state helpers --- */
+let UW=null,UA_cat='fuzzy';
+function uStop(){if(UW){UW.on=false;UW.tour=false}}
+function u3dScale(){const sh=$('u3dshell');if(!sh)return 1;const w=sh.clientWidth||360,h=sh.clientHeight||260;
+ const sc=Math.max(.52,Math.min(w/540,h/320)*0.94);sh.style.setProperty('--u3sc',sc.toFixed(3));if(UW)UW.sc=sc;return sc}
+function u3dApplyCam(){if(!UW)return;const cam=$('u3dcam'),sh=$('u3dshell');if(!cam||!sh)return;
+ const yaw=Math.max(-32,Math.min(32,UW.yaw||0)),pitch=Math.max(-14,Math.min(16,UW.pitch||0)),zm=Math.max(.8,Math.min(1.42,UW.zoom||1));
+ UW.yaw=yaw;UW.pitch=pitch;UW.zoom=zm;
+ cam.style.transform=`scale(${zm.toFixed(3)}) rotateX(${pitch.toFixed(1)}deg) rotateY(${yaw.toFixed(1)}deg)`;
+ sh.style.setProperty('--u3yaw',yaw.toFixed(1)+'deg');
+ const tb=$('utourbtn');if(tb)tb.classList.toggle('on',!!UW.tour);
+ const nb=$('unightbtn');if(nb){nb.classList.toggle('on',!!UW.night);nb.textContent=UW.night?'☀️ Day':'🌙 Night'}}
+function uCam(dy,dp,dz){if(!UW)return;UW.tour=false;UW.yaw=(UW.yaw||0)+(dy||0);UW.pitch=(UW.pitch||0)+(dp||0);UW.zoom=(UW.zoom||1)+(dz||0);u3dApplyCam()}
+function uCamReset(){if(!UW)return;UW.tour=false;UW.yaw=-6;UW.pitch=-4;UW.zoom=1;u3dApplyCam()}
+function uToggleTour(force){if(!UW)return;UW.tour=force!=null?!!force:!UW.tour;if(UW.tour&&!UW.on){UW.on=true;UW.t=0;requestAnimationFrame(uLoop)}u3dApplyCam()}
+function uToggleNight(force){if(!UW)return;UW.night=force!=null?!!force:!UW.night;
+ if(UW.mode==='edit')uStageRefresh();else u3dRefreshRoom();u3dApplyCam()}
+function u3dRefreshRoom(){if(!UW)return;const cam=$('u3dcam'),sh=$('u3dshell');if(!cam||!sh)return;
+ const R_=ROOMS[UW.ri],gar=R_.id==='garden';
+ sh.className=`u3d-shell${UW.mode==='edit'?' edit':''}${UW.night?' night':''}${gar?(UW.night?' garden-night':' garden-day'):''}`;
+ cam.innerHTML=u3dRoomHTML(UW.ri,UW.h,UW.mode==='edit'?'edit':'walk');
+ const rp=$('uroom');if(rp)rp.textContent=`${R_.e} ${R_.n}`;
+ const cp=$('ucoins');if(cp)cp.textContent=`🪙 ${fmt(S.coins||0)}`;
+ const ch=$('ucoins-hud');if(ch)ch.textContent=`🪙 ${fmt(S.coins||0)}`;
+ u3dScale();u3dApplyCam()}
+function u3dBind(){const sh=$('u3dshell');if(!sh)return;u3dScale();u3dApplyCam();
+ sh.onpointerdown=e=>{if(!UW||e.target.closest('.it3d,.u3d-portal,.u3d-hud'))return;
+  const sx=e.clientX,sy=e.clientY,oy=UW.yaw||0,op=UW.pitch||0;let dragged=false;
+  const cam=$('u3dcam');try{sh.setPointerCapture(e.pointerId)}catch(x){}
+  sh.onpointermove=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;
+   if(Math.abs(dx)+Math.abs(dy)>5){dragged=true;UW.tour=false;if(cam)cam.classList.add('dragging');
+    UW.yaw=Math.max(-32,Math.min(32,oy+dx*0.18));UW.pitch=Math.max(-14,Math.min(16,op-dy*0.14));u3dApplyCam()}};
+  sh.onpointerup=sh.onpointercancel=ev=>{sh.onpointermove=sh.onpointerup=sh.onpointercancel=null;if(cam)cam.classList.remove('dragging');
+   if(!dragged&&UW&&UW.inside&&UW.mode!=='edit'){const r=sh.getBoundingClientRect(),rel=(ev.clientX-r.left)/Math.max(1,r.width);
+    UW.tx=Math.max(54,Math.min(486,Math.round(rel*540)));UW.dir=0}}}}
+function u3dCamBar(){const nt=UW&&UW.night,tr=UW&&UW.tour;
+ return `<div class="u3d-bar" role="group" aria-label="3D Look around controls">
+  <button class="iconbtn" onclick="uCam(-12,0,0)" aria-label="Look left">⟲ Look left</button>
+  <button class="iconbtn" onclick="uCam(12,0,0)" aria-label="Look right">Look right ⟳</button>
+  <button class="iconbtn" onclick="uCam(0,6,0)" aria-label="Look up">🔼 Up</button>
+  <button class="iconbtn" onclick="uCam(0,-6,0)" aria-label="Look down">🔽 Down</button>
+  <button class="iconbtn" onclick="uCam(0,0,.14)" aria-label="Zoom in">🔍+</button>
+  <button class="iconbtn" onclick="uCam(0,0,-.14)" aria-label="Zoom out">🔍−</button>
+  <button class="iconbtn${tr?' on':''}" id="utourbtn" onclick="uToggleTour()">🌀 Tour</button>
+  <button class="iconbtn${nt?' on':''}" id="unightbtn" onclick="uToggleNight()">${nt?'☀️ Day':'🌙 Night'}</button>
+  <button class="iconbtn" onclick="uCamReset()">🎯 Center</button>
+ </div>`}
+
+/* --- VOICE BUDDY: hands-free speech shopping, decorating & 3D control --- */
+const UV={rec:null,listening:false,wantListen:false,handsFree:true,speakBack:true,speaking:false,heard:'',interim:'',reply:'Tap Talk and tell me what to do! Say "Buy a unicorn", "Go to bedroom", "Paint walls starry night", or "Look around".',pending:null,showHelp:false,cloudFriends:[],supported:!!(window.SpeechRecognition||window.webkitSpeechRecognition)};
+const UV_SYN={couch:'sofa',settee:'sofa',bed:'bed',mattress:'bed',seat:'chair',computer:'desk',laptop:'desk',television:'tv',telly:'tv',books:'books',bookcase:'books',shelf:'books',drawer:'dresser',cupboard:'dresser',bathtub:'tub',bath:'tub',shower:'tub',plant:'plant',potted:'plant',carpet:'rug',mat:'rug',dog:'puppy',doggy:'puppy',doggo:'puppy',cat:'kitten',kitty:'kitten',rabbit:'bunny',bird:'nest',bear:'teddy',stuffed:'teddy',dinosaur:'dino',trex:'dino',horse:'carousel',pony:'carousel',spaceship:'rocket',ship:'rocket',xbox:'console',playstation:'console',nintendo:'console',switch:'console',videogame:'console',game:'console',soccer:'ball',football:'ball',piano:'piano',music:'piano',drums:'drum',telescope:'scope',star:'scope',yoyo:'yoyo',balloon:'balloons',skateboard:'skate',picture:'pic',photo:'pic',frame:'pic',clock:'clock',art:'paint',rainbow:'rainbow',lights:'lights',fairylights:'lights',cup:'trophy',award:'trophy',world:'map',globe:'map',disco:'disco',butterfly:'butterfly',butterflies:'butterfly',moon:'moon',lamp:'moon',heart:'heart',love:'heart',flowers:'tulip',flower:'tulip',sunflowers:'sunflower',roses:'rose',water:'fountain',playground:'slide',house:'cottage',bicycle:'bike',umbrella:'umbrella',camp:'fire',campfire:'fire',fire:'fire',circus:'circus',mochy:'mochi',ember:'embo',drip:'dripa',zap:'zappo',pebble:'pebbo',frosty:'frostie',puff:'puffo',twinkle:'twinkl',rosalind:'pr1',seraphina:'pr2',isolde:'pr3',maribel:'pr4',aurelia:'pr5',celestine:'pr6'};
+const uvNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+const uvEditDist=(a,b)=>{if(a===b)return 0;if(Math.abs(a.length-b.length)>2)return 9;
+ const dp=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){let prev=dp[0];dp[0]=i;
+  for(let j=1;j<=b.length;j++){const tmp=dp[j];dp[j]=a[i-1]===b[j-1]?prev:1+Math.min(prev,dp[j],dp[j-1]);prev=tmp}}
+ return dp[b.length]};
+function uvFindRoom(q){const t=uvNorm(q);
+ if(/\b(living\s*room|livingroom|living|lounge|front\s*room)\b/.test(t))return 0;
+ if(/\b(bed\s*room|bedroom|my\s*room|sleeping)\b/.test(t))return 1;
+ if(/\b(play\s*room|playroom|game\s*room|toy\s*room)\b/.test(t))return 2;
+ if(/\b(garden|back\s*yard|backyard|yard|outside|outdoor|lawn|patio)\b/.test(t))return 3;
+ return -1}
+function uvFindCat(q){const t=uvNorm(q);
+ if(/\b(fuzzy|fuzzies|plush)\b/.test(t))return'fuzzy';
+ if(/\b(pocket|creatures|pets\s*pal)\b/.test(t))return'pocket';
+ if(/\b(princess|princesses)\b/.test(t))return'prin';
+ if(/\b(toy|toys)\b/.test(t))return'toy';
+ if(/\b(furniture|furnish|chairs|beds|sofas)\b/.test(t))return'furn';
+ if(/\b(decor|wall\s*decor|wall\s*art|posters)\b/.test(t))return'decor';
+ if(/\b(garden|pet|pets|animal|animals|flowers|trees)\b/.test(t))return'garden';
+ if(/\b(paint|paints|colors|colours|wallpaper)\b/.test(t))return'paint';
+ return null}
+function uvFindItem(q){const t=uvNorm(q);if(!t)return null;
+ const words=t.split(' ').filter(Boolean);
+ let best=null,bestScore=0;
+ for(const it of ITEMS){
+  const full=uvNorm(it.n.replace(/\(.*?\)/g,' ')),short=uvNorm(it.n.split(' (')[0]);
+  let sc=0;
+  if(t.includes(short)&&short.length>=3)sc=Math.max(sc,100+short.length);
+  if(t.includes(full)&&full.length>=3)sc=Math.max(sc,95+full.length);
+  if(t.includes(it.id)&&it.id.length>=3)sc=Math.max(sc,90+it.id.length);
+  const nameTokens=full.split(' ').filter(w=>w.length>=3&&w!=='big'&&w!=='toy'&&w!=='little'&&w!=='cozy'&&w!=='comfy'&&w!=='wall'&&w!=='house'&&w!=='play'&&w!=='round'&&w!=='princess');
+  for(const w of words){
+   const mapped=UV_SYN[w]||UV_SYN[w.replace(/s$/,'')];
+   if(mapped&&(mapped===it.id||short.includes(mapped)))sc=Math.max(sc,85);
+   for(const nt of nameTokens){
+    const wSing=w.replace(/s$/,''),ntSing=nt.replace(/s$/,'');
+    if(w===nt||wSing===ntSing)sc=Math.max(sc,78+nt.length);
+    else if(w.length>=4&&nt.length>=4&&uvEditDist(wSing,ntSing)<=1)sc=Math.max(sc,65+nt.length);
+   }
+  }
+  if(sc>bestScore){bestScore=sc;best=it}
+ }
+ return bestScore>=65?best:null}
+function uvFindPaint(q,surf){const t=uvNorm(q);
+ const pool=surf?PTYPES[surf]:[...PTYPES.wall,...PTYPES.floor,...PTYPES.roof,...PTYPES.door];
+ const alias={starry:'w-stars',stars:'w-stars',space:'w-stars',galaxy:'w-stars',cloud:'w-clouds',clouds:'w-clouds',cloudy:'w-clouds',polka:'w-dots',dots:'w-dots',striped:'w-stripes',stripes:'w-stripes',rainbow:'w-rainbow',checker:'f-tile',checkered:'f-tile',tiles:'f-tile',tile:'f-tile',grass:'f-grass',lawn:'f-grass',stone:'f-stone',rock:'f-stone',wooden:'f-wood'};
+ if(!surf){for(const k in alias){if(new RegExp('\\b'+k+'\\b').test(t)&&PN[alias[k]])return PN[alias[k]]}}
+ let best=null,bestScore=0;
+ for(const o of pool){const nm=uvNorm(o.n);let sc=0;
+  if(t.includes(nm))sc=100+nm.length;
+  else{for(const w of nm.split(' ')){if(w.length>=3&&new RegExp('\\b'+w+'\\b').test(t))sc=Math.max(sc,70+w.length)}}
+  if(sc>bestScore){bestScore=sc;best=o}}
+ return bestScore>=70?best:null}
+function uvStopAll(){UV.wantListen=false;UV.pending=null;uvStopRec();if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}}
+function uvStopRec(){UV.listening=false;UV.interim='';if(UV.rec){try{UV.rec.onend=null;UV.rec.stop()}catch(e){}UV.rec=null}uvSyncUI()}
+function uvStartRec(){if(!UV.supported){uvSpeak('Voice mic is not available in this browser, so you can type or tap any voice chip below!');return}
+ if(UV.speaking)return;
+ uvStopRec();
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ try{const r=new SR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
+  r.onstart=()=>{UV.listening=true;UV.interim='';uvSyncUI()};
+  r.onresult=ev=>{let fin='',inter='';
+   for(let i=ev.resultIndex;i<ev.results.length;i++){const txt=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=txt;else inter+=txt}
+   if(inter){UV.interim=inter;uvSyncUI()}
+   if(fin.trim()){UV.interim='';UV.heard=fin.trim();uvStopRec();uvHandle(fin.trim())}};
+  r.onerror=ev=>{UV.listening=false;UV.interim='';
+   if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){UV.wantListen=false;uvSpeak('Please allow microphone access in your browser, or type your command below!')}
+   else if(ev.error==='no-speech'){if(UV.wantListen&&UV.handsFree&&TAB[CUR]==='universe'){setTimeout(()=>{if(UV.wantListen&&!UV.speaking)uvStartRec()},300)}else{UV.wantListen=false;uvSyncUI()}}
+   else{UV.wantListen=false;uvSyncUI()}};
+  r.onend=()=>{UV.listening=false;UV.interim='';uvSyncUI();
+   if(UV.wantListen&&UV.handsFree&&!UV.speaking&&TAB[CUR]==='universe'){setTimeout(()=>{if(UV.wantListen&&!UV.listening&&!UV.speaking&&TAB[CUR]==='universe')uvStartRec()},350)}};
+  UV.rec=r;r.start()}catch(e){UV.listening=false;UV.wantListen=false;uvSyncUI()}}
+function uvToggleMic(){if(UV.listening||UV.wantListen){UV.wantListen=false;uvStopRec();return}
+ UV.wantListen=true;try{sfx('hop')}catch(e){}uvStartRec()}
+function uvToggleHandsFree(){UV.handsFree=!UV.handsFree;uvSyncUI();toast(UV.handsFree?'Hands-free mode ON: I will keep listening after replying':'Hands-free mode OFF: tap Talk for each command')}
+function uvToggleSpeak(){UV.speakBack=!UV.speakBack;if(!UV.speakBack&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}uvSyncUI()}
+function uvToggleHelp(){UV.showHelp=!UV.showHelp;uvSyncUI()}
+function uvSpeak(msg){UV.reply=msg;uvSyncUI();
+ if(!UV.speakBack||!window.speechSynthesis){if(UV.wantListen&&UV.handsFree&&!UV.listening&&TAB[CUR]==='universe')setTimeout(uvStartRec,300);return}
+ try{UV.speaking=true;if(UV.listening)uvStopRec();speechSynthesis.cancel();
+  const clean=String(msg).replace(/[🪙🎉✨🧸🛍️🎨🏡🚪🌙☀️🌀🔊🎙️❤️✅❌]/g,'').replace(/\s+/g,' ').trim();
+  const u=new SpeechSynthesisUtterance(clean);u.rate=1.02;u.pitch=1.06;
+  const done=()=>{UV.speaking=false;if(UV.wantListen&&UV.handsFree&&TAB[CUR]==='universe')setTimeout(()=>{if(UV.wantListen&&!UV.listening&&!UV.speaking&&TAB[CUR]==='universe')uvStartRec()},260)};
+  u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){UV.speaking=false}}
+function uvAskConfirm(prompt,yesLabel,yesFn){UV.pending={prompt,yesLabel:yesLabel||'Yes!',yes:yesFn};uvSpeak(prompt)}
+function uvConfirm(ok){const p=UV.pending;UV.pending=null;if(!p){uvSyncUI();return}
+ if(ok){p.yes()}else{uvSpeak('Okay, no problem! Cancelled.')}}
+function uvTypeSubmit(e){e.preventDefault();const i=$('vtypein');if(!i)return;const v=i.value.trim();if(!v)return;i.value='';UV.heard=v;uvHandle(v)}
+function uvChip(cmd){UV.heard=cmd;uvHandle(cmd)}
+function uvChipsFor(ctx){
+ if(ctx==='walk')return['Look left','Look right','Auto tour','Next room','Night mode','Buy a unicorn','Decorate'];
+ if(ctx==='visit')return['Look left','Look right','Auto tour','Next room','Night mode','Add to wish list'];
+ if(ctx==='edit')return['Buy a puppy and put it here','Move left','Make it bigger','Flip it','Paint walls starry night','Next room','Look around'];
+ if(ctx==='shop')return['Buy a teddy bear','Show princesses','What can I buy?','How much is rocket?','Walk in'];
+ if(ctx==='visitlist')return['Visit Luna','Visit Pip','Go to my house','Open shop'];
+ return['Walk in','Buy a unicorn and put it in bedroom','Decorate','Open shop','Visit Luna','How many coins?']}
+function uvDockHTML(ctx){const chips=uvChipsFor(ctx);
+ const status=UV.listening?'Listening now… speak your command!':(UV.wantListen&&UV.handsFree?'Hands-free ready…':'Tap Talk and say any command');
+ const helpHTML=UV.showHelp?`<div class="vhelp-grid">
+  <div class="vhelp-card"><h4>🛍️ Shop by Voice</h4><ul><li>"How many coins do I have?"</li><li>"What can I buy?"</li><li>"How much is the unicorn?"</li><li>"Buy a teddy bear"</li><li>"Buy a rocket and put it in play room"</li></ul></div>
+  <div class="vhelp-card"><h4>✏️ Decorate in 3D</h4><ul><li>"Put sofa in living room"</li><li>"Move left / right / closer / back"</li><li>"Make it bigger" / "Smaller" / "Flip it"</li><li>"Paint walls starry night"</li><li>"Make floor blue carpet" / "Put away"</li></ul></div>
+  <div class="vhelp-card"><h4>🌀 3D Look Around</h4><ul><li>"Look left" / "Look right" / "Look up"</li><li>"Zoom in" / "Zoom out" / "Reset view"</li><li>"Auto tour" / "Stop tour"</li><li>"Night mode" / "Day mode"</li><li>"Go to garden" / "Next room"</li></ul></div>
+  <div class="vhelp-card"><h4>🏡 House & Friends</h4><ul><li>"Walk in" / "Decorate" / "Open shop"</li><li>"Visit Luna" / "Visit Pip"</li><li>"Rename house to Star Palace"</li><li>"What is in this room?"</li><li>"Walk to the unicorn"</li></ul></div>
+ </div>`:'';
+ return `<section class="vbar${UV.listening?' listening':''}" id="vbar" data-ctx="${ctx}" aria-label="Voice Buddy controls">
+  <div class="vbar-top">
+   <button type="button" class="vmic${UV.listening?' on':''}" id="vmicbtn" onclick="uvToggleMic()" aria-pressed="${UV.listening}">${UV.listening?'⏹ Stop':'🎙️ Talk'}</button>
+   <div class="vbar-meta"><div class="vbar-title"><span>Voice Buddy</span><span class="vwave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><div class="vstatus" id="vstatus">${esc(status)}</div></div>
+   <div class="vtoggles">
+    <button type="button" class="vtog${UV.handsFree?' on':''}" onclick="uvToggleHandsFree()" aria-pressed="${UV.handsFree}">🔁 Keep listening</button>
+    <button type="button" class="vtog${UV.speakBack?' on':''}" onclick="uvToggleSpeak()" aria-pressed="${UV.speakBack}">${UV.speakBack?'🔊 Talk back':'🔇 Quiet'}</button>
+    <button type="button" class="vtog${UV.showHelp?' on':''}" onclick="uvToggleHelp()" aria-pressed="${UV.showHelp}">❓ Commands</button>
+   </div>
+  </div>
+  <div class="vbubble" aria-live="polite">
+   ${UV.interim?`<div class="vheard">Hearing: "${esc(UV.interim)}…"</div>`:(UV.heard?`<div class="vheard">You said: "${esc(UV.heard)}"</div>`:'')}
+   <div class="vreply">${esc(UV.reply)}</div>
+  </div>
+  ${UV.pending?`<div class="vconfirm" role="alert"><p>${esc(UV.pending.prompt)}</p><button type="button" class="btn alt" onclick="uvConfirm(true)">✅ Yes, ${esc(UV.pending.yesLabel)}</button><button type="button" class="btn ghost" onclick="uvConfirm(false)">❌ No</button></div>`:''}
+  <div class="vchips" aria-label="Try saying">${chips.map(c=>`<button type="button" class="vchip" onclick="uvChip('${esc(c)}')">💬 "${esc(c)}"</button>`).join('')}</div>
+  <form class="vtype" onsubmit="uvTypeSubmit(event)"><label class="sr" for="vtypein">Type a voice command</label><input id="vtypein" placeholder="Or type a command, e.g. Buy a unicorn and put it in bedroom…" autocomplete="off"><button type="submit" class="btn ghost">Go</button></form>
+  ${helpHTML}
+ </section>`}
+function uvSyncUI(){const el=$('vbar');if(!el)return;const ctx=el.dataset.ctx||'hub';const tmp=document.createElement('div');tmp.innerHTML=uvDockHTML(ctx);el.replaceWith(tmp.firstElementChild)}
+
+/* --- Voice command actions & parser --- */
+function uvEnsureEdit(ri){const h=HM();const targetRi=ri>=0?ri:(UW&&UW.ri!=null?UW.ri:0);
+ if(!UW||UW.mode!=='edit'||CUR!=='uedit'){UW={mode:'edit',h,owner:S.name,ri:targetRi,sel:null,tab:'stuff',sc:1,yaw:UW?UW.yaw:-6,pitch:UW?UW.pitch:-4,zoom:UW?UW.zoom:1,night:!!(UW&&UW.night),tour:false};CUR='uedit';uEditRender()}
+ else if(ri>=0&&UW.ri!==ri){UW.ri=ri;UW.sel=null;uEditRender()}}
+function uvEnsure3D(ri){if(UW&&UW.inside&&(UW.mode==='own'||UW.mode==='visit')){if(ri>=0&&UW.ri!==ri)uSetRoom(ri);return}
+ if(UW&&UW.mode==='edit'){if(ri>=0&&UW.ri!==ri)uRoomTab(ri);return}
+ const h=HM();UW={mode:'own',h,owner:S.name,id:null,ri:ri>=0?ri:0,ax:120,az:35,tx:null,dir:0,face:1,on:false,inside:true,sel:null,sc:1,yaw:-6,pitch:-4,zoom:1,night:false,tour:false};CUR='uwalk';uEnter()}
+function uvPlaceWithPos(k,ri,posWord){uvEnsureEdit(ri);const h=UW.h,it=IT[k];if(!it||uLeft(h,k)<=0)return false;
+ const s=it.s;let x=Math.round((360-s)/2+R(-30,30)),y=it.k==='w'?R(34,76):268-s,d=R(-35,35);
+ if(posWord==='left')x=36;else if(posWord==='right')x=Math.max(40,320-s);else if(posWord==='center')x=Math.round((360-s)/2);
+ if(posWord==='front')d=62;else if(posWord==='back')d=-74;
+ const p={i:'p'+(h.seq++),k,r:UW.ri,x,y,d,f:0,z:1};h.placed.push(p);UW.sel=p.i;save();cloudSync();try{sfx('hop')}catch(e){}uStageRefresh();uSelBar();uTabRender();return true}
+function uvPosWord(t){if(/\b(on the left|to the left|left side)\b/.test(t))return'left';
+ if(/\b(on the right|to the right|right side)\b/.test(t))return'right';
+ if(/\b(in the middle|in the center|middle|center)\b/.test(t))return'center';
+ if(/\b(in front|up front|front|closer)\b/.test(t))return'front';
+ if(/\b(in the back|at the back|against the wall|back)\b/.test(t))return'back';return null}
+function uvBuyFlow(it,targetRi,autoPlace,posWord){const h=HM(),coins=S.coins||0,nm=it.n.split(' (')[0];
+ if(it.u&&uOwned(h,it.id)){if(autoPlace){if(uLeft(h,it.id)>0){uvPlaceWithPos(it.id,targetRi,posWord);return uvSpeak(`You already own ${nm}, so I placed it in your ${ROOMS[UW.ri].n}!`)}
+   const ex=h.placed.find(p=>p.k===it.id);if(ex){uvEnsureEdit(ex.r);UW.sel=ex.i;uStageRefresh();uSelBar();return uvSpeak(`You already have ${nm} in your ${ROOMS[ex.r].n}! I selected it for you.`)}
+  }return uvSpeak(`You already have ${nm} in your collection!`)}
+ if(coins<it.p)return uvSpeak(`${nm} costs ${it.p} coins, and you have ${coins} coins. You need ${it.p-coins} more coins. Play a mission to earn them!`);
+ const rName=targetRi>=0?ROOMS[targetRi].n:(UW?ROOMS[UW.ri].n:'Living room');
+ const placeMsg=autoPlace?` and put it in your ${rName}`:'';
+ uvAskConfirm(`${nm} costs ${it.p} coins. You will have ${coins-it.p} coins left. Say YES to buy it${placeMsg}!`,`buy ${nm}`,()=>{
+  const curCoins=S.coins||0;if(curCoins<it.p)return uvSpeak('Oops, you do not have enough coins anymore.');
+  S.coins-=it.p;h.owned[it.id]=uOwned(h,it.id)+1;save();cloudSync();try{sfx('catch')}catch(e){}
+  if(autoPlace){uvPlaceWithPos(it.id,targetRi>=0?targetRi:(UW?UW.ri:0),posWord);uvSpeak(`Yay! Bought ${nm} and put it in your ${ROOMS[UW.ri].n}! Say move left, bigger, or flip it to adjust.`)}
+  else{if(CUR==='ushop')uShop(UA_cat);else if(CUR==='uedit')uTabRender();uvSpeak(`Yay! You bought ${nm} for ${it.p} coins! Say "Put ${nm} in bedroom" to place it in your 3D house.`)}})}
+function uvPaintFlow(pObj,targetRi){const h=HM();if(UW&&UW.mode==='visit')return uvSpeak(`You are visiting ${UW.owner}'s house, so you cannot paint here.`);
+ const ri=targetRi>=0?targetRi:(UW?UW.ri:0),rId=ROOMS[ri].id,rName=ROOMS[ri].n;
+ if(pObj.t==='wall'&&rId==='garden')return uvSpeak('The garden has open 3D sky, so you can paint the garden ground or switch to an indoor room!');
+ const applyPaint=()=>{if(pObj.t==='wall')h.walls[rId]=pObj.id;else if(pObj.t==='floor')h.floors[rId]=pObj.id;else if(pObj.t==='roof')h.roof=pObj.id;else h.door=pObj.id;
+  save();cloudSync();try{sfx('catch')}catch(e){}
+  if(pObj.t==='roof'||pObj.t==='door'){if(CUR==='universe')universe();else if(UW&&UW.mode==='edit'){uStageRefresh();uTabRender()}else if(UW&&UW.inside)u3dRefreshRoom();return uvSpeak(`Awesome! Painted your ${pObj.t} ${pObj.n}!`)}
+  uvEnsureEdit(ri);uStageRefresh();uTabRender();uvSpeak(`Awesome! Painted your ${rName} ${pObj.t}s ${pObj.n}!`)};
+ if(pOwn(h,pObj.id))return applyPaint();
+ const coins=S.coins||0;if(coins<pObj.p)return uvSpeak(`${pObj.n} paint costs ${pObj.p} coins, and you have ${coins}. Play a mission to earn ${pObj.p-coins} more!`);
+ uvAskConfirm(`${pObj.n} ${pObj.t} paint costs ${pObj.p} coins. Say YES to buy and paint your ${pObj.t==='roof'||pObj.t==='door'?pObj.t:rName}!`,`paint ${pObj.n}`,()=>{
+  if((S.coins||0)<pObj.p)return uvSpeak('Not enough coins.');S.coins-=pObj.p;h.paints[pObj.id]=1;applyPaint()})}
+function uvHandle(raw){const t=uvNorm(raw);if(!t)return;
+ // 1. Pending confirmation
+ if(UV.pending){
+  if(/^(yes|yeah|yep|yup|sure|ok|okay|buy|buy it|do it|confirm|please|go ahead|yes please|yup buy it)$/.test(t)||/\b(yes|yeah|yep|confirm|buy it)\b/.test(t))return uvConfirm(true);
+  if(/^(no|nope|nah|cancel|stop|never mind|nevermind|dont|do not)$/.test(t)||/\b(no|nope|cancel|never mind)\b/.test(t))return uvConfirm(false);
+  UV.pending=null;
+ }
+ // 2. Voice controls & help
+ if(/\b(help|what can i say|commands|voice guide)\b/.test(t)){UV.showHelp=true;return uvSpeak('You can say things like: Buy a unicorn and put it in my bedroom, Paint walls starry night, Look left, Auto tour, Night mode, or Visit Luna!')}
+ if(/\b(stop listening|turn off mic|mic off|stop mic)\b/.test(t)){UV.wantListen=false;uvStopRec();return uvSpeak('Microphone turned off. Tap Talk anytime!')}
+ if(/\b(be quiet|mute voice|stop talking|quiet mode)\b/.test(t)){UV.speakBack=false;if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}UV.reply='Okay, I will stay quiet and only show text.';return uvSyncUI()}
+ if(/\b(talk to me|unmute voice|turn on voice)\b/.test(t)){UV.speakBack=true;return uvSpeak('Hi! I am talking again! What should we do in My Universe?')}
+ const h=HM(),coins=S.coins||0,roomIdx=uvFindRoom(t),posW=uvPosWord(t),item=uvFindItem(t);
+ const visiting=UW&&UW.mode==='visit';
+ // 3. Coins & questions
+ if(/\b(how many coins|my coins|coin balance|how much money|check coins)\b/.test(t)){
+  const afford=ITEMS.filter(i=>i.p<=coins&&!(i.u&&uOwned(h,i.id))).length;
+  return uvSpeak(`You have ${coins} coins! You can buy ${afford} different items in the shop right now.`)}
+ if(/\b(what can i buy|what can i afford|show affordable|cheapest)\b/.test(t)){
+  const list=ITEMS.filter(i=>i.p<=coins&&!(i.u&&uOwned(h,i.id))).sort((a,b)=>a.p-b.p);
+  if(!list.length)return uvSpeak(`You have ${coins} coins right now. Play a quick learning mission to earn more coins!`);
+  const sample=list.slice(0,4).map(i=>`${i.n.split(' (')[0]} for ${i.p}`).join(', ');
+  return uvSpeak(`With ${coins} coins you can buy ${sample}, and more! Just say "Buy" and the item name.`)}
+ if(/\b(how much|price|cost)\b/.test(t)){
+  if(item){const nm=item.n.split(' (')[0];return uvSpeak(`${nm} costs ${item.p} coins. ${coins>=item.p?'You have enough coins! Say Buy '+nm+' to get it!':'You need '+(item.p-coins)+' more coins.'}`)}
+  const p=uvFindPaint(t,null);if(p)return uvSpeak(`${p.n} ${p.t} paint costs ${p.p} coins.`);
+  return uvSpeak('Which item do you want the price for? Try saying "How much is the unicorn?"')}
+ if(/\b(what is in this room|whats in here|whats in this room|list room)\b/.test(t)){
+  const curH=UW?UW.h:h,ri=UW?UW.ri:0,inR=curH.placed.filter(p=>p.r===ri);
+  if(!inR.length)return uvSpeak(`The ${ROOMS[ri].n} is empty right now. Say "Buy a sofa and put it here" to start decorating!`);
+  return uvSpeak(`In the ${ROOMS[ri].n} there are ${inR.length} things: ${inR.slice(0,6).map(p=>IT[p.k].n.split(' (')[0]).join(', ')}.`)}
+ if(/\b(what do i own|my stuff|inventory|my items)\b/.test(t)){
+  const inv=ITEMS.filter(i=>uOwned(h,i.id)>0),spare=inv.filter(i=>uLeft(h,i.id)>0);
+  if(!inv.length)return uvSpeak('You do not own any items yet! Say "Buy a teddy bear" or "Open shop" to get your first item.');
+  return uvSpeak(`You own ${inv.length} kinds of items. ${spare.length?'Ready to place: '+spare.slice(0,5).map(i=>i.n.split(' (')[0]).join(', ')+'.':'Everything you own is placed in your house!'}`)}
+ // 4. Day/Night & 3D Camera & Walking
+ if(/\b(night mode|dark mode|nighttime|turn off the lights|turn off lights|lights off)\b/.test(t)){uvEnsure3D(-1);uToggleNight(true);return uvSpeak('Cozy night mode is on!')}
+ if(/\b(day mode|daytime|sunny|morning|turn on the lights|turn on lights|lights on)\b/.test(t)){uvEnsure3D(-1);uToggleNight(false);return uvSpeak('Bright daytime mode is on!')}
+ if(/\b(auto tour|start tour|look around|spin around|360|tour my house|tour)\b/.test(t)&&!/\bstop\b/.test(t)){uvEnsure3D(-1);uToggleTour(true);return uvSpeak('Starting a 3D look-around tour! Say stop tour anytime.')}
+ if(/\b(stop tour|stop spinning|stop looking|stop walking)\b/.test(t)){if(UW){UW.tour=false;UW.dir=0;UW.tx=null;u3dApplyCam()}return uvSpeak('Stopped!')}
+ if(/\b(reset view|center view|reset camera|center camera|look straight|face front)\b/.test(t)){uvEnsure3D(-1);uCamReset();return uvSpeak('Camera centered!')}
+ if(/\b(look left|turn left|rotate left|pan left)\b/.test(t)){uvEnsure3D(-1);uCam(-16,0,0);return uvSpeak('Looking left!')}
+ if(/\b(look right|turn right|rotate right|pan right)\b/.test(t)){uvEnsure3D(-1);uCam(16,0,0);return uvSpeak('Looking right!')}
+ if(/\b(look up|tilt up)\b/.test(t)){uvEnsure3D(-1);uCam(0,8,0);return uvSpeak('Looking up!')}
+ if(/\b(look down|tilt down)\b/.test(t)){uvEnsure3D(-1);uCam(0,-8,0);return uvSpeak('Looking down!')}
+ if(/\b(zoom in|get closer)\b/.test(t)){uvEnsure3D(-1);uCam(0,0,.18);return uvSpeak('Zoomed in!')}
+ if(/\b(zoom out|step back|farther)\b/.test(t)){uvEnsure3D(-1);uCam(0,0,-.18);return uvSpeak('Zoomed out!')}
+ if(/\b(walk left)\b/.test(t)){uvEnsure3D(-1);if(UW&&UW.mode!=='edit'){UW.tx=Math.max(54,(UW.ax||140)-140);UW.dir=0}return uvSpeak('Walking left!')}
+ if(/\b(walk right)\b/.test(t)){uvEnsure3D(-1);if(UW&&UW.mode!=='edit'){UW.tx=Math.min(486,(UW.ax||140)+140);UW.dir=0}return uvSpeak('Walking right!')}
+ if(/\b(walk to|find|go see)\b/.test(t)&&item){
+  const curH=UW?UW.h:h,found=curH.placed.find(p=>p.k===item.id);
+  if(found){if(!UW||UW.mode==='edit'||!UW.inside)uvEnsure3D(found.r);uGo(found.i);return uvSpeak(`Walking to ${item.n.split(' (')[0]} in the ${ROOMS[found.r].n}! It is worth ${item.p} coins.`)}
+  return uvSpeak(`I could not find ${item.n.split(' (')[0]} in this house.`)}
+ // 5. Paint commands (one-step buy & paint!)
+ if(/\b(paint|color|colour|wallpaper)\b/.test(t)||(/\b(make|change|set)\b/.test(t)&&/\b(wall|walls|floor|carpet|ground|roof|door)\b/.test(t))){
+  let surf=null;if(/\b(wall|walls|wallpaper)\b/.test(t))surf='wall';else if(/\b(floor|floors|carpet|ground)\b/.test(t))surf='floor';else if(/\b(roof)\b/.test(t))surf='roof';else if(/\b(door)\b/.test(t))surf='door';
+  const pObj=uvFindPaint(t,surf);
+  if(pObj)return uvPaintFlow(pObj,roomIdx);
+  if(!visiting){uvEnsureEdit(roomIdx);uTab('paint')}
+  return uvSpeak('Opened the paint shelf! Try saying "Paint walls starry night", "Make floor blue carpet", or "Paint roof gold".')}
+ // 6. Buy commands (including combo "buy X and put it in Y"!)
+ if(/\b(buy|purchase|get me|i want|i would like|shop for)\b/.test(t)){
+  if(visiting)return uvSpeak(`You are visiting ${UW.owner}'s house. Say "Go to my house" or "Open shop" to buy things for your own house!`);
+  if(item){const autoPlace=roomIdx>=0||/\b(put|place|add|here|room)\b/.test(t)||(UW&&(UW.mode==='edit'||UW.mode==='own'));return uvBuyFlow(item,roomIdx,autoPlace,posW)}
+  const pObj=uvFindPaint(t,null);if(pObj)return uvPaintFlow(pObj,roomIdx);
+  const cat=uvFindCat(t);if(cat){nav('ushop',cat);return uvSpeak(`Opened ${ctLabel(cat)} in the shop! Tell me which one you want to buy.`)}
+  return uvSpeak('Tell me the name of what you want to buy, like "Buy a unicorn" or "Buy a cozy sofa"!')}
+ // 7. Place / put item commands
+ if(/\b(put|place|drop|add)\b/.test(t)&&!/\b(put away|put it away|wish list|wishlist)\b/.test(t)){
+  if(visiting)return uvSpeak(`Only ${UW.owner} can decorate this house! Say "Add to wish list" to save it for later.`);
+  if(item){const nm=item.n.split(' (')[0];
+   if(uLeft(h,item.id)>0){uvPlaceWithPos(item.id,roomIdx,posW);return uvSpeak(`Placed ${nm} in your ${ROOMS[UW.ri].n}! Say move left, bigger, or flip it.`)}
+   if(uOwned(h,item.id)>0&&item.u){const ex=h.placed.find(p=>p.k===item.id);if(ex){uvEnsureEdit(ex.r);UW.sel=ex.i;uStageRefresh();uSelBar();return uvSpeak(`${nm} is already in your ${ROOMS[ex.r].n}! I selected it so you can move it.`)}}
+   return uvBuyFlow(item,roomIdx,true,posW)}
+  return uvSpeak('Tell me what to put in the room, like "Put a teddy bear in the bedroom"!')}
+ // 8. Select / Move / Resize / Flip / Put away / Clear room (in 3D Decorate)
+ if(/\b(select|pick|choose|next item)\b/.test(t)&&!/\bshop\b/.test(t)){
+  if(visiting)return uvSpeak('You can tap or say "Walk to" an item while visiting.');
+  uvEnsureEdit(roomIdx);const inR=UW.h.placed.filter(p=>p.r===UW.ri);
+  if(!inR.length)return uvSpeak(`There is nothing in your ${ROOMS[UW.ri].n} yet.`);
+  if(item){const found=inR.find(p=>p.k===item.id)||UW.h.placed.find(p=>p.k===item.id);
+   if(found){if(found.r!==UW.ri)uRoomTab(found.r);UW.sel=found.i;uStageRefresh();uSelBar();return uvSpeak(`Selected ${IT[found.k].n.split(' (')[0]}!`)}}
+  const idx=inR.findIndex(p=>p.i===UW.sel);const nxt=inR[(idx+1)%inR.length];
+  UW.sel=nxt.i;uStageRefresh();uSelBar();return uvSpeak(`Selected ${IT[nxt.k].n.split(' (')[0]}!`)}
+ if(/\b(put away|put it away|remove|delete|take out|pick up)\b/.test(t)&&!/\b(everything|all|room|wish)\b/.test(t)){
+  if(visiting)return uvSpeak(`Only ${UW.owner} can remove things here.`);
+  uvEnsureEdit(roomIdx);
+  if(item){const f=UW.h.placed.find(p=>p.r===UW.ri&&p.k===item.id)||UW.h.placed.find(p=>p.k===item.id);if(f){if(f.r!==UW.ri)uRoomTab(f.r);UW.sel=f.i}}
+  const sel=uSel();if(!sel)return uvSpeak('Say the name of an item to put away, or select one first!');
+  const nm=IT[sel.k].n.split(' (')[0];uAway();return uvSpeak(`Put ${nm} away back into My stuff!`)}
+ if(/\b(clear room|clear this room|empty room|remove everything|put everything away)\b/.test(t)){
+  if(visiting)return uvSpeak(`Only ${UW.owner} can change this house.`);
+  uvEnsureEdit(roomIdx);const cnt=UW.h.placed.filter(p=>p.r===UW.ri).length;
+  if(!cnt)return uvSpeak(`Your ${ROOMS[UW.ri].n} is already empty!`);
+  return uvAskConfirm(`Put away all ${cnt} items in your ${ROOMS[UW.ri].n}? Say YES or NO.`,'clear room',()=>{
+   UW.h.placed=UW.h.placed.filter(p=>p.r!==UW.ri);UW.sel=null;save();cloudSync();uStageRefresh();uSelBar();uTabRender();uvSpeak(`Cleared your ${ROOMS[UW.ri].n}! Everything is safely back in My stuff.`)})}
+ if(/\b(move|nudge|slide|push|bigger|larger|grow|huge|smaller|shrink|tiny|little|flip|turn around)\b/.test(t)){
+  if(visiting)return uvSpeak(`Only ${UW.owner} can move things here.`);
+  uvEnsureEdit(roomIdx);
+  if(item){const f=UW.h.placed.find(p=>p.r===UW.ri&&p.k===item.id)||UW.h.placed.find(p=>p.k===item.id);if(f){if(f.r!==UW.ri)uRoomTab(f.r);UW.sel=f.i}}
+  if(!uSel()){const inR=UW.h.placed.filter(p=>p.r===UW.ri);if(inR.length)UW.sel=inR[inR.length-1].i}
+  const p=uSel();if(!p)return uvSpeak('Place or select an item first so I know what to move!');
+  const nm=IT[p.k].n.split(' (')[0],big=/\b(lot|far|more|way|much)\b/.test(t)?56:28;
+  if(/\b(bigger|larger|grow|huge)\b/.test(t)){uSize(1);return uvSpeak(`Made ${nm} bigger!`)}
+  if(/\b(smaller|shrink|tiny|little)\b/.test(t)){uSize(-1);return uvSpeak(`Made ${nm} smaller!`)}
+  if(/\b(flip|turn around)\b/.test(t)){uFlip();return uvSpeak(`Flipped ${nm}!`)}
+  if(/\b(center|middle)\b/.test(t)){p.x=Math.round((360-IT[p.k].s*(p.z||1))/2);p.d=0;save();cloudSync();uStageRefresh();return uvSpeak(`Centered ${nm}!`)}
+  if(/\bleft\b/.test(t)){uNudge(-big,0,0);return uvSpeak(`Moved ${nm} left!`)}
+  if(/\bright\b/.test(t)){uNudge(big,0,0);return uvSpeak(`Moved ${nm} right!`)}
+  if(/\b(forward|front|closer)\b/.test(t)){uNudge(0,0,big);return uvSpeak(`Moved ${nm} closer!`)}
+  if(/\b(back|backward|further|wall)\b/.test(t)){uNudge(0,0,-big);return uvSpeak(`Moved ${nm} back!`)}
+  if(/\bup\b/.test(t)){uNudge(0,-big,-big);return uvSpeak(`Moved ${nm} up!`)}
+  if(/\bdown\b/.test(t)){uNudge(0,big,big);return uvSpeak(`Moved ${nm} down!`)}
+ }
+ // 9. Room switching
+ if(/\b(next room)\b/.test(t)){uvEnsure3D(-1);const nxt=Math.min(3,(UW.ri||0)+1);UW.mode==='edit'?uRoomTab(nxt):uSetRoom(nxt);return uvSpeak(`Welcome to the ${ROOMS[nxt].n}!`)}
+ if(/\b(previous room|last room|back room)\b/.test(t)){uvEnsure3D(-1);const prv=Math.max(0,(UW.ri||0)-1);UW.mode==='edit'?uRoomTab(prv):uSetRoom(prv);return uvSpeak(`Welcome to the ${ROOMS[prv].n}!`)}
+ if(roomIdx>=0&&!/\b(visit|shop)\b/.test(t)){
+  if(/\b(decorate|edit)\b/.test(t)){uvEnsureEdit(roomIdx);return uvSpeak(`Decorating your ${ROOMS[roomIdx].n}!`)}
+  uvEnsure3D(roomIdx);return uvSpeak(`Welcome to the ${ROOMS[roomIdx].n}!`)}
+ // 10. Wish list & House settings
+ if(/\b(wish list|wishlist)\b/.test(t)){
+  if(item){S.wish=S.wish||{};if(/\bremove\b/.test(t))delete S.wish[item.id];else S.wish[item.id]=1;save();cloudSync();return uvSpeak(S.wish[item.id]?`Added ${item.n.split(' (')[0]} to your wish list!`:`Removed ${item.n.split(' (')[0]} from your wish list.`)}
+  return uvSpeak('Say "Add unicorn to wish list" to save something you want!')}
+ const renameM=raw.match(/(?:rename|name|call)\s+(?:my\s+)?house\s+(?:to\s+)?(.+)/i);
+ if(renameM&&renameM[1]){const nn=renameM[1].replace(/[<>&"'`.!?]/g,'').trim().slice(0,22);if(nn){uName(nn);if(CUR==='universe')universe();return uvSpeak(`Your house is now named ${nn}!`)}}
+ if(/\b(let friends visit|make house public|public house)\b/.test(t)){uPub(true);if(CUR==='universe')universe();return uvSpeak('Friends can now visit your house!')}
+ if(/\b(hide my house|hide house|make house private|private house)\b/.test(t)){uPub(false);if(CUR==='universe')universe();return uvSpeak('Your house is now private.')}
+ // 11. Screen navigation & visiting friends
+ if(/\bvisit\b/.test(t)){
+  const allF=[...npcHomes(),...(UV.cloudFriends||[])];
+  const fMatch=allF.find(f=>t.includes(uvNorm(f.nickname))||(f.title&&t.includes(uvNorm(f.title))));
+  if(fMatch){nav('uview',fMatch.id);return uvSpeak(`Going to visit ${fMatch.nickname}'s 3D house!`)}
+  nav('uvisit');return uvSpeak('Here are friends and starter houses to visit! Say "Visit Luna" or "Visit Pip".')}
+ if(/\b(shop|store|show me|open)\b/.test(t)){
+  const cat=uvFindCat(t);if(cat){nav('ushop',cat);return uvSpeak(`Showing ${ctLabel(cat)} in the shop! Say "Buy" and any item name.`)}
+  if(/\b(shop|store)\b/.test(t)){nav('ushop');return uvSpeak(`Welcome to the shop! You have ${coins} coins. Say what you want to buy, or say "Show princesses" or "Show toys".`)}}
+ if(/\b(decorate|edit my house|edit house|build)\b/.test(t)){nav('uedit');return uvSpeak(`3D Decorate Studio is open in your ${ROOMS[UW?UW.ri:0].n}! Say what to buy, place, move, or paint.`)}
+ if(/\b(walk in|enter|go inside|my house|3d house|explore)\b/.test(t)){uvEnsure3D(-1);return uvSpeak(`Welcome inside your 3D house! You are in the ${ROOMS[UW.ri].n}. Say look left, look right, next room, or auto tour.`)}
+ if(/\b(leave|go back|back|hub|universe home)\b/.test(t)){if(CUR==='universe')return uvSpeak('You are on the My Universe home screen! Say "Walk in", "Shop", or "Decorate".');nav('universe');return uvSpeak('Back to My Universe home!')}
+ // 12. Kid shortcut: if they just say an item name like "unicorn" or "teddy bear"!
+ if(item&&!visiting){const nm=item.n.split(' (')[0];
+  if(uLeft(h,item.id)>0){uvPlaceWithPos(item.id,roomIdx,posW);return uvSpeak(`Put your ${nm} in the ${ROOMS[UW.ri].n}!`)}
+  return uvBuyFlow(item,roomIdx,true,posW)}
+ uvSpeak(`I heard "${raw}". Try saying "Buy a teddy bear", "Go to bedroom", "Paint walls starry night", "Look left", or "Help"!`)}
+
 /* --- hub --- */
 function universe(){uStop();const h=HM(),own=ITEMS.filter(i=>uOwned(h,i.id)>0).length,col=ITEMS.filter(i=>i.u),got=col.filter(i=>uOwned(h,i.id)>0).length;
- app.innerHTML=`<h2>🏡 My Universe</h2><p class="lead">Earn coins by learning, then fill your house with toys and decorations. Friends can visit, but only you can change your house.</p>
+ app.innerHTML=`<h2>🏡 My Universe · 3D</h2><p class="lead">Talk to shop, decorate, and explore your 3D house! Earn coins by learning, then fill every room with toys and paint.</p>
+ ${uvDockHTML('hub')}
  <section class="card uhub"><div class="uprev">${houseFront(h)}</div><div class="uinfo2"><label for="uname">My house name</label><input id="uname" maxlength="22" value="${esc(h.name)}" placeholder="${esc(S.name)}\u2019s house" onchange="uName(this.value)">
  <div class="stats" style="margin:12px 0"><div class="stat"><b>🪙 ${fmt(S.coins||0)}</b><small>coins to spend</small></div><div class="stat"><b>🧸 ${own}</b><small>things owned</small></div><div class="stat"><b>🪙 ${fmt(hVal(h))}</b><small>house value</small></div></div>
- <div class="row"><button class="btn" onclick="nav('uwalk')">🚪 Walk in</button><button class="btn alt" onclick="nav('uedit')">✏️ Decorate</button><button class="btn ghost" onclick="nav('ushop')">🛍️ Shop</button><button class="btn ghost" onclick="nav('uvisit')">👥 Visit friends</button></div>
+ <div class="row"><button class="btn" onclick="nav('uwalk')">🚪 Enter 3D house</button><button class="btn alt" onclick="nav('uedit')">✏️ 3D Decorate</button><button class="btn ghost" onclick="nav('ushop')">🛍️ Voice Shop</button><button class="btn ghost" onclick="nav('uvisit')">👥 Visit friends</button></div>
  <label class="sw"><input type="checkbox" role="switch" ${h.pub?'checked':''} onchange="uPub(this.checked)"> Let friends visit my house</label></div></section>
- <section class="card"><div class="row between"><h3>⭐ My collection</h3><span class="pill">${got} of ${col.length}</span></div><p><small>Collect every Fuzzy Pal, Pocket Pal and Princess. Tap one to see its price.</small></p><div class="colgrid">${col.map(i=>`<button class="colit${uOwned(h,i.id)?' got':''}" onclick="nav('ushop','${i.c}')" aria-label="${esc(i.n)}, ${uOwned(h,i.id)?'owned':i.p+' coins'}"><span class="svg">${FIG[i.a]()}</span><small>${uOwned(h,i.id)?'✓ '+esc(i.n.split(' (')[0]):'🪙 '+i.p}</small></button>`).join('')}</div></section>`}
+ <section class="card"><div class="row between"><h3>⭐ My collection</h3><span class="pill">${got} of ${col.length}</span></div><p><small>Collect every Fuzzy Pal, Pocket Pal and Princess. Tap one or say "Buy Mochi"!</small></p><div class="colgrid">${col.map(i=>`<button class="colit${uOwned(h,i.id)?' got':''}" onclick="nav('ushop','${i.c}')" aria-label="${esc(i.n)}, ${uOwned(h,i.id)?'owned':i.p+' coins'}"><span class="svg">${FIG[i.a]()}</span><small>${uOwned(h,i.id)?'✓ '+esc(i.n.split(' (')[0]):'🪙 '+i.p}</small></button>`).join('')}</div></section>`}
 function uName(v){const h=HM();h.name=String(v).replace(/[<>&"'`]/g,'').trim().slice(0,22);save();cloudSync();toast('House name saved')}
 function uPub(v){HM().pub=!!v;save();cloudSync();toast(v?'Friends can visit your house':'Your house is hidden from friends')}
-/* --- house viewer (walk in / visit) --- */
-function uHouse(h,o){h=HM(h);UW={mode:o.mode,h,owner:o.owner,id:o.id||null,x:60,tx:null,dir:0,cam:0,ri:0,on:false,inside:false,sel:null,sc:1};
+
+/* --- 3D house viewer (walk in / visit) --- */
+function uHouse(h,o){h=HM(h);UW={mode:o.mode,h,owner:o.owner,id:o.id||null,ri:0,ax:120,az:35,tx:null,dir:0,face:1,on:false,inside:false,sel:null,sc:1,yaw:-6,pitch:-4,zoom:1,night:false,tour:false};
  const nme=esc(hName(h,o.owner));
- app.innerHTML=`<h2>${o.mode=='visit'?'Visiting '+nme:nme}</h2><p class="lead">${o.mode=='visit'?`You are visiting ${esc(o.owner)}. You can look around, but only ${esc(o.owner)} can change anything here.`:'Walk around your house. Tap any item to see what it is and what it cost.'}</p>
- <div class="card center"><div class="uprev big">${houseFront(h)}</div><p><b>${h.placed.length}</b> things inside · worth <b>🪙 ${fmt(hVal(h))}</b></p><button class="btn alt" onclick="uEnter()">🚪 ${o.mode=='visit'?'Knock and walk in':'Walk in'}</button></div>`}
-function uEnter(){const h=UW.h;UW.inside=true;UW.sc=1;
- app.innerHTML=`<div class="row between"><h2 style="font-size:1.3rem">${esc(hName(h,UW.owner))}</h2><span class="pill" id="uroom">${ROOMS[0].e} ${ROOMS[0].n}</span></div>
- <div class="uview" id="uview" role="group" aria-label="House. Use the arrow keys or the walk buttons to move around."><div class="ustage" id="ustage" onclick="uStageTap(event)">${ROOMS.map((r,i)=>roomHTML(i,h,'walk')).join('')}<div class="me" id="uavatar" aria-hidden="true"><span>${S.av}</span></div></div></div>
+ app.innerHTML=`<h2>${o.mode==='visit'?'Visiting '+nme:nme}</h2><p class="lead">${o.mode==='visit'?`You are visiting ${esc(o.owner)}'s 3D house. Look around in 3D or add favorites to your wish list!`:'Step inside your 3D house! Drag to look around, or use Voice Buddy to explore, shop, and decorate.'}</p>
+ ${uvDockHTML(o.mode==='visit'?'visit':'hub')}
+ <div class="card center"><div class="uprev big">${houseFront(h)}</div><p><b>${h.placed.length}</b> things inside · worth <b>🪙 ${fmt(hVal(h))}</b></p><button class="btn alt" onclick="uEnter()">🚪 ${o.mode==='visit'?'Knock and enter 3D house':'Enter 3D house'}</button></div>`}
+function uEnter(){const h=UW.h;UW.inside=true;
+ const R_=ROOMS[UW.ri],gar=R_.id==='garden',visit=UW.mode==='visit';
+ app.innerHTML=`<div class="row between"><h2 style="font-size:1.3rem">${esc(hName(h,UW.owner))}</h2><div class="row"><span class="pill" id="uroom">${R_.e} ${R_.n}</span>${visit?'':'<button class="iconbtn" onclick="nav(\'uedit\')">✏️ Decorate</button>'}</div></div>
+ ${uvDockHTML(visit?'visit':'walk')}
+ <div class="row" role="group" aria-label="Choose a room" style="margin-bottom:10px">${ROOMS.map((r,i)=>`<button class="btn ${i===UW.ri?'':'ghost'}" aria-pressed="${i===UW.ri}" onclick="uSetRoom(${i})">${r.e} ${r.n}</button>`).join('')}</div>
+ <div class="u3d-shell${UW.night?' night':''}${gar?(UW.night?' garden-night':' garden-day'):''}" id="u3dshell" role="group" aria-label="3D House space. Drag to look around, tap items, or use Voice Buddy.">
+  <div class="u3d-hud"><span class="u3d-pill">🌀 3D Space</span><span class="u3d-pill" id="ucoins-hud">🪙 ${fmt(S.coins||0)}</span></div>
+  <div class="u3d-scale"><div class="u3d-cam" id="u3dcam">${u3dRoomHTML(UW.ri,h,'walk')}</div></div>
+ </div>
+ <p class="u3d-cap">Drag to look around in 3D · Tap floor to walk · Or talk!</p>
+ ${u3dCamBar()}
  <div class="walkpad" aria-label="Walk controls"><button class="btn ghost wbtn" aria-label="Walk left" onpointerdown="uDir(-1)" onpointerup="uDir(0)" onpointerleave="uDir(0)" onpointercancel="uDir(0)">◀</button><div class="wmid"><button class="btn ghost" onclick="uRoom(-1)">⏮ Previous room</button><button class="btn ghost" onclick="uRoom(1)">Next room ⏭</button></div><button class="btn ghost wbtn" aria-label="Walk right" onpointerdown="uDir(1)" onpointerup="uDir(0)" onpointerleave="uDir(0)" onpointercancel="uDir(0)">▶</button></div>
  <div id="uinfocard" aria-live="polite"></div>
- <section class="card"><h3>Everything in this house</h3><p><small>${h.placed.length} things · worth 🪙 ${fmt(hVal(h))}. Tap one to walk there.</small></p><div class="tour">${h.placed.length?h.placed.slice().sort((a,b)=>a.r-b.r||a.x-b.x).map(p=>{const it=IT[p.k];return `<button class="tourit" onclick="uGo('${esc(p.i)}')"><span class="ti">${artHTML(it)}</span><span><b>${esc(it.n)}</b><br><small>${ROOMS[p.r].n} · 🪙 ${it.p}</small></span></button>`}).join(''):'<p><small>Nothing here yet.</small></p>'}</div></section>
+ <section class="card"><h3>Everything in this house</h3><p><small>${h.placed.length} things · worth 🪙 ${fmt(hVal(h))}. Tap one or say "Walk to…" to visit it.</small></p><div class="tour">${h.placed.length?h.placed.slice().sort((a,b)=>a.r-b.r||a.x-b.x).map(p=>{const it=IT[p.k];return `<button class="tourit" onclick="uGo('${esc(p.i)}')"><span class="ti">${artHTML(it)}</span><span><b>${esc(it.n)}</b><br><small>${ROOMS[p.r].n} · 🪙 ${it.p}</small></span></button>`}).join(''):'<p><small>Nothing here yet. Say "Buy a sofa and put it here"!</small></p>'}</div></section>
  <p class="center"><button class="btn ghost" onclick="uLeave()">🚪 Leave the house</button></p>`;
- UW.sc=uSc();const v=$('uview');v.style.height=(300*UW.sc)+'px';$('ustage').style.transform=`scale(${UW.sc})`;UW.on=true;UW.t=0;requestAnimationFrame(uLoop)}
-function uLoop(t){if(!UW||!UW.on)return;const st=$('ustage'),me=$('uavatar'),v=$('uview');if(!st||!me||!v||!document.body.contains(st)){UW.on=false;return}
- const dt=Math.min(.05,(t-(UW.t||t))/1000);UW.t=t;let mv=0;
- if(UW.dir)mv=UW.dir;else if(UW.tx!=null){const d=UW.tx-UW.x;if(Math.abs(d)<5)UW.tx=null;else mv=Math.sign(d)}
- if(mv){UW.x=Math.max(24,Math.min(1416,UW.x+mv*170*dt));UW.face=mv}
- me.style.left=(UW.x-24)+'px';me.classList.toggle('walk',!!mv);me.firstChild.style.transform=UW.face<0?'scaleX(-1)':'';
- const vw=v.clientWidth/UW.sc;let cam=Math.max(0,Math.min(1440-vw,UW.x-vw/2));UW.cam+=(cam-UW.cam)*Math.min(1,dt*7);st.style.transform=`translateX(${-UW.cam*UW.sc}px) scale(${UW.sc})`;
- const ri=Math.min(3,Math.floor(UW.x/360));if(ri!==UW.ri){UW.ri=ri;const e=$('uroom');if(e)e.textContent=ROOMS[ri].e+' '+ROOMS[ri].n}
+ u3dBind();UW.on=true;UW.t=0;requestAnimationFrame(uLoop)}
+function uSetRoom(i){if(!UW)return;const ni=Math.max(0,Math.min(3,i));UW.ri=ni;UW.tx=null;UW.dir=0;UW.ax=Math.max(70,Math.min(470,UW.ax||140));
+ if(UW.mode==='edit'){UW.sel=null;uEditRender();return}
+ if(UW.inside){uEnter()}else{u3dRefreshRoom()}}
+function uLoop(t){if(!UW||!UW.on)return;const sh=$('u3dshell');if(!sh||!document.body.contains(sh)){UW.on=false;return}
+ const dt=Math.min(.05,(t-(UW.t||t))/1000);UW.t=t;
+ if(UW.tour){UW.yaw=Math.sin(t/1500)*24;UW.pitch=-4+Math.cos(t/2300)*4.5;u3dApplyCam()}
+ const me=$('uavatar');
+ if(me&&UW.inside&&UW.mode!=='edit'){let mv=0;
+  if(UW.dir)mv=UW.dir;else if(UW.tx!=null){const d=UW.tx-UW.ax;if(Math.abs(d)<6)UW.tx=null;else mv=Math.sign(d)}
+  if(mv){UW.ax+=mv*180*dt;UW.face=mv;
+   if(UW.ax<44&&UW.ri>0){UW.ax=465;uSetRoom(UW.ri-1);return}
+   if(UW.ax>496&&UW.ri<3){UW.ax=75;uSetRoom(UW.ri+1);return}
+   UW.ax=Math.max(46,Math.min(494,UW.ax))}
+  me.style.transform=`translate3d(${(UW.ax-31).toFixed(1)}px,245px,${UW.az||35}px)`;
+  me.classList.toggle('walk',!!mv);
+  const sp=me.querySelector('.me3d-sp');if(sp)sp.style.transform=UW.face<0?'scaleX(-1)':''}
  requestAnimationFrame(uLoop)}
 function uDir(d){if(UW){UW.dir=d;if(d)UW.tx=null}}
-function uRoom(d){if(!UW)return;const i=Math.max(0,Math.min(3,Math.floor(UW.x/360)+d));UW.tx=i*360+180;UW.dir=0}
-function uStageTap(e){if(!UW||!UW.inside||e.target.closest('.it'))return;const r=$('ustage').getBoundingClientRect();UW.tx=Math.max(24,Math.min(1416,(e.clientX-r.left)/UW.sc));UW.dir=0}
-function uGo(i){const p=UW.h.placed.find(q=>q.i===i);if(!p)return;UW.tx=p.r*360+p.x+(IT[p.k].s*(p.z||1))/2;UW.dir=0;uInfo(p);const v=$('uview');if(v&&v.scrollIntoView)v.scrollIntoView({behavior:'smooth',block:'center'})}
+function uRoom(d){if(!UW)return;uSetRoom((UW.ri||0)+d)}
+function uGo(i){const p=UW.h.placed.find(q=>q.i===i);if(!p)return;
+ if(UW.ri!==p.r){UW.ri=p.r;uEnter()}
+ UW.ax=Math.max(60,Math.min(480,((+p.x||0)/360)*420+60));UW.tx=UW.ax;UW.dir=0;uInfo(p);
+ const v=$('u3dshell');if(v&&v.scrollIntoView)v.scrollIntoView({behavior:'smooth',block:'center'})}
 function uLeave(){uStop();back()}
-function uInfo(p){const it=IT[p.k],h=UW.h,mine=UW.mode!='visit',wish=!!(S.wish&&S.wish[p.k]),can=(S.coins||0)>=it.p;
- $('uinfocard').innerHTML=`<section class="card infocard"><div class="ia">${artHTML(it)}</div><div class="ib"><h3>${esc(it.n)}</h3><p><span class="price">🪙 ${it.p}</span> · ${ctLabel(it.c)}${it.u?' · collectible':''}</p><p><small>In the ${ROOMS[p.r].n} · ${mine?'You own this':'Owned by '+esc(UW.owner)}</small></p>
+function uInfo(p){const it=IT[p.k],mine=UW.mode!=='visit',wish=!!(S.wish&&S.wish[p.k]),can=(S.coins||0)>=it.p,el=$('uinfocard');if(!el)return;
+ el.innerHTML=`<section class="card infocard"><div class="ia">${artHTML(it)}</div><div class="ib"><h3>${esc(it.n)}</h3><p><span class="price">🪙 ${it.p}</span> · ${ctLabel(it.c)}${it.u?' · collectible':''}</p><p><small>In the ${ROOMS[p.r].n} · ${mine?'You own this':'Owned by '+esc(UW.owner)}</small></p>
  ${mine?'':`<div class="row"><button class="btn ${wish?'':'alt'}" aria-pressed="${wish}" onclick="uWish('${it.id}','${esc(p.i)}')">${wish?'❤️ On my wish list':'🤍 Add to my wish list'}</button><button class="btn ghost" onclick="nav('ushop','${it.c}')">🛍️ See in shop</button></div><p><small>${can?'You have enough coins for this!':'You need '+(it.p-(S.coins||0))+' more coins.'}</small></p>`}</div></section>`}
-function uTap(i){if(!UW)return;const p=UW.h.placed.find(q=>q.i===i);if(!p)return;if(UW.mode=='edit'){UW.sel=i;document.querySelectorAll('.it').forEach(b=>b.classList.toggle('sel',b.dataset.i===i));uSelBar();return}
- UW.tx=p.r*360+p.x+(IT[p.k].s*(p.z||1))/2;UW.dir=0;uInfo(p)}
+function uTap(i){if(!UW)return;const p=UW.h.placed.find(q=>q.i===i);if(!p)return;
+ if(UW.mode==='edit'){UW.sel=i;document.querySelectorAll('.it3d').forEach(b=>b.classList.toggle('sel',b.dataset.i===i));uSelBar();return}
+ UW.tx=Math.max(54,Math.min(486,((+p.x||0)/360)*420+60));UW.dir=0;uInfo(p)}
 function uWish(k,pi){S.wish=S.wish||{};if(S.wish[k])delete S.wish[k];else S.wish[k]=1;save();cloudSync();const p=UW.h.placed.find(q=>q.i===pi);if(p)uInfo(p);toast(S.wish[k]?'Added to your wish list ❤️':'Removed from your wish list')}
-/* --- decorate (own house only) --- */
-function uEdit(){uStop();const h=HM();UW={mode:'edit',h,owner:S.name,ri:(UW&&UW.mode=='edit'&&UW.ri)||0,sel:null,tab:(UW&&UW.mode=='edit'&&UW.tab)||'stuff',sc:1};uEditRender()}
-function uEditRender(){const h=UW.h;
- app.innerHTML=`<h2>✏️ Decorate my house</h2><p class="lead">Pick a room, then drag things to move them. Use the buttons to nudge, flip, resize or put them away.</p>
+
+/* --- 3D decorate (own house only) --- */
+function uEdit(){uStop();const h=HM();UW={mode:'edit',h,owner:S.name,ri:(UW&&UW.ri)||0,sel:null,tab:(UW&&UW.mode==='edit'&&UW.tab)||'stuff',sc:1,yaw:(UW&&UW.yaw!=null)?UW.yaw:-6,pitch:(UW&&UW.pitch!=null)?UW.pitch:-4,zoom:(UW&&UW.zoom)||1,night:!!(UW&&UW.night),tour:false};uEditRender()}
+function uEditRender(){const h=UW.h,R_=ROOMS[UW.ri],gar=R_.id==='garden';
+ app.innerHTML=`<div class="row between"><h2>✏️ 3D Decorate</h2><span class="pill coin" id="ucoins">🪙 ${fmt(S.coins||0)}</span></div>
+ <p class="lead">Talk to shop, place, move, resize, or paint in 3D — or drag items and spin the room directly.</p>
+ ${uvDockHTML('edit')}
  <div class="row" role="group" aria-label="Choose a room">${ROOMS.map((r,i)=>`<button class="btn ${i===UW.ri?'':'ghost'}" aria-pressed="${i===UW.ri}" onclick="uRoomTab(${i})">${r.e} ${r.n}</button>`).join('')}</div>
- <div class="uview edit" id="uview" style="margin-top:12px"><div class="ustage single" id="ustage">${roomHTML(UW.ri,h,'edit')}</div></div>
+ <div class="u3d-shell edit${UW.night?' night':''}${gar?(UW.night?' garden-night':' garden-day'):''}" id="u3dshell" style="margin-top:12px">
+  <div class="u3d-hud"><span class="u3d-pill" id="uroom">${R_.e} ${R_.n}</span><span class="u3d-pill">✏️ 3D Studio</span></div>
+  <div class="u3d-scale"><div class="u3d-cam" id="u3dcam">${u3dRoomHTML(UW.ri,h,'edit')}</div></div>
+ </div>
+ <p class="u3d-cap">Drag background to look around · Drag item to move in 3D · Or talk!</p>
+ ${u3dCamBar()}
  <div id="selbar" aria-live="polite"></div>
- <div class="row" role="tablist" aria-label="What to do"><button class="btn ${UW.tab=='stuff'?'':'ghost'}" role="tab" aria-selected="${UW.tab=='stuff'}" onclick="uTab('stuff')">🧰 My stuff</button><button class="btn ${UW.tab=='paint'?'':'ghost'}" role="tab" aria-selected="${UW.tab=='paint'}" onclick="uTab('paint')">🎨 Paint</button><button class="btn ghost" onclick="nav('ushop')">🛍️ Shop</button><button class="btn alt" onclick="nav('uwalk')">🚪 Walk in</button></div>
+ <div class="row" role="tablist" aria-label="What to do"><button class="btn ${UW.tab==='stuff'?'':'ghost'}" role="tab" aria-selected="${UW.tab==='stuff'}" onclick="uTab('stuff')">🧰 My stuff</button><button class="btn ${UW.tab==='paint'?'':'ghost'}" role="tab" aria-selected="${UW.tab==='paint'}" onclick="uTab('paint')">🎨 Paint</button><button class="btn ghost" onclick="nav('ushop')">🛍️ Voice Shop</button><button class="btn alt" onclick="nav('uwalk')">🚪 Walk in 3D</button></div>
  <div id="utab" style="margin-top:12px"></div>`;
- UW.sc=uSc();const v=$('uview');v.style.height=(300*UW.sc)+'px';$('ustage').style.transform=`scale(${UW.sc})`;v.style.maxWidth=(360*UW.sc)+'px';uSelBar();uTabRender()}
-function uRoomTab(i){UW.ri=i;UW.sel=null;uEditRender()}
-function uTab(t){UW.tab=t;uTabRender();document.querySelectorAll('[role=tab]').forEach(b=>{const on=b.textContent.includes(t=='stuff'?'My stuff':'Paint');b.classList.toggle('ghost',!on);b.setAttribute('aria-selected',on)})}
-function uStageRefresh(){$('ustage').innerHTML=roomHTML(UW.ri,UW.h,'edit')}
-function uTabRender(){const h=UW.h,el=$('utab');
- if(UW.tab=='stuff'){const inv=ITEMS.filter(i=>uOwned(h,i.id)>0);
-  el.innerHTML=inv.length?`<h3>My stuff</h3><p><small>Tap something to put it in the ${ROOMS[UW.ri].n}.</small></p><div class="invgrid">${inv.map(i=>`<button class="invit" ${uLeft(h,i.id)>0?'':'disabled'} onclick="uPlace('${i.id}')" aria-label="Place ${esc(i.n)}. ${uLeft(h,i.id)} left."><span class="ti">${artHTML(i)}</span><small>${esc(i.n.split(' (')[0])}</small><em>${uLeft(h,i.id)} left</em></button>`).join('')}</div>`:'<div class="card center"><p>You do not own anything yet.</p><button class="btn" onclick="nav(\'ushop\')">🛍️ Go to the shop</button></div>';return}
+ u3dBind();uSelBar();uTabRender()}
+function uRoomTab(i){UW.ri=Math.max(0,Math.min(3,i));UW.sel=null;uEditRender()}
+function uTab(t){UW.tab=t;uTabRender();document.querySelectorAll('[role=tab]').forEach(b=>{const on=b.textContent.includes(t==='stuff'?'My stuff':'Paint');b.classList.toggle('ghost',!on);b.setAttribute('aria-selected',on)})}
+function uStageRefresh(){u3dRefreshRoom()}
+function uTabRender(){const h=UW.h,el=$('utab');if(!el)return;
+ if(UW.tab==='stuff'){const inv=ITEMS.filter(i=>uOwned(h,i.id)>0);
+  el.innerHTML=inv.length?`<h3>My stuff</h3><p><small>Tap something or say "Put [name] in ${ROOMS[UW.ri].n}" to place it in 3D.</small></p><div class="invgrid">${inv.map(i=>`<button class="invit" ${uLeft(h,i.id)>0?'':'disabled'} onclick="uPlace('${i.id}')" aria-label="Place ${esc(i.n)}. ${uLeft(h,i.id)} left."><span class="ti">${artHTML(i)}</span><small>${esc(i.n.split(' (')[0])}</small><em>${uLeft(h,i.id)} left</em></button>`).join('')}</div>`:'<div class="card center"><p>You do not own anything yet. Say "Buy a teddy bear" or open the shop!</p><button class="btn" onclick="nav(\'ushop\')">🛍️ Go to the shop</button></div>';return}
  const R_=ROOMS[UW.ri];const sw=(o,cur,fn)=>`<button class="swatch${cur===o.id?' on':''}" style="background:${o.bg.includes('(')?o.bg:o.c}" onclick="${fn}('${o.id}')" aria-label="${esc(o.n)}, ${pOwn(h,o.id)?'owned':o.p+' coins'}" aria-pressed="${cur===o.id}"><small>${pOwn(h,o.id)?(cur===o.id?'✓':''):'🪙 '+o.p}</small></button>`;
- el.innerHTML=`<h3>Paint</h3><p><small>Painting costs coins the first time. After that you can use that color again for free.</small></p>
- ${R_.id=='garden'?'<p><small>The garden sky cannot be painted, but you can change the ground.</small></p>':`<h4>Walls · ${R_.n}</h4><div class="swgrid">${PTYPES.wall.map(o=>sw(o,h.walls[R_.id],'uPaint')).join('')}</div>`}
+ el.innerHTML=`<h3>Paint</h3><p><small>Tap a color or say "Paint walls starry night" / "Make floor blue carpet".</small></p>
+ ${R_.id==='garden'?'<p><small>The garden sky is open 3D air — you can change the ground below.</small></p>':`<h4>Walls · ${R_.n}</h4><div class="swgrid">${PTYPES.wall.map(o=>sw(o,h.walls[R_.id],'uPaint')).join('')}</div>`}
  <h4>Floor · ${R_.n}</h4><div class="swgrid">${PTYPES.floor.map(o=>sw(o,h.floors[R_.id],'uPaint')).join('')}</div>
  <h4>Roof (outside)</h4><div class="swgrid">${PTYPES.roof.map(o=>sw(o,h.roof,'uPaint')).join('')}</div>
  <h4>Front door (outside)</h4><div class="swgrid">${PTYPES.door.map(o=>sw(o,h.door,'uPaint')).join('')}</div>`}
 async function uPaint(id){if(!UW||UW.mode!=='edit')return;const h=UW.h,o=PN[id],R_=ROOMS[UW.ri].id;
  if(!pOwn(h,id)){if((S.coins||0)<o.p)return toast(`You need ${o.p-(S.coins||0)} more coins for ${o.n}. Play a mission to earn more!`);
   if(await ask('Buy this paint?',`${o.n} costs 🪙 ${o.p}. You will have ${(S.coins||0)-o.p} left.`,[['Buy it'],['Not now','ghost']])!==0)return;S.coins-=o.p;h.paints[id]=1;try{sfx('catch')}catch(e){}}
- if(o.t[0]=='w')h.walls[R_]=id;else if(o.t[0]=='f')h.floors[R_]=id;else if(o.t[0]=='r')h.roof=id;else h.door=id;
+ if(o.t[0]==='w')h.walls[R_]=id;else if(o.t[0]==='f')h.floors[R_]=id;else if(o.t[0]==='r')h.roof=id;else h.door=id;
  save();cloudSync();uStageRefresh();uTabRender()}
-function uPlace(k){if(!UW||UW.mode!=='edit')return;const h=UW.h,it=IT[k];if(!it||uLeft(h,k)<=0)return;const s=it.s,p={i:'p'+(h.seq++),k,r:UW.ri,x:Math.round((360-s)/2+R(-40,40)),y:it.k=='w'?R(30,70):268-s,f:0,z:1};h.placed.push(p);UW.sel=p.i;save();cloudSync();try{sfx('hop')}catch(e){}uStageRefresh();uSelBar();uTabRender()}
+function uPlace(k){if(!UW||UW.mode!=='edit')return;const h=UW.h,it=IT[k];if(!it||uLeft(h,k)<=0)return;const s=it.s,p={i:'p'+(h.seq++),k,r:UW.ri,x:Math.round((360-s)/2+R(-40,40)),y:it.k==='w'?R(34,76):268-s,d:R(-35,35),f:0,z:1};h.placed.push(p);UW.sel=p.i;save();cloudSync();try{sfx('hop')}catch(e){}uStageRefresh();uSelBar();uTabRender()}
 function uSel(){return UW&&UW.h.placed.find(p=>p.i===UW.sel)}
-function uSelBar(){const e=$('selbar');if(!e)return;const p=uSel();if(!p){e.innerHTML='<p class="center"><small>Tap an item in the room to move or change it.</small></p>';return}const it=IT[p.k];
- e.innerHTML=`<section class="card selc"><div class="row between"><span><b>${esc(it.n)}</b> · 🪙 ${it.p}</span><button class="btn ghost" onclick="uAway()">📦 Put away</button></div><div class="row center" role="group" aria-label="Move, flip and resize"><button class="iconbtn" aria-label="Move left" onclick="uNudge(-10,0)">◀</button><button class="iconbtn" aria-label="Move up" onclick="uNudge(0,-10)">▲</button><button class="iconbtn" aria-label="Move down" onclick="uNudge(0,10)">▼</button><button class="iconbtn" aria-label="Move right" onclick="uNudge(10,0)">▶</button><button class="iconbtn" onclick="uFlip()">⇋ Flip</button><button class="iconbtn" aria-label="Smaller" onclick="uSize(-1)">➖</button><button class="iconbtn" aria-label="Bigger" onclick="uSize(1)">➕</button></div></section>`}
-function uNudge(dx,dy){if(!UW||UW.mode!=='edit')return;const p=uSel();if(!p)return;const s=IT[p.k].s*(p.z||1);p.x=Math.max(-s*.2,Math.min(360-s*.8,p.x+dx));p.y=Math.max(-s*.1,Math.min(300-s*.5,p.y+dy));save();cloudSync();uStageRefresh()}
+function uSelBar(){const e=$('selbar');if(!e)return;const p=uSel();if(!p){e.innerHTML='<p class="center"><small>Tap an item in 3D or say its name to move, flip, or resize it.</small></p>';return}const it=IT[p.k];
+ e.innerHTML=`<section class="card selc"><div class="row between"><span><b>${esc(it.n)}</b> · 🪙 ${it.p}</span><button class="btn ghost" onclick="uAway()">📦 Put away</button></div><div class="row center" role="group" aria-label="Move, flip and resize"><button class="iconbtn" aria-label="Move left" onclick="uNudge(-16,0,0)">◀ Left</button><button class="iconbtn" aria-label="Move right" onclick="uNudge(16,0,0)">Right ▶</button>${it.k==='w'?`<button class="iconbtn" aria-label="Move up" onclick="uNudge(0,-16,0)">▲ Up</button><button class="iconbtn" aria-label="Move down" onclick="uNudge(0,16,0)">▼ Down</button>`:`<button class="iconbtn" aria-label="Move back" onclick="uNudge(0,0,-20)">⬆ Back</button><button class="iconbtn" aria-label="Move closer" onclick="uNudge(0,0,20)">⬇ Closer</button>`}<button class="iconbtn" onclick="uFlip()">⇋ Flip</button><button class="iconbtn" aria-label="Smaller" onclick="uSize(-1)">➖</button><button class="iconbtn" aria-label="Bigger" onclick="uSize(1)">➕</button></div></section>`}
+function uNudge(dx,dy,dd){if(!UW||UW.mode!=='edit')return;const p=uSel();if(!p)return;const it=IT[p.k],s=it.s*(p.z||1);
+ p.x=Math.max(0,Math.min(360-s*.4,p.x+(dx||0)));
+ if(it.k==='w'){p.y=Math.max(10,Math.min(220,p.y+(dy||0)))}
+ else{const curD=u3dDepth(p,it);p.d=Math.max(-95,Math.min(82,curD+(dd||0)))}
+ save();cloudSync();uStageRefresh()}
 function uFlip(){if(!UW||UW.mode!=='edit')return;const p=uSel();if(!p)return;p.f=p.f?0:1;save();cloudSync();uStageRefresh()}
 const ZS=[.7,.85,1,1.2,1.45];
 function uSize(d){if(!UW||UW.mode!=='edit')return;const p=uSel();if(!p)return;let i=ZS.indexOf(p.z||1);if(i<0)i=2;p.z=ZS[Math.max(0,Math.min(ZS.length-1,i+d))];save();cloudSync();uStageRefresh()}
 function uAway(){if(!UW||UW.mode!=='edit')return;const h=UW.h,i=h.placed.findIndex(p=>p.i===UW.sel);if(i<0)return;h.placed.splice(i,1);UW.sel=null;save();cloudSync();uStageRefresh();uSelBar();uTabRender();toast('Put away. It is back in My stuff.')}
-function uDown(e,i){if(!UW||UW.mode!=='edit')return;const p=UW.h.placed.find(q=>q.i===i);if(!p)return;const el=e.currentTarget,sc=UW.sc,sx=e.clientX,sy=e.clientY,ox=p.x,oy=p.y,s=IT[p.k].s*(p.z||1);let moved=false;UW.sel=i;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
- el.onpointermove=ev=>{const dx=(ev.clientX-sx)/sc,dy=(ev.clientY-sy)/sc;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;p.x=Math.max(-s*.2,Math.min(360-s*.8,ox+dx));p.y=Math.max(-s*.1,Math.min(300-s*.5,oy+dy));el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.zIndex=Math.round(p.y+s)};
- el.onpointerup=el.onpointercancel=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;if(moved){save();cloudSync()}}}
-/* --- shop --- */
+function uDown(e,i){if(!UW||UW.mode!=='edit')return;const p=UW.h.placed.find(q=>q.i===i);if(!p)return;const el=e.currentTarget,sc=UW.sc||1,sx=e.clientX,sy=e.clientY,it=IT[p.k],ox=p.x,oy=p.y,od=u3dDepth(p,it);let moved=false;UW.sel=i;e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId)}catch(x){}
+ el.onpointermove=ev=>{const dx=(ev.clientX-sx)/(sc*1.16),dy=(ev.clientY-sy)/sc;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
+  p.x=Math.max(0,Math.min(340,ox+dx));
+  if(it.k==='w'){p.y=Math.max(10,Math.min(220,oy+dy))}else{p.d=Math.max(-95,Math.min(82,od+dy*0.95))}
+  const s=Math.round(it.s*(p.z||1)*1.16),x3=Math.round(Math.max(46,Math.min(494,(p.x/360)*420+60)));
+  if(it.k==='w'){const y3=Math.round(Math.max(26,Math.min(206,(p.y/300)*230+18)));el.style.transform=`translate3d(${x3-s/2}px,${y3}px,-124px)`}
+  else if(it.id==='rug'){const rw=Math.round(s*1.25),rh=Math.round(s*0.75);el.style.transform=`translate3d(${x3-rw/2}px,${318-rh/2}px,${p.d}px) rotateX(90deg)`}
+  else{el.style.transform=`translate3d(${x3-s/2}px,${319-s}px,${p.d}px)`;el.style.zIndex=Math.round(p.d+300)}};
+ el.onpointerup=el.onpointercancel=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;if(moved){save();cloudSync()}uSelBar()}}
+
+/* --- voice-powered shop --- */
 function uShop(cat){uStop();cat=cat||UA_cat||'fuzzy';UA_cat=cat;const h=HM(),coins=S.coins||0;
- const list=cat=='paint'?[]:ITEMS.filter(i=>i.c==cat);
- app.innerHTML=`<div class="row between"><h2>🛍️ Shop</h2><span class="pill coin" aria-label="${coins} coins">🪙 ${fmt(coins)}</span></div><p class="lead">You can only buy things with coins you earned by learning. Every item has a price.</p>
- <div class="row" role="tablist" aria-label="Shop sections">${UCATS.map(c=>`<button class="btn ${c[0]==cat?'':'ghost'}" role="tab" aria-selected="${c[0]==cat}" onclick="uShop('${c[0]}')">${c[2]} ${c[1]}</button>`).join('')}</div>
- ${cat=='paint'?`<section class="card"><p>Paint is bought while you decorate. Open <b>Decorate → Paint</b> to see every color and its price.</p><p><button class="btn alt" onclick="nav('uedit');setTimeout(()=>uTab('paint'),0)">🎨 Open paint shelf</button></p><div class="swgrid">${[...PTYPES.wall,...PTYPES.floor,...PTYPES.roof,...PTYPES.door].filter(o=>o.p>0).map(o=>`<span class="swatch ro" style="background:${o.bg.includes('(')?o.bg:o.c}" title="${esc(o.n)}"><small>🪙 ${o.p}</small></span>`).join('')}</div></section>`
+ const list=cat==='paint'?[]:ITEMS.filter(i=>i.c===cat);
+ app.innerHTML=`<div class="row between"><h2>🛍️ Voice Shop</h2><span class="pill coin" aria-label="${coins} coins">🪙 ${fmt(coins)}</span></div>
+ <p class="lead">Just talk to buy anything! Say <b>"Buy a unicorn"</b> or <b>"Buy a sofa and put it in living room"</b> — or tap below.</p>
+ ${uvDockHTML('shop')}
+ <div class="row" role="tablist" aria-label="Shop sections">${UCATS.map(c=>`<button class="btn ${c[0]===cat?'':'ghost'}" role="tab" aria-selected="${c[0]===cat}" onclick="uShop('${c[0]}')">${c[2]} ${c[1]}</button>`).join('')}</div>
+ ${cat==='paint'?`<section class="card"><p>Say <b>"Paint walls starry night"</b> or <b>"Make floor blue carpet"</b> to buy and paint in one step, or open the paint shelf.</p><p><button class="btn alt" onclick="nav('uedit');setTimeout(()=>uTab('paint'),0)">🎨 Open 3D paint shelf</button></p><div class="swgrid">${[...PTYPES.wall,...PTYPES.floor,...PTYPES.roof,...PTYPES.door].filter(o=>o.p>0).map(o=>`<span class="swatch ro" style="background:${o.bg.includes('(')?o.bg:o.c}" title="${esc(o.n)}"><small>🪙 ${o.p}</small></span>`).join('')}</div></section>`
  :`<div class="shopgrid">${list.map(i=>{const own=uOwned(h,i.id),done=i.u&&own>0,can=coins>=i.p,wish=S.wish&&S.wish[i.id];return `<article class="shopit${done?' got':''}"><div class="sp">${artHTML(i)}</div><b>${esc(i.n)}</b><div class="price">🪙 ${i.p}${wish?' ❤️':''}</div><small>${own?`You own ${own}`:ctLabel(i.c)}</small>${done?'<button class="btn ghost" disabled>✓ In your collection</button>':`<button class="btn ${can?'alt':'ghost'}" aria-disabled="${!can}" onclick="uBuy('${i.id}')">${can?'Buy':'Need '+(i.p-coins)+' more'}</button>`}</article>`}).join('')}</div>`}`}
-let UA_cat='fuzzy';
 async function uBuy(id){const it=IT[id],h=HM();if(it.u&&uOwned(h,id))return toast('You already have this one!');const coins=S.coins||0;
  if(coins<it.p)return toast(`You need ${it.p-coins} more coins. Play a mission to earn them!`);
  if(await ask('Buy this?',`${it.n} costs 🪙 ${it.p}. You will have 🪙 ${coins-it.p} left.`,[['Buy it'],['Not now','ghost']])!==0)return;
  if((S.coins||0)<it.p)return;S.coins-=it.p;h.owned[id]=uOwned(h,id)+1;save();cloudSync();try{sfx('catch')}catch(e){}
- uShop(UA_cat);toast(`You bought ${it.n}!`,'Place it now',()=>{nav('uedit');setTimeout(()=>{if(UW&&UW.mode=='edit')uPlace(id)},0)})}
+ uShop(UA_cat);toast(`You bought ${it.n}!`,'Place in 3D now',()=>{nav('uedit');setTimeout(()=>{if(UW&&UW.mode==='edit')uPlace(id)},0)})}
+
 /* --- visiting --- */
-const NPCP=(k,r,x,f)=>({i:'n'+k+r+x,k,r,x,y:IT[k].k=='w'?44:268-IT[k].s,f:f||0,z:1});
+const NPCP=(k,r,x,f,d)=>({i:'n'+k+r+x,k,r,x,y:IT[k].k==='w'?44:268-IT[k].s,d:d!=null?d:0,f:f||0,z:1});
 function npcHomes(){return[
- {id:'npc-luna',nickname:'Luna',avatar:'🦄',grade:2,home:{name:'Luna\u2019s Palace',walls:{living:'w-blush',bed:'w-lavender',play:'w-stripes'},floors:{living:'f-carpP',bed:'f-carpP',play:'f-light'},roof:'r-pink',door:'d-pink',placed:[NPCP('sofa',0,26),NPCP('pr1',0,170),NPCP('pr3',0,238,1),NPCP('window',0,40),NPCP('plant',0,126),NPCP('bed',1,24),NPCP('pr5',1,170),NPCP('pic',1,226),NPCP('dresser',1,262),NPCP('castle',2,50),NPCP('unicorn',2,170),NPCP('teddy',2,246),NPCP('lights',2,60),NPCP('tree',3,10),NPCP('fountain',3,120),NPCP('tulip',3,226),NPCP('bunny',3,276)]}},
- {id:'npc-pip',nickname:'Pip',avatar:'🐲',grade:3,home:{name:'Pip\u2019s Gadget Lab',walls:{living:'w-mint',bed:'w-sky',play:'w-stars'},floors:{living:'f-wood',bed:'f-light',play:'f-carpB'},roof:'r-green',door:'d-blue',placed:[NPCP('tv',0,40),NPCP('pk1',0,130),NPCP('pk2',0,180),NPCP('pk3',0,230),NPCP('books',0,276),NPCP('clock',0,150),NPCP('bed',1,30),NPCP('pk5',1,150),NPCP('scope',1,230),NPCP('map',1,170),NPCP('console',2,40),NPCP('rocket',2,110),NPCP('pk4',2,190),NPCP('pk8',2,250),NPCP('disco',2,150),NPCP('pine',3,16),NPCP('bike',3,130),NPCP('fire',3,220),NPCP('puppy',3,280)]}}]}
+ {id:'npc-luna',nickname:'Luna',avatar:'🦄',grade:2,home:{name:'Luna\u2019s Palace',walls:{living:'w-blush',bed:'w-lavender',play:'w-stripes'},floors:{living:'f-carpP',bed:'f-carpP',play:'f-light'},roof:'r-pink',door:'d-pink',placed:[NPCP('sofa',0,36,0,-58),NPCP('rug',0,150,0,10),NPCP('pr1',0,175,0,22),NPCP('pr3',0,245,1,-10),NPCP('window',0,60),NPCP('plant',0,290,0,-50),NPCP('bed',1,40,0,-55),NPCP('pr5',1,175,0,15),NPCP('pic',1,210),NPCP('dresser',1,270,0,-60),NPCP('castle',2,55,0,-45),NPCP('unicorn',2,175,0,25),NPCP('teddy',2,255,0,-5),NPCP('lights',2,85),NPCP('tree',3,25,0,-60),NPCP('fountain',3,155,0,-10),NPCP('tulip',3,235,0,40),NPCP('bunny',3,280,0,20)]}},
+ {id:'npc-pip',nickname:'Pip',avatar:'🐲',grade:3,home:{name:'Pip\u2019s Gadget Lab',walls:{living:'w-mint',bed:'w-sky',play:'w-stars'},floors:{living:'f-wood',bed:'f-light',play:'f-carpB'},roof:'r-green',door:'d-blue',placed:[NPCP('tv',0,45,0,-65),NPCP('pk1',0,130,0,20),NPCP('pk2',0,185,0,-15),NPCP('pk3',0,235,0,35),NPCP('books',0,285,0,-60),NPCP('clock',0,165),NPCP('bed',1,40,0,-55),NPCP('pk5',1,155,0,20),NPCP('scope',1,245,0,-30),NPCP('map',1,175),NPCP('console',2,55,0,-35),NPCP('rocket',2,125,0,-55),NPCP('pk4',2,195,0,25),NPCP('pk8',2,265,0,-10),NPCP('disco',2,165),NPCP('pine',3,25,0,-60),NPCP('bike',3,145,0,10),NPCP('fire',3,225,0,-15),NPCP('puppy',3,280,0,35)]}}]}
 async function uVisit(){uStop();let cloud=[],msg='';
- app.innerHTML=`<h2>👥 Visit friends</h2><p class="lead">Walk into a friend\u2019s house and look around. You can see everything and its price, but you cannot change anything.</p><div id="vlist"><p role="status">Loading…</p></div>`;
- if(SB&&USER){try{const r=await SB.rpc('list_homes');if(r.error)throw r.error;cloud=r.data||[]}catch(e){msg='Friends\u2019 houses could not load yet. A grown-up may need to run the latest supabase.sql.'}}else msg='Log in with an account to see your friends\u2019 houses.';
+ app.innerHTML=`<h2>👥 Visit friends in 3D</h2><p class="lead">Explore a friend\u2019s house in 3D! Say <b>"Visit Luna"</b> or <b>"Visit Pip"</b>, or tap a house below.</p>
+ ${uvDockHTML('visitlist')}
+ <div id="vlist"><p role="status">Loading…</p></div>`;
+ if(SB&&USER){try{const r=await SB.rpc('list_homes');if(r.error)throw r.error;cloud=r.data||[];UV.cloudFriends=cloud}catch(e){msg='Friends\u2019 houses could not load yet.'}}else msg='Log in with an account to see your friends\u2019 houses.';
  const el=$('vlist');if(!el)return;const card=x=>`<button class="scard" onclick="nav('uview','${esc(x.id)}')"><span class="big">${esc(x.avatar||'🙂')}</span><b>${esc(x.nickname)}</b><small>${esc(x.title||'House')}${x.grade==null?'':' · '+gname(x.grade)}</small><small>🧸 ${x.items||0} things</small></button>`;
- el.innerHTML=`<h3>Friends\u2019 houses</h3>${cloud.length?`<div class="sg">${cloud.map(x=>card({id:x.id,nickname:x.nickname,avatar:x.avatar,grade:x.grade,items:x.items,title:x.title})).join('')}</div>`:`<p class="lead">${esc(msg||'No friends have built a house yet. Tell them to join!')}</p>`}<h3>Starter houses to explore</h3><div class="sg">${npcHomes().map(n=>card({id:n.id,nickname:n.nickname,avatar:n.avatar,grade:n.grade,items:n.home.placed.length,title:n.home.name})).join('')}</div>`}
-async function uView(id){uStop();app.innerHTML='<h2>Visiting…</h2><p role="status">Opening the door…</p>';let o=null;
+ el.innerHTML=`<h3>Friends\u2019 houses</h3>${cloud.length?`<div class="sg">${cloud.map(x=>card({id:x.id,nickname:x.nickname,avatar:x.avatar,grade:x.grade,items:x.items,title:x.title})).join('')}</div>`:`<p class="lead">${esc(msg||'No friends have built a house yet. Tell them to join!')}</p>`}<h3>Starter houses to explore in 3D</h3><div class="sg">${npcHomes().map(n=>card({id:n.id,nickname:n.nickname,avatar:n.avatar,grade:n.grade,items:n.home.placed.length,title:n.home.name})).join('')}</div>`}
+async function uView(id){uStop();app.innerHTML='<h2>Opening 3D house…</h2><p role="status">Knocking on the door…</p>';let o=null;
  if(String(id).startsWith('npc-')){const n=npcHomes().find(x=>x.id===id);if(n)o={owner:n.nickname,home:n.home}}
  else if(SB&&USER){try{const r=await SB.rpc('get_home',{p_id:id});if(!r.error&&r.data&&r.data.home)o={owner:String(r.data.nickname||'A friend').replace(/[<>&"'`]/g,''),home:r.data.home}}catch(e){}}
  if(!o){app.innerHTML='<h2>House not found</h2><div class="card center"><p>This house is private or could not be opened.</p><button class="btn" onclick="back()">← Back</button></div>';return}
  uHouse(JSON.parse(JSON.stringify(o.home)),{mode:'visit',owner:o.owner,id})}
 function uWalk(){uHouse(HM(),{mode:'own',owner:S.name})}
-addEventListener('keydown',e=>{if(!UW||!UW.on||!UW.inside)return;if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;if(e.key=='ArrowLeft'||e.key=='a'){UW.dir=-1;UW.tx=null;e.preventDefault()}else if(e.key=='ArrowRight'||e.key=='d'){UW.dir=1;UW.tx=null;e.preventDefault()}});
-addEventListener('keyup',e=>{if(UW&&(e.key=='ArrowLeft'||e.key=='ArrowRight'||e.key=='a'||e.key=='d'))UW.dir=0});
-addEventListener('resize',()=>{if(!UW)return;const v=$('uview');if(!v||!UW.on&&UW.mode!=='edit')return;if(UW.mode=='edit'){uEditRender();return}UW.sc=uSc();v.style.height=(300*UW.sc)+'px'});
+addEventListener('keydown',e=>{if(!UW||!UW.on||!UW.inside)return;if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;if(e.key==='ArrowLeft'||e.key==='a'){UW.dir=-1;UW.tx=null;e.preventDefault()}else if(e.key==='ArrowRight'||e.key==='d'){UW.dir=1;UW.tx=null;e.preventDefault()}else if(e.key==='q'){uCam(-8,0,0)}else if(e.key==='e'){uCam(8,0,0)}});
+addEventListener('keyup',e=>{if(UW&&(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='a'||e.key==='d'))UW.dir=0});
+addEventListener('resize',()=>{if(!UW)return;if($('u3dshell')){u3dScale();u3dApplyCam()}});
 async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
  history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
  addEventListener('offline',()=>toast('You are offline. Progress is saved on this device.'));addEventListener('online',()=>{if(P.cur)cloudSync()});
