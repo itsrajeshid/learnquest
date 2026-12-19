@@ -1,0 +1,17 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# Node & build artifacts
+node_modules/
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
