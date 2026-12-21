@@ -1641,6 +1641,7 @@ function afterRender(){const on=!!P.cur&&!app.querySelector('.nc');$('side').hid
  if(on){const d=history.state&&history.state.d>0,sy=SYNC.s;
   $('top').innerHTML=`<div class="topin"><button class="iconbtn hb" id="hb" aria-label="Open menu" aria-controls="side" aria-expanded="false" onclick="openSide()">☰ Menu</button>${d?'<button class="iconbtn" onclick="back()" aria-label="Go back">← Back</button>':''}<button class="who" onclick="nav('me')" aria-label="Open my profile and settings"><span style="font-size:1.5rem">${S.av}</span><b>${S.name}</b><span class="pill">Lv ${Math.floor((S.xp||0)/100)+1}</span><span class="pill coin">🪙 ${S.coins||0}</span><span class="bar" style="flex:1;min-width:40px"><i style="width:${(S.xp||0)%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span></button>${CLOUD?`<span id="sync" class="sync ${sy}" role="status">${sy=='ok'?'☁️ Saved':sy=='busy'?'☁️ Saving…':sy=='err'?'⚠️ Not saved':''}</span>`:''}<button class="iconbtn out" onclick="logout()">Log out</button></div>`;
   renderSide()}
+ if(/^(universe|uwalk|uedit|ushop|uview)$/.test(CUR)&&app.children.length>2)vMount();
  const h=app.querySelector('h1,h2'),t=h?h.textContent:'';if(t&&t!==lastH){lastH=t;scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}}
 /* ----- pause / resume ----- */
 function savePaused(){if(!G||!G.queue||G.i>=G.queue.length)return;
@@ -2005,6 +2006,107 @@ async function uBuy(id){const it=IT[id],h=HM();if(it.u&&uOwned(h,id))return toas
  if(coins<it.p)return toast(`You need ${it.p-coins} more coins. Play a mission to earn them!`);
  if(await ask('Buy this?',`${it.n} costs 🪙 ${it.p}. You will have 🪙 ${coins-it.p} left.`,[['Buy it'],['Not now','ghost']])!==0)return;
  if(!uBuyNow(id))return;uShop(UA_cat);toast(`You bought ${it.n}!`,'Place it now',()=>{nav('uedit');setTimeout(()=>{if(UW&&UW.mode=='edit')uPlace(id)},300)})}
+
+/* ---------- stage 4: voice + typed commands for My Universe ---------- */
+const VC={on:false,rec:null,pending:null,ref:null,say:true};
+const vOK=()=>{try{return localStorage.getItem('lq_voice')!=='0'}catch(e){return true}};
+const SRC=typeof window!=='undefined'&&(window.SpeechRecognition||window.webkitSpeechRecognition);
+const ALIAS={sofa:['couch','sofa'],bed:['bed'],chair:['chair'],desk:['desk','computer desk'],tv:['tv','television'],books:['bookshelf','bookcase'],dresser:['dresser'],mirror:['mirror'],tub:['bathtub','bath tub'],plant:['house plant','plant'],tent:['play tent','tent'],chest:['toy chest','toy box'],rug:['round rug','rug'],pic:['picture frame','picture'],window:['window'],clock:['wall clock','clock'],paint:['painting'],rainbow:['rainbow banner','rainbow'],lights:['fairy lights'],trophy:['trophy'],flag:['flag'],map:['world map'],disco:['disco ball'],butterfly:['butterflies'],moon:['moon lamp'],heart:['big heart'],tree:['big tree','tree'],pine:['pine tree'],tulip:['tulips','tulip'],sunflower:['sunflower'],rose:['roses'],fountain:['fountain'],slide:['slide'],puppy:['puppy','dog'],kitten:['kitten','kitty'],bunny:['bunny','rabbit'],nest:['bird nest'],duck:['duck'],cottage:['little cottage','cottage'],bike:['bike','bicycle'],umbrella:['beach umbrella'],fire:['campfire'],circus:['circus tent'],teddy:['teddy bear','teddy'],unicorn:['unicorn'],robot:['robot'],rocket:['rocket'],dino:['dinosaur','dino'],castle:['toy castle'],train:['toy train'],console:['game console'],kite:['kite'],ball:['ball'],carousel:['carousel horse'],puzzle:['puzzle'],balloons:['balloons'],skate:['skateboard'],guitar:['guitar'],drum:['drum'],piano:['keyboard'],scope:['telescope'],yoyo:['yo yo','yoyo'],
+ fz1:['mochi'],fz2:['pom'],fz3:['bao'],fz4:['sky'],fz5:['honey'],fz6:['berry'],fz7:['cosmo'],fz8:['aurora'],pk1:['embo'],pk2:['dripa'],pk3:['sprig'],pk4:['zappo'],pk5:['pebbo'],pk6:['frostie'],pk7:['puffo'],pk8:['twinkl'],pr1:['rosalind'],pr2:['seraphina'],pr3:['isolde'],pr4:['maribel'],pr5:['aurelia'],pr6:['celestine']};
+const VAL=[];for(const k in ALIAS)ALIAS[k].forEach(w=>VAL.push({k,w}));VAL.sort((a,b)=>b.w.length-a.w.length);
+const vNorm=s=>' '+String(s).toLowerCase().replace(/[\u2019']/g,'').replace(/colour/g,'color').replace(/bed room/g,'bedroom').replace(/play room/g,'playroom').replace(/living room/g,'livingroom').replace(/[^a-z0-9 ]/g,' ').replace(/\b(please|hey|can you|could you|would you|i want to|i would like to|id like to|lets|just|now|for me)\b/g,' ').replace(/\s+/g,' ')+' ';
+const lev=(a,b)=>{const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=0}for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[m][n]};
+const ROOMW=[['livingroom|lounge|family room',0],['bedroom|my room',1],['playroom|toy room|game room',2],['garden|yard|backyard|outside|outdoors',3]];
+function vRoom(t){for(const[p,i]of ROOMW)if(new RegExp('\\b('+p+')\\b').test(t))return i;return null}
+function vItem(t){for(const a of VAL){if(a.k==='fz4'&&/\bsky blue\b/.test(t))continue;if(new RegExp('\\b'+a.w+'s?\\b').test(t))return{k:a.k,w:a.w}}
+ if(/\bprincess(es)?\b/.test(t))return{cat:'prin'};if(/\bfuzzy\b/.test(t))return{cat:'fuzzy'};if(/\bpocket\b/.test(t))return{cat:'pocket'};
+ for(const tk of t.trim().split(' ')){if(tk.length<5)continue;for(const a of VAL)if(a.w.length>=5&&a.w.indexOf(' ')<0&&lev(tk,a.w)<=(a.w.length>=8?2:1))return{k:a.k,w:a.w}}return null}
+const WC={'w-sky':['sky blue','light blue','blue'],'w-navy':['navy','dark blue'],'w-mint':['mint','light green'],'w-forest':['forest green','dark green'],'w-blush':['blush','pink'],'w-lemon':['lemon','yellow'],'w-lavender':['lavender','purple'],'w-peach':['peach','orange'],'w-coral':['coral','red'],'w-teal':['teal','turquoise'],'w-cream':['cream','beige'],'w-white':['white'],'w-stripes':['stripes','striped'],'w-dots':['polka dots','dots'],'w-stars':['starry night','stars'],'w-clouds':['cloud sky','clouds'],'w-rainbow':['rainbow']};
+const FC={'f-wood':['wooden','wood'],'f-light':['light wood'],'f-carpB':['blue carpet'],'f-carpP':['pink carpet'],'f-tile':['checker tiles','checkered','tiles'],'f-stone':['stone','grey','gray'],'f-grass':['grass']};
+const RC={'r-terra':['terracotta','brown'],'r-navy':['navy','blue'],'r-green':['green'],'r-purple':['purple'],'r-pink':['pink'],'r-gold':['golden','gold']};
+const DC={'d-brown':['brown'],'d-red':['red'],'d-blue':['blue'],'d-yellow':['yellow'],'d-pink':['pink'],'d-teal':['teal']};
+function vPick(t,tab){const al=[];for(const k in tab)tab[k].forEach(w=>al.push([w,k]));al.sort((a,b)=>b[0].length-a[0].length);for(const[w,k]of al)if(new RegExp('\\b'+w+'\\b').test(t))return k;return null}
+const vSurface=t=>/\broof\b/.test(t)?'roof':/\bdoor\b/.test(t)?'door':/\b(floor|floors|carpet|ground|tiles?|flooring)\b/.test(t)?'floor':'wall';
+function vLoc(t){const o={};if(/\bleft\b/.test(t))o.hx='l';else if(/\bright\b/.test(t))o.hx='r';else if(/\b(middle|center|centre)\b/.test(t))o.hx='c';
+ if(/\b(high|top)\b/.test(t))o.hi=1;if(/\b(low|bottom)\b/.test(t))o.lo=1;return o}
+const hasLoc=o=>!!(o&&(o.hx||o.hi||o.lo));
+function vRoomNow(){if(U3&&U3.mode=='walk')return U3.ri;if(UW&&UW.mode=='edit')return UW.ri||0;if(UW&&UW.inside&&UW.x!=null)return Math.min(3,Math.floor(UW.x/360));return 0}
+function vLocApply(p,o){if(!o)return;const it=IT[p.k],s=it.s*(p.z||1),wallM=it.k=='w'||(p.y+s)<196;
+ const cx=o.hx=='l'?75:o.hx=='r'?285:o.hx=='c'?180:null;if(cx!=null)p.x=Math.round(cx-s/2);
+ if(wallM){if(o.hi)p.y=Math.round(80-s);if(o.lo)p.y=Math.round(165-s)}}
+function dPlace(k,ri,loc){const h=HM(),it=IT[k];if(!it||uLeft(h,k)<=0)return null;const p={i:'p'+(h.seq++),k,r:ri,x:Math.round((360-it.s)/2),y:it.k=='w'?50:268-it.s,f:0,z:1,side:0};vLocApply(p,loc);h.placed.push(p);save();cloudSync();try{sfx('hop')}catch(e){}return p}
+function dFind(k){const h=HM(),c=h.placed.filter(p=>p.k===k);if(!c.length)return null;if(VC.ref&&VC.ref.pid){const r=c.find(p=>p.i===VC.ref.pid);if(r)return r}if(UW&&UW.sel){const r=c.find(p=>p.i===UW.sel);if(r)return r}const cur=vRoomNow(),a=c.filter(p=>p.r===cur);return(a.length?a:c).slice(-1)[0]}
+function vRefItem(){const h=HM();if(UW&&UW.sel){const p=h.placed.find(q=>q.i===UW.sel);if(p)return p}if(VC.ref){const p=h.placed.find(q=>q.i===VC.ref.pid);if(p)return p}return null}
+function vRefresh(){if(UW&&UW.mode=='edit'){if(U3)u3Rebuild();else uStageRefresh();if($('utab')){uSelBar();uTabRender()}}else if(U3)u3Items()}
+function vShowRoom(ri){if(UW&&UW.mode=='edit'){if(UW.ri!==ri)uRoomTab(ri)}else if(U3&&U3.mode=='walk')u3Goto(ri);else if(UW&&UW.inside)UW.tx=ri*360+180}
+const ZS2=[.7,.85,1,1.2,1.45];
+function vSizeBy(p,d){let i=ZS2.indexOf(p.z||1);if(i<0)i=2;p.z=ZS2[Math.max(0,Math.min(4,i+d))];save();cloudSync()}
+const HELP='Try: "buy the teddy", "put the sofa in the bedroom", "move the teddy to the garden", "make the tree bigger", "paint the bedroom walls pink", "change the floor to wood", "go to the garden", "look left", "how much is the unicorn". Say "yes" to confirm a purchase.';
+function vBuyAsk(k,then){const it=IT[k],h=HM();if(it.u&&uOwned(h,k))return `You already have ${it.n}.`;if((S.coins||0)<it.p)return `${it.n} costs ${it.p} coins, and you have ${S.coins||0}. You need ${it.p-(S.coins||0)} more. Play a mission to earn them!`;
+ VC.pending={kind:'buy',id:k,then};return `${it.n} costs ${it.p} coins. You have ${S.coins}. Say yes to buy it.`}
+function vConfirm(yes){const P_=VC.pending;VC.pending=null;if(!P_)return 'There is nothing to confirm.';if(!yes)return 'Okay, I did not do that.';
+ if(P_.kind=='buy'){if(!uBuyNow(P_.id))return 'I could not buy that. Check your coins.';const it=IT[P_.id];let msg=`You bought ${it.n}! You have ${S.coins} coins left.`;
+  if(P_.then){const p=dPlace(P_.id,P_.then.ri,P_.then.loc);if(p){VC.ref={k:P_.id,pid:p.i};vShowRoom(P_.then.ri);vRefresh();msg+=` I put it in the ${ROOMS[P_.then.ri].n}.`}}else if(CUR=='ushop')uShop(UA_cat);else if(CUR=='universe')universe();return msg}
+ if(P_.kind=='paint'){if(!uPaintNow(P_.id,P_.ri))return 'I could not buy that paint. Check your coins.';return `Done! It is now ${PN[P_.id].n.toLowerCase()}. You have ${S.coins} coins left.`}
+ return 'Done.'}
+function vRun(raw){const low=String(raw||'').toLowerCase().trim();if(!low)return 'I did not hear anything. Tap the mic and try again.';
+ if(VC.pending){const y=/\b(yes|yeah|yep|sure|okay|ok|buy it|do it|go ahead)\b/.test(low),n=/\b(no|nope|cancel|stop|never mind|not now)\b/.test(low);if(n)return vConfirm(false);if(y)return vConfirm(true);VC.pending=null}
+ const t=vNorm(low),vis=!!(UW&&UW.mode=='visit'),item=vItem(t),room=vRoom(t),h=HM(),cur=vRoomNow();
+ if(/\b(what can i say|help|commands|what can you do)\b/.test(t))return HELP;
+ if(/\b(how many coins|my coins|how much money|my balance|coins do i have)\b/.test(t))return `You have ${S.coins||0} coins.`;
+ if(/\b(how much|price|cost|costs)\b/.test(t)&&item&&item.k){const it=IT[item.k];return `${it.n} costs ${it.p} coins.${(S.coins||0)>=it.p?' You have enough!':' You need '+(it.p-(S.coins||0))+' more.'}`}
+ /* looking around in 3D walk */
+ if(/\b(look|turn|face|spin)\b/.test(t)&&U3&&U3.mode=='walk'){
+  if(/\blook at\b/.test(t)&&item&&item.k){const p=UW.h.placed.find(q=>q.k===item.k);if(!p)return `I cannot see a ${IT[item.k].n} in this house.`;uGo(p.i);return `Looking at ${IT[item.k].n}. It costs ${IT[item.k].p} coins.`}
+  if(/\b(around|behind|back)\b/.test(t)){u3Turn(Math.PI);return 'Turning around.'}
+  if(/\bleft\b/.test(t)){u3Turn(1.0);return 'Looking left.'}
+  if(/\bright\b/.test(t)){u3Turn(-1.0);return 'Looking right.'}
+  if(/\bup\b|\bceiling\b/.test(t)){u3Turn(0,.5);return 'Looking up.'}
+  if(/\bdown\b/.test(t)){u3Turn(0,-.5);return 'Looking down.'}
+  if(/\b(straight|forward|ahead)\b/.test(t)){U3.pitch=0;return 'Looking straight ahead.'}}
+ /* size */
+ const big=/\b(bigger|larger|enlarge|grow|increase|biggest|huge|giant|taller)\b/.test(t),small=/\b(smaller|shrink|reduce|decrease|tiny|smallest)\b/.test(t)||(/\blittle\b/.test(t)&&!big),norm=/\b(normal size|regular size|original size|reset size)\b/.test(t),much=/\b(much|lot|way|super|very|twice|double|huge|giant|tiny)\b/.test(t);
+ if(big||small||norm){if(vis)return 'You are visiting. You can only change your own house.';const p=item&&item.k?dFind(item.k):vRefItem();if(!p)return item&&item.k?`You have not placed ${IT[item.k].n} yet.`:'Which thing? Say its name, like "make the tree bigger".';
+  if(norm){p.z=1;save();cloudSync()}else vSizeBy(p,(big?1:-1)*(much?2:1));VC.ref={k:p.k,pid:p.i};vRefresh();return `Okay! The ${IT[p.k].n.split(' (')[0]} is ${norm?'back to normal size':big?'bigger':'smaller'}.`}
+ /* paint */
+ const pverb=/\b(paint|color|repaint)\b/.test(t),pv=pverb||/\b(make|change|turn)\b/.test(t),sn=/\b(wall|walls|floor|floors|roof|door|ceiling|carpet|tiles?|ground)\b/.test(t);
+ if(pv&&(sn||room!=null)&&!item){if(vis)return 'You are visiting. You can only change your own house.';
+  const surf=vSurface(t),tab=surf=='wall'?WC:surf=='floor'?FC:surf=='roof'?RC:DC,pid=vPick(t,tab);
+  if(!pid)return 'I do not know that color. Try blue, pink, green, yellow, purple, orange or white.';
+  const ri=room!=null?room:cur;if(surf=='wall'&&ri===3)return 'The garden sky cannot be painted. You can change the garden floor instead.';
+  const o=PN[pid];if(!pOwn(h,pid)){if((S.coins||0)<o.p)return `${o.n} costs ${o.p} coins, and you have ${S.coins||0}. You need ${o.p-(S.coins||0)} more.`;VC.pending={kind:'paint',id:pid,ri,surf};return `${o.n} paint costs ${o.p} coins. You have ${S.coins}. Say yes to buy it.`}
+  uPaintNow(pid,ri);vShowRoom(ri);return `Done! It is now ${o.n.toLowerCase()}.`}
+ /* navigation */
+ const catWord=[['prin',/\bprincess(es)?\b/],['fuzzy',/\bfuzzy\b/],['pocket',/\bpocket\b/],['furn',/\bfurniture\b/],['toy',/\btoys?\b/],['decor',/\bdecor(ations?)?\b/],['paint',/\bpaints?\b/]];
+ const buyV=/\b(buy|get|purchase|order|want|need|grab)\b/.test(t),putV=/\b(put|place|set|add|drop|hang)\b/.test(t),moveV=/\b(move|shift|send|carry|take|bring|relocate)\b/.test(t);
+ if((/\b(shop|store)\b/.test(t)||(/\b(show|open|see)\b/.test(t)&&catWord.some(c=>c[1].test(t))))&&!buyV&&!putV&&!moveV){const c=catWord.find(c=>c[1].test(t));nav('ushop',c?c[0]:'fuzzy');return c?'Here are the '+(UCATS.find(x=>x[0]==c[0])||[0,'items'])[1]+'.':'Here is the shop. Say "buy" and the name of something.'}
+ if(/\b(my universe|my house|my home)\b/.test(t)&&/\b(go|open|show|take)\b/.test(t)&&!item){nav('universe');return 'Here is My Universe.'}
+ if(/\b(walk in|go in|go inside|come in|step in)\b/.test(t)&&room==null&&!item){if(UW&&UW.inside)return 'You are already inside.';nav('uwalk');uEnter();return 'Opening the door.'}
+ if(/\b(leave|exit|go out)\b/.test(t)&&!item&&room==null){if(UW&&UW.inside)uLeave();else back();return 'Okay, going back.'}
+ if(/\b(go|walk|head|take|run)\b/.test(t)&&/\b(to|into|in)\b/.test(t)&&room!=null&&!item&&!putV){if(vis&&!(UW&&UW.inside))return 'Walk in first.';if(UW&&(UW.inside||UW.mode=='edit')){vShowRoom(room);return `Going to the ${ROOMS[room].n}.`}nav('uwalk');UW.startRoom=room;uEnter();return `Going to the ${ROOMS[room].n}.`}
+ /* buy / place / move */
+ if(item&&item.cat){nav('ushop',item.cat);return `Here are the ${(UCATS.find(x=>x[0]==item.cat)||[0,''])[1]}. Say the name, like "buy Rosalind".`}
+ if(item&&item.k){const k=item.k,it=IT[k],loc=vLoc(t),ri=room!=null?room:cur;
+  if(buyV&&!putV&&!moveV)return vBuyAsk(k,null);
+  if(putV||moveV){if(vis)return 'You are visiting. You can only change your own house.';
+   if(!uOwned(h,k))return vBuyAsk(k,{ri,loc})+' I will put it in the '+ROOMS[ri].n+' after.';
+   const placed=h.placed.filter(p=>p.k===k);
+   if(putV&&!moveV&&uLeft(h,k)>0){const p=dPlace(k,ri,loc);VC.ref={k,pid:p.i};vShowRoom(ri);vRefresh();return `Okay! I put the ${it.n.split(' (')[0]} in the ${ROOMS[ri].n}.`}
+   const p=dFind(k);if(!p)return `You have ${it.n} in your box. Say "put the ${it.n.split(' (')[0].toLowerCase()} in the bedroom".`;
+   if(room==null&&!hasLoc(loc))return 'Where should it go? Say a room, like "to the garden", or "left" or "right".';
+   if(room!=null)p.r=room;vLocApply(p,loc);save();cloudSync();VC.ref={k,pid:p.i};vShowRoom(p.r);vRefresh();return `Moved the ${it.n.split(' (')[0]} to the ${ROOMS[p.r].n}.`}}
+ return 'I did not understand that. '+HELP}
+function vMount(){if(!vOK()||!app||$('vwrap'))return;const d=document.createElement('div');d.id='vwrap';d.className='vpanel';d.innerHTML=`<div class="row between"><button class="mic" id="mic" onclick="vToggle()" ${SRC?'':'disabled'} aria-pressed="false"><span aria-hidden="true">🎤</span> <span id="miclab">Talk to my house</span></button></div><form class="vform" onsubmit="vType(event)"><label class="sr" for="vtext">Type a command</label><input id="vtext" autocomplete="off" placeholder="Try: put the teddy in the bedroom"><button class="btn ghost" type="submit">Go</button></form><div id="vsay" class="vsay" role="status" aria-live="polite">${SRC?'Tap the mic and say what you want.':'Voice is not supported in this browser. You can type commands.'}</div><div id="vyn" class="row" hidden><button class="btn" onclick="vAnswer(true)">Yes</button><button class="btn ghost" onclick="vAnswer(false)">No</button></div><details><summary>What can I say?</summary><ul class="vhelp"><li>“Buy the teddy” · “How much is the unicorn?”</li><li>“Put the sofa in the bedroom” · “Move the teddy to the garden”</li><li>“Make the tree bigger” · “a little smaller”</li><li>“Paint the bedroom walls pink” · “Change the floor to wood”</li><li>“Go to the play room” · “Look left”</li><li>“Open the shop” · “Show me the princesses”</li></ul></details>`;app.appendChild(d)}
+function vSay(msg){const e=$('vsay');if(e)e.textContent=msg;const y=$('vyn');if(y)y.hidden=!VC.pending;if(VC.say&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(msg))}}
+function vHandle(text){const e=$('vsay');if(e)e.textContent='🗣️ '+text;let r;try{r=vRun(text)}catch(x){r='Oops, something went wrong. Please try again.'}vSay(r)}
+function vType(e){e.preventDefault();const i=$('vtext');if(!i||!i.value.trim())return;const t=i.value;i.value='';vHandle(t)}
+function vAnswer(y){vSay(vConfirm(y))}
+function vMic(){const b=$('mic');if(!b)return;b.classList.toggle('on',VC.on);b.setAttribute('aria-pressed',VC.on);const l=$('miclab');if(l)l.textContent=VC.on?'Listening… tap to stop':'Talk to my house'}
+function vToggle(){if(VC.on){try{VC.rec.stop()}catch(e){}return}vListen()}
+function vListen(){if(!SRC)return;let fin='';try{const r=new SRC();r.lang='en-US';r.interimResults=true;r.continuous=false;VC.rec=r;VC.on=true;vMic();
+ r.onresult=e=>{let tx='';for(const res of e.results)tx+=res[0].transcript;const el=$('vsay');if(el)el.textContent='🎧 '+tx;if(e.results[e.results.length-1].isFinal)fin=tx};
+ r.onerror=e=>{VC.on=false;vMic();vSay(e.error=='not-allowed'||e.error=='service-not-allowed'?'The microphone is blocked. Allow it in your browser settings, or type your command.':e.error=='no-speech'?'I did not hear anything. Tap the mic and try again.':'I could not hear that. You can also type it.')};
+ r.onend=()=>{VC.on=false;vMic();if(fin)vHandle(fin)};r.start()}catch(e){VC.on=false;vMic()}}
 
 async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
  history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
