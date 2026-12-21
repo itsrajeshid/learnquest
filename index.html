@@ -268,7 +268,7 @@ html.rm .pond::before,html.rm .spot.pad,html.rm .frog-svg,html.rm .pupil{animati
 .sp{width:84px;height:84px;display:grid;place-items:center}.sp .svg{width:78px;height:78px}.sp .em{font-size:58px}
 .swgrid{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:58px;height:58px;border-radius:12px;border:2px solid var(--line);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:0}.swatch.on{border:3px solid var(--ink)}.swatch.ro{cursor:default}
 .swatch small{background:rgba(255,255,255,.9);color:#141413;border-radius:6px;padding:0 4px;font-size:.7rem;margin-bottom:2px}
-</style>
+.isowrap{width:100%;max-width:720px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#f4efe6}.isowrap svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}.isoit{transition:opacity .1s}.isosel{filter:drop-shadow(0 0 4px #d97757)}</style>
 </head>
 <body>
 <a class="skip" href="#app">Skip to main content</a>
@@ -1981,7 +1981,7 @@ function u3Approach(p){if(!U3)return;const q=u3Geom(p);let nx,nz;if(q.wall){nx=q
 const uTour=h=>`<section class="card"><h3>Everything in this house</h3><p><small>${h.placed.length} things · worth 🪙 ${fmt(hVal(h))}. Tap one to walk there and see its price.</small></p><div class="tour">${h.placed.length?h.placed.slice().sort((a,b)=>a.r-b.r||a.x-b.x).map(p=>{const it=IT[p.k];return `<button class="tourit" onclick="uGo('${esc(p.i)}')"><span class="ti">${artHTML(it)}</span><span><b>${esc(it.n)}</b><br><small>${ROOMS[p.r].n} · 🪙 ${it.p}</small></span></button>`}).join(''):'<p><small>Nothing here yet.</small></p>'}</div></section>`;
 const holdBtn=(lab,aria,kind,v)=>`<button class="btn ghost wbtn" aria-label="${aria}" onpointerdown="u3Btn('${kind}',${v})" onpointerup="u3Btn('${kind}',0)" onpointerleave="u3Btn('${kind}',0)" onpointercancel="u3Btn('${kind}',0)">${lab}</button>`;
 function u3Btn(kind,v){if(U3){U3.btn[kind]=v;if(v)U3.target=null}}
-function uWalkPage(){if(!UW)return;const h=UW.h;UW.inside=true;UW.d3=true;
+function uWalkPage3D(){if(!UW)return;const h=UW.h;UW.inside=true;UW.d3=true;
  app.innerHTML=`<div class="row between"><h2 style="font-size:1.3rem">${esc(hName(h,UW.owner))}</h2><span class="pill" id="uroom">${ROOMS[0].e} ${ROOMS[0].n}</span></div>
  <div class="u3wrap" id="u3" style="height:clamp(300px,62vh,560px)" role="group" aria-label="3D house. Drag to look around. Use the arrow keys or the buttons to walk."><div class="u3hint">👆 Drag to look around · tap the floor to walk · tap something to see its price</div></div>
  <div class="walkpad3" aria-label="Walk controls">${holdBtn('⟲','Turn left','t',1)}${holdBtn('⬆','Walk forward','f',1)}${holdBtn('⬇','Walk backward','f',-1)}${holdBtn('⟳','Turn right','t',-1)}</div>
@@ -2148,6 +2148,87 @@ function uTabRender(){const h=UW.h,el=$('utab');if(!el)return;
  else{const R_=ROOMS[UW.ri];const sw=(o,cur,fn)=>`<button class="swatch${cur===o.id?' on':''}" style="background:${o.bg.includes('(')?o.bg:o.c}" onclick="${fn}('${o.id}')" aria-label="${esc(o.n)}, ${pOwn(h,o.id)?'owned':o.p+' coins'}" aria-pressed="${cur===o.id}"><small>${pOwn(h,o.id)?(cur===o.id?'✓':''):'🪙 '+o.p}</small></button>`;
   el.innerHTML=`<h3>Paint</h3><p><small>Painting costs coins the first time. After that the color is free to use again.</small></p>${R_.id=='garden'?'<p><small>The garden sky cannot be painted, but you can change the ground.</small></p>':`<h4>Walls · ${R_.n}</h4><div class="swgrid">${PTYPES.wall.map(o=>sw(o,h.walls[R_.id],'uPaint')).join('')}</div>`}<h4>Floor · ${R_.n}</h4><div class="swgrid">${PTYPES.floor.map(o=>sw(o,h.floors[R_.id],'uPaint')).join('')}</div><h4>Roof (outside)</h4><div class="swgrid">${PTYPES.roof.map(o=>sw(o,h.roof,'uPaint')).join('')}</div><h4>Front door (outside)</h4><div class="swgrid">${PTYPES.door.map(o=>sw(o,h.door,'uPaint')).join('')}</div>`}}
 function uSelectKind(k){const p=UW.h.placed.find(q=>q.k===k);if(!p)return;if(p.r!==UW.ri&&!UW.all)uRoomTab(p.r);UW.sel=p.i;if(U3)u3Mark();uSelBar();uTabRender()}
+
+/* ---------- stage 6: one whole-room view (isometric), used for decorating and walking in ---------- */
+const ISO={X0:320,Y0:200,WH:190,K:240,KY:120,W:640,H:460};
+const isoP=(u,v,h)=>[ISO.X0+(u-v)*ISO.K,ISO.Y0+(u+v)*ISO.KY-h];
+const isoClamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function isoKind(it){return it.k=='w'?'wall':it.flat?'floor':'floor'}
+function isoGeom(p){const it=IT[p.k],s=it.s*(p.z||1),wall=isoKind(it)=='wall',left=(p.side||0)%2==1;
+ if(!wall){const u=isoClamp((p.x+s/2)/360,.06,.94),v=isoClamp((p.y+s-200)/100,.06,.94),[cx,cy]=isoP(u,v,0);return{s,kind:it.flat?'rug':'floor',u,v,cx,cy,w:s*.95}}
+ const h=isoClamp((200-(p.y+s))/200,.08,.92)*ISO.WH;
+ if(left){const v=isoClamp((p.x+s/2)/360,.06,.94),[cx,cy]=isoP(0,v,h);return{s,kind:'left',v,h,cx,cy,w:s*.9}}
+ const u=isoClamp((p.x+s/2)/360,.06,.94),[cx,cy]=isoP(u,0,h);return{s,kind:'right',u,h,cx,cy,w:s*.9}}
+function isoSVG(h,ri,sel,edit){const R_=ROOMS[ri],gar=R_.id=='garden',W=ISO.WH;
+ const wall=gar?'#bfe6fb':PN[h.walls[R_.id]].c,floor=gar?'#7ac36a':PN[h.floors[R_.id]].c;
+ const pts=a=>a.map(q=>q.join(',')).join(' ');
+ let g='';
+ g+=`<defs><linearGradient id="isoSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f5"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient></defs><rect width="${ISO.W}" height="${ISO.H}" fill="${gar?'url(#isoSky)':'#f4efe6'}"/>`;
+ if(!gar){g+=`<polygon points="${pts([isoP(0,0,0),isoP(1,0,0),isoP(1,0,W),isoP(0,0,W)])}" fill="${wall}" stroke="#141413" stroke-width="2"/>`;
+  g+=`<polygon points="${pts([isoP(0,0,0),isoP(0,1,0),isoP(0,1,W),isoP(0,0,W)])}" fill="${wall}" stroke="#141413" stroke-width="2" style="filter:brightness(.9)"/>`;
+  g+=`<polygon points="${pts([isoP(0,0,W),isoP(1,0,W),isoP(0,1,W)].slice(0,3))}" fill="rgba(255,255,255,.35)"/>`;
+  g+=`<line x1="${isoP(0,0,0)[0]}" y1="${isoP(0,0,0)[1]}" x2="${isoP(0,0,W)[0]}" y2="${isoP(0,0,W)[1]}" stroke="#141413" stroke-width="2"/>`}
+ else{g+=`<rect x="0" y="0" width="${ISO.W}" height="${ISO.H}" fill="url(#isoSky)" opacity="0"/><circle cx="560" cy="60" r="34" fill="#ffe27a"/>`;
+  const f0=isoP(0,0,0),f1=isoP(1,0,0),f2=isoP(0,1,0);g+=`<line x1="${f0[0]}" y1="${f0[1]}" x2="${f1[0]}" y2="${f1[1]}" stroke="#5a7d3e" stroke-width="3"/>`;g+=`<line x1="${f0[0]}" y1="${f0[1]}" x2="${f2[0]}" y2="${f2[1]}" stroke="#5a7d3e" stroke-width="3"/>`;
+  g+=`<polyline points="${pts([isoP(0,0,0),isoP(0.5,0,40),isoP(1,0,0)])}" fill="none" stroke="#8a5a2b" stroke-width="0"/>`}
+ g+=`<polygon points="${pts([isoP(0,0,0),isoP(1,0,0),isoP(1,1,0),isoP(0,1,0)])}" fill="${floor}" stroke="#141413" stroke-width="2"/>`;
+ if(!gar){const lp=isoP(0,0,0),rp=isoP(1,0,0);}
+ const items=h.placed.filter(p=>p.r===ri).map(p=>({p,g:isoGeom(p)}));
+ items.sort((a,b)=>(a.g.kind=='rug'?-1:0)-(b.g.kind=='rug'?-1:0)||(a.g.cy-b.g.cy));
+ for(const{p,g:q}of items){const it=IT[p.k],isSel=sel===p.i,ring=isSel?`stroke="#d97757" stroke-width="4" stroke-dasharray="8 6" fill="none"`:'';
+  let body='';
+  if(q.kind=='rug'){body+=`<ellipse cx="${q.cx}" cy="${q.cy}" rx="${q.w*.6}" ry="${q.w*.22}" fill="rgba(0,0,0,.14)"/>`;}
+  else if(q.kind=='floor'){body+=`<ellipse cx="${q.cx}" cy="${q.cy}" rx="${q.w*.42}" ry="${q.w*.12}" fill="rgba(0,0,0,.22)"/>`}
+  const x=q.cx-q.w/2,y=(q.kind=='left'||q.kind=='right')?q.cy-q.w/2:q.cy-q.w;
+  let art;if(it.a){art=FIG[it.a]().replace('<svg ',`<svg x="${x}" y="${y}" width="${q.w}" height="${q.w}" `)}
+  else art=`<text x="${q.cx}" y="${(q.kind=='left'||q.kind=='right')?q.cy:q.cy-q.w/2}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`;
+  if(q.kind=='rug')art=`<ellipse cx="${q.cx}" cy="${q.cy}" rx="${q.w*.5}" ry="${q.w*.18}" fill="#d97757" opacity=".85"/><ellipse cx="${q.cx}" cy="${q.cy}" rx="${q.w*.3}" ry="${q.w*.1}" fill="#f6d9a8"/>`;
+  g+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins" style="cursor:${edit?'grab':'pointer'}">${body}${art}${isSel?`<rect x="${x-4}" y="${y-4}" width="${q.w+8}" height="${q.w+8}" rx="10" ${ring}/>`:''}</g>`}
+ g+=`<rect x="12" y="10" width="${R_.n.length*9+60}" height="28" rx="14" fill="rgba(255,255,255,.85)"/><text x="24" y="30" font-size="16" font-weight="700" fill="#141413">${esc(R_.e)} ${esc(R_.n)}</text>`;
+ return `<svg viewBox="0 0 ${ISO.W} ${ISO.H}" role="img" aria-label="The ${esc(R_.n)}. ${items.length} things in this room.">${g}</svg>`}
+/* pointer → new position, keeping the item on its surface */
+function isoApply(p,sx,sy){const it=IT[p.k],g=isoGeom(p),s=g.s;
+ if(g.kind=='floor'||g.kind=='rug'){const a=(sx-ISO.X0)/ISO.K,b=(sy-ISO.Y0)/ISO.KY,u=isoClamp((a+b)/2,.05,.95),v=isoClamp((b-a)/2,.05,.95);p.x=Math.round(u*360-s/2);p.y=Math.round(200+v*100-s);return}
+ if(g.kind=='left'){const v=isoClamp((ISO.X0-sx)/ISO.K,.05,.95),h=isoClamp(ISO.Y0+v*ISO.KY-sy,ISO.WH*.08,ISO.WH*.92);p.x=Math.round(v*360-s/2);p.y=Math.round(200-(h/ISO.WH)*200-s);return}
+ const u=isoClamp((sx-ISO.X0)/ISO.K,.05,.95),h=isoClamp(ISO.Y0+u*ISO.KY-sy,ISO.WH*.08,ISO.WH*.92);p.x=Math.round(u*360-s/2);p.y=Math.round(200-(h/ISO.WH)*200-s)}
+function isoRefresh(){const el=$('iso');if(!el||!UW)return;const hasRooms=UW.mode=='edit'||UW.inside;if(!hasRooms)return;
+ el.innerHTML=isoSVG(UW.h,UW.ri,UW.sel,UW.mode=='edit');if(UW.mode=='edit')isoBind(el)}
+function isoBind(el){let drag=null;
+ const pt=e=>{const svg=el.querySelector('svg');if(!svg)return[0,0];const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*ISO.W,(e.clientY-r.top)/r.height*ISO.H]};
+ el.onpointerdown=e=>{const g=e.target.closest&&e.target.closest('[data-i]');
+  if(!g){if(UW.sel){UW.sel=null;isoRefresh();uSelBar()}return}
+  const pid=g.dataset.i,p=UW.h.placed.find(q=>q.i===pid);if(!p)return;UW.sel=pid;drag={p,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}isoRefresh();uSelBar()};
+ el.onpointermove=e=>{if(!drag)return;const[sx,sy]=pt(e);isoApply(drag.p,sx,sy);drag.moved=true;isoRefresh()};
+ el.onpointerup=el.onpointercancel=()=>{if(drag&&drag.moved){save();cloudSync()}drag=null;if(UW.sel)uSelBar()}}
+function isoTapWalk(e){const g=e.target.closest&&e.target.closest('[data-i]');if(!g||!UW)return;const p=UW.h.placed.find(q=>q.i===g.dataset.i);if(p)uInfo(p)}
+function isoRoomTabs(){return `<div class="row" role="group" aria-label="Choose a room">${ROOMS.map((r,i)=>`<button class="btn ${i===UW.ri?'':'ghost'}" aria-pressed="${i===UW.ri}" onclick="uRoomTab(${i})">${r.e} ${r.n}</button>`).join('')}</div>`}
+function uRoomTab(i){if(!UW)return;UW.ri=i;UW.sel=null;if(UW.mode=='edit')uEditRender();else uWalkPage()}
+function uStageRefresh(){if(!UW)return;if(UW.mode=='edit'||UW.inside)isoRefresh()}
+function uWorldRefresh(){uStageRefresh();if(UW&&UW.mode=='edit'&&$('utab'))uTabRender()}
+function uEditRender(){const h=UW.h;
+ app.innerHTML=`<h2>✏️ Decorate my house</h2><p class="lead">Tap something to select it, then drag it to move it. Use the buttons below to resize it or send it to another room.</p>
+ ${isoRoomTabs()}
+ <div class="isowrap" id="iso" style="margin-top:12px"></div>
+ <p><small>Tip: drag things on the floor or along the walls.</small></p>
+ <div id="selbar" aria-live="polite" style="margin-top:10px"></div>
+ <div class="row" role="tablist" aria-label="What to do"><button class="btn ${UW.tab=='stuff'?'':'ghost'}" role="tab" aria-selected="${UW.tab=='stuff'}" onclick="uTab('stuff')">🧰 My stuff</button><button class="btn ${UW.tab=='paint'?'':'ghost'}" role="tab" aria-selected="${UW.tab=='paint'}" onclick="uTab('paint')">🎨 Paint</button><button class="btn ghost" onclick="nav('ushop')">🛍️ Shop</button><button class="btn alt" onclick="nav('uwalk')">🚪 Walk in</button></div>
+ <div id="utab" style="margin-top:12px"></div>`;
+ isoRefresh();uSelBar();uTabRender()}
+function uEdit(){uStop();const h=HM();UW={mode:'edit',h,owner:S.name,ri:(UW&&UW.mode=='edit'&&UW.ri)||0,sel:null,tab:(UW&&UW.mode=='edit'&&UW.tab)||'stuff',sc:1,d3:false};uEditRender()}
+function uWalkPage(){if(!UW)return;const h=UW.h;UW.inside=true;
+ app.innerHTML=`<div class="row between"><h2 style="font-size:1.3rem">${esc(hName(h,UW.owner))}</h2><span class="pill">${h.placed.length} things · 🪙 ${fmt(hVal(h))}</span></div>
+ <p class="lead">Your whole house at a glance. Tap anything to see its name and price.</p>
+ ${isoRoomTabs()}
+ <div class="isowrap" id="iso" style="margin-top:12px"></div>
+ <div class="row center" style="margin-top:10px"><button class="btn ghost" onclick="uRoomTab((UW.ri+3)%4)">⏮ Previous room</button><button class="btn ghost" onclick="uRoomTab((UW.ri+1)%4)">Next room ⏭</button></div>
+ <div id="uinfocard" aria-live="polite"></div>
+ ${UW.mode=='visit'?'':'<p class="center"><button class="btn ghost" onclick="uWalk3D()">🚶 Walk around in 3D</button></p>'}
+ ${uTour(h)}<p class="center"><button class="btn ghost" onclick="uLeave()">🚪 Leave the house</button></p>`;
+ const el=$('iso');if(el){el.innerHTML=isoSVG(h,UW.ri,null,false);el.onclick=isoTapWalk}}
+async function uWalk3D(){if(!UW)return;app.innerHTML='<h2>Opening the 3D house…</h2><p role="status">Loading the 3D view…</p>';try{await loadThree();uWalkPage3D()}catch(e){toast('The 3D view is not available here. Your house is still shown in the room view.');uWalkPage()}}
+async function uEnter(){if(!UW)return;uWalkPage()}
+function vRoomNow(){if(U3&&U3.mode=='walk')return U3.ri;if(UW&&(UW.mode=='edit'||UW.inside))return UW.ri||0;return 0}
+function vShowRoom(ri){if(UW&&UW.mode=='edit'){if(UW.ri!==ri)uRoomTab(ri)}else if(U3&&U3.mode=='walk')u3Goto(ri);else if(UW&&UW.inside&&UW.ri!==ri)uRoomTab(ri)}
 
 async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
  history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
