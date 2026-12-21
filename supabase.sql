@@ -82,3 +82,24 @@ revoke all on function public.get_home(uuid) from public, anon;
 grant execute on function public.list_homes() to authenticated;
 grant execute on function public.get_home(uuid) to authenticated;
 notify pgrst, 'reload schema';
+
+-- ===== Leaderboard v2: every visible player, with my own position (safe to re-run) =====
+create or replace function public.leaderboard(p_grade smallint default null)
+returns table (rank bigint, nickname text, avatar text, grade smallint, xp int, is_me boolean, total bigint)
+language sql stable security definer set search_path = public as $$
+  with r as (
+    select id, nickname, avatar, grade, xp,
+           rank() over (order by xp desc) as rk,
+           count(*) over () as total
+    from public.profiles
+    where (coalesce(show_board, true) or id = auth.uid())
+      and (p_grade is null or grade = p_grade)
+  )
+  select rk, nickname, avatar, grade, xp, (id = auth.uid()), total
+  from r
+  order by rk, nickname
+  limit 500;
+$$;
+revoke all on function public.leaderboard(smallint) from public, anon;
+grant execute on function public.leaderboard(smallint) to authenticated;
+notify pgrst, 'reload schema';
