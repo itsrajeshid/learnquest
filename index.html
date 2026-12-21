@@ -1962,7 +1962,7 @@ function u3Bind(s){const dom=s.dom;let down=null;dom.style.touchAction='none';
  dom.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,yaw:s.yaw,pitch:s.pitch,orb:s.orbit,moved:false};s.drag=null;
   if(s.mode=='edit'&&UW&&UW.mode=='edit'){const pid=u3Pick(e);if(pid){UW.sel=pid;const o=s.items.find(x=>x.p.i===pid);s.drag={o,moved:false};u3Mark()}}};
  dom.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>5)down.moved=true;
-  if(s.drag){if(!down.moved)return;const o=s.drag.o,pt=new THREE.Vector3();if(u3Ray(e).ray.intersectPlane(u3Plane(o.q,o.p),pt)){u3Unp(o.p,pt);u3Pos(o);u3Mark();s.drag.moved=true}return}
+  if(s.drag){if(!down.moved)return;const o=s.drag.o,pt=new THREE.Vector3();if(u3Ray(e).ray.intersectPlane(u3Plane(o.q,o.p),pt)){if(!o.q.wall&&UW.all)o.p.r=Math.max(0,Math.min(3,Math.floor(pt.x/RW)));u3Unp(o.p,pt);u3Pos(o);u3Mark();s.drag.moved=true}return}
   if(s.mode=='walk'){s.yaw=down.yaw+dx*.0055;s.pitch=Math.max(-1.1,Math.min(1.1,down.pitch+dy*.004));s.look=null}else if(down.moved)s.orbit=Math.max(-.9,Math.min(.9,down.orb-dx*.006))};
  dom.onpointerup=dom.onpointercancel=e=>{if(!down)return;const mv=down.moved;down=null;
   if(s.drag){if(s.drag.moved){save();cloudSync()}s.drag=null;return}
@@ -2107,6 +2107,47 @@ function vListen(){if(!SRC)return;let fin='';try{const r=new SRC();r.lang='en-US
  r.onresult=e=>{let tx='';for(const res of e.results)tx+=res[0].transcript;const el=$('vsay');if(el)el.textContent='🎧 '+tx;if(e.results[e.results.length-1].isFinal)fin=tx};
  r.onerror=e=>{VC.on=false;vMic();vSay(e.error=='not-allowed'||e.error=='service-not-allowed'?'The microphone is blocked. Allow it in your browser settings, or type your command.':e.error=='no-speech'?'I did not hear anything. Tap the mic and try again.':'I could not hear that. You can also type it.')};
  r.onend=()=>{VC.on=false;vMic();if(fin)vHandle(fin)};r.start()}catch(e){VC.on=false;vMic()}}
+
+/* ---------- stage 5: see everything at once, move between rooms, resize ---------- */
+function u3Items(){const s=U3,h=UW.h;if(!s)return;if(s.ig){s.scene.remove(s.ig);u3Free(s.ig)}const g=new THREE.Group();s.items=[];
+ const all=s.mode==='walk'||(s.mode==='edit'&&UW.all);
+ h.placed.forEach(p=>{if(!all&&p.r!==UW.ri)return;const o=u3Item(p);if(o){g.add(o.m);if(o.sh)g.add(o.sh);s.items.push(o)}});s.ig=g;s.scene.add(g);u3Mark()}
+function u3Rebuild(){const s=U3,h=UW.h;if(!s)return;if(s.root){s.scene.remove(s.root);u3Free(s.root)}const g=new THREE.Group();s.root=g;
+ const rooms=s.mode==='walk'||(s.mode==='edit'&&UW.all)?[0,1,2,3]:[UW.ri];
+ rooms.forEach(i=>g.add(u3Room(i,h,s.mode!=='walk')));s.scene.add(g);u3Items()}
+function u3Cam(){const s=U3;if(!s)return;const c=s.camera;
+ if(s.mode=='walk'){c.position.set(s.px,1.25,s.pz);c.rotation.y=s.yaw;c.rotation.x=s.pitch;return}
+ if(UW&&UW.all){const a=s.orbit,d=17*s.zoom;c.position.set(2*RW+Math.sin(a)*d,8.5*s.zoom,Math.cos(a)*d);c.lookAt(2*RW,.6,0);return}
+ const cx=UW.ri*RW+RW/2,a=s.orbit,d=9.2*s.zoom;c.position.set(cx+Math.sin(a)*d,4.9*s.zoom,.4+Math.cos(a)*d);c.lookAt(cx,1.0,.2)}
+function uToggleAll(){if(!UW||UW.mode!=='edit')return;UW.all=!UW.all;if(U3){if(U3.mode!=='edit')return;u3Rebuild();if(UW.all&&U3)U3.zoom=1}uEditRender()}
+function uMoveTo(ri){const p=uSel();if(!p||!UW)return;if(p.r===ri)return toast('It is already in the '+ROOMS[ri].n+'.');
+ p.r=ri;save();cloudSync();if(U3)u3Rebuild();else uStageRefresh();uSelBar();uTabRender();toast('Moved to the '+ROOMS[ri].n+'.')}
+function uSelBar(){if(U3)u3Mark();const e=$('selbar');if(!e)return;const p=uSel();
+ if(!p){e.innerHTML='<p class="center"><small>Tap an item in the room to select it. Then move it, resize it, or send it to another room.</small></p>';return}
+ const it=IT[p.k],z=Math.round((p.z||1)*100);
+ e.innerHTML=`<section class="card selc"><div class="row between"><span><b>${esc(it.n)}</b> · 🪙 ${it.p} · <small>in the ${ROOMS[p.r].n}</small></span><button class="btn ghost" onclick="uAway()">📦 Put away</button></div>
+ <p><small>Move inside the room</small></p><div class="row center" role="group" aria-label="Move, flip and resize"><button class="iconbtn" aria-label="Move left" onclick="uNudge(-10,0)">◀</button><button class="iconbtn" aria-label="Move up" onclick="uNudge(0,-10)">▲</button><button class="iconbtn" aria-label="Move down" onclick="uNudge(0,10)">▼</button><button class="iconbtn" aria-label="Move right" onclick="uNudge(10,0)">▶</button><button class="iconbtn" onclick="uFlip()">⇋ Flip</button></div>
+ <p><small>Size: ${z}%</small></p><div class="row center" role="group" aria-label="Resize"><button class="iconbtn" onclick="uSize(-1)">➖ Smaller</button><button class="iconbtn" onclick="uNorm()">Normal</button><button class="iconbtn" onclick="uSize(1)">➕ Bigger</button></div>
+ <p><small>Send to another room</small></p><div class="row center" role="group" aria-label="Send to room">${ROOMS.map((r,i)=>`<button class="btn ${i===p.r?'':'ghost'}" aria-pressed="${i===p.r}" onclick="uMoveTo(${i})">${r.e} ${r.n}</button>`).join('')}</div></section>`}
+function uNorm(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.z=1;save();cloudSync();if(U3)u3Items();else uStageRefresh();uSelBar()}
+function uEditRender(){const h=UW.h;if(U3)U3.grace=Date.now()+2500;
+ app.innerHTML=`<h2>✏️ Decorate my house</h2><p class="lead">Pick a room, then tap something to select it. Drag it to move it. Use the buttons to resize or send it to another room.</p>
+ <div class="row" role="group" aria-label="Choose a room">${ROOMS.map((r,i)=>`<button class="btn ${i===UW.ri&&!UW.all?'':'ghost'}" aria-pressed="${i===UW.ri&&!UW.all}" onclick="uRoomTab(${i})">${r.e} ${r.n}</button>`).join('')}<button class="btn ${UW.all?'':'ghost'}" aria-pressed="${!!UW.all}" onclick="uToggleAll()">👀 ${UW.all?'One room':'Show all rooms'}</button></div>
+ ${UW.d3?`<div class="u3wrap" id="u3" style="height:clamp(300px,58vh,520px);margin-top:12px" role="group" aria-label="3D house. Drag a thing to move it. Drag the background to turn the view."><div class="u3hint">👆 Drag things to move them · drag the background to turn the view</div></div><div class="row center" style="margin-top:8px"><button class="iconbtn" onclick="u3Orbit(-.3)">⟲ Turn left</button><button class="iconbtn" onclick="u3Orbit(.3)">Turn right ⟳</button></div>`:`<div class="uview edit" id="uview" style="margin-top:12px"><div class="ustage single" id="ustage">${roomHTML(UW.ri,h,'edit')}</div></div>`}
+ <div id="selbar" aria-live="polite" style="margin-top:10px"></div>
+ <div class="row" role="tablist" aria-label="What to do"><button class="btn ${UW.tab=='stuff'?'':'ghost'}" role="tab" aria-selected="${UW.tab=='stuff'}" onclick="uTab('stuff')">🧰 My stuff</button><button class="btn ${UW.tab=='paint'?'':'ghost'}" role="tab" aria-selected="${UW.tab=='paint'}" onclick="uTab('paint')">🎨 Paint</button><button class="btn ghost" onclick="nav('ushop')">🛍️ Shop</button><button class="btn alt" onclick="nav('uwalk')">🚪 Walk in</button></div>
+ <div id="utab" style="margin-top:12px"></div>`;
+ if(UW.d3){u3Mount('edit');uSelBar();uTabRender();return}
+ UW.sc=uSc();const v=$('uview');v.style.height=(300*UW.sc)+'px';$('ustage').style.transform=`scale(${UW.sc})`;v.style.maxWidth=(360*UW.sc)+'px';uSelBar();uTabRender()}
+function uTabRender(){const h=UW.h,el=$('utab');if(!el)return;
+ if(UW.tab=='stuff'){const owned=ITEMS.filter(i=>uOwned(h,i.id)>0);if(!owned.length){el.innerHTML='<div class="card center"><p>You do not own anything yet.</p><button class="btn" onclick="nav(\'ushop\')">🛍️ Go to the shop</button></div>';return}
+  const card=i=>{const left=uLeft(h,i.id),where=h.placed.filter(p=>p.k===i.id).map(p=>ROOMS[p.r].n);
+   return `<div class="invit"><span class="ti">${artHTML(i)}</span><small><b>${esc(i.n.split(' (')[0])}</b></small><em>${where.length?'In: '+esc(where.join(', ')):'In my box'}</em><div class="row center" style="gap:4px">${left>0?`<button class="iconbtn" onclick="uPlace('${i.id}')" aria-label="Place ${esc(i.n)} in the ${ROOMS[UW.ri].n}">Place here</button>`:''}${where.length?`<button class="iconbtn" onclick="uSelectKind('${i.id}')" aria-label="Select ${esc(i.n)}">Select</button>`:''}</div></div>`};
+  const placed=owned.filter(i=>uPlaced(h,i.id)>0),boxed=owned.filter(i=>uPlaced(h,i.id)===0);
+  el.innerHTML=`<h3>My stuff · ${owned.length} kinds</h3><p><small>Everything you own. Use Select to pick one that is already in a room, or Place here to put a boxed one in the ${ROOMS[UW.ri].n}.</small></p>`+(boxed.length?`<h4>In my box</h4><div class="invgrid">${boxed.map(card).join('')}</div>`:'')+(placed.length?`<h4>In my rooms</h4><div class="invgrid">${placed.map(card).join('')}</div>`:'')}
+ else{const R_=ROOMS[UW.ri];const sw=(o,cur,fn)=>`<button class="swatch${cur===o.id?' on':''}" style="background:${o.bg.includes('(')?o.bg:o.c}" onclick="${fn}('${o.id}')" aria-label="${esc(o.n)}, ${pOwn(h,o.id)?'owned':o.p+' coins'}" aria-pressed="${cur===o.id}"><small>${pOwn(h,o.id)?(cur===o.id?'✓':''):'🪙 '+o.p}</small></button>`;
+  el.innerHTML=`<h3>Paint</h3><p><small>Painting costs coins the first time. After that the color is free to use again.</small></p>${R_.id=='garden'?'<p><small>The garden sky cannot be painted, but you can change the ground.</small></p>':`<h4>Walls · ${R_.n}</h4><div class="swgrid">${PTYPES.wall.map(o=>sw(o,h.walls[R_.id],'uPaint')).join('')}</div>`}<h4>Floor · ${R_.n}</h4><div class="swgrid">${PTYPES.floor.map(o=>sw(o,h.floors[R_.id],'uPaint')).join('')}</div><h4>Roof (outside)</h4><div class="swgrid">${PTYPES.roof.map(o=>sw(o,h.roof,'uPaint')).join('')}</div><h4>Front door (outside)</h4><div class="swgrid">${PTYPES.door.map(o=>sw(o,h.door,'uPaint')).join('')}</div>`}}
+function uSelectKind(k){const p=UW.h.placed.find(q=>q.k===k);if(!p)return;if(p.r!==UW.ri&&!UW.all)uRoomTab(p.r);UW.sel=p.i;if(U3)u3Mark();uSelBar();uTabRender()}
 
 async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
  history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
