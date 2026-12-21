@@ -2107,6 +2107,57 @@ function isoSVG(h,ri,sel,edit){const R_=ROOMS[ri],gar=R_.id=='garden',W=ISO.WH,T
  g+=`<rect x="12" y="10" width="${R_.n.length*9+60}" height="28" rx="14" fill="rgba(255,255,255,.9)"/><text x="24" y="30" font-size="16" font-weight="700" fill="#2a211a">${esc(R_.e)} ${esc(R_.n)}</text>`;
  return `<svg viewBox="0 0 ${ISO.W} ${ISO.H}" role="img" aria-label="The ${esc(R_.n)}. ${items.length} things in this room.">${g}</svg>`}
 
+/* ---------- stage 9: dreamy pastel room (inspired by the reference images) ---------- */
+const DREAM_DEFS=`<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6bff"/><stop offset=".6" stop-color="#7cc8ff"/><stop offset="1" stop-color="#ffd9ea"/></linearGradient>
+<linearGradient id="gPeachCurtain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb7a1"/><stop offset=".5" stop-color="#ffd0bd"/><stop offset="1" stop-color="#ffb7a1"/></linearGradient>
+<linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3da"/><stop offset="1" stop-color="#f7b8c6"/></linearGradient>
+<linearGradient id="gFloorGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<radialGradient id="gBalloon" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff8dc"/><stop offset="1" stop-color="#ffd966"/></radialGradient>`;
+function archPath(u0,u1,zb,zt){const cu=(u0+u1)/2,rad=(u1-u0)/2,pts=[];pts.push(isoP(u0,0,zb));
+ for(let i=0;i<=16;i++){const a=Math.PI*(1-i/16);const u=cu+Math.cos(a)*rad;const z=zt-rad*ISO.WH*.9+Math.sin(a)*rad*ISO.WH*.9;pts.push(isoP(u,0,z))}
+ pts.push(isoP(u1,0,zb));return pts}
+function dreamWindowArch(){const p=archPath(.5,.8,ISO.WH*.2,ISO.WH*.92);
+ const f=p.map(q=>q.join(',')).join(' ');
+ const cl=[[.6,.5],[.72,.62]].map(([u,z])=>{const q=isoP(u,0,ISO.WH*z);return`<ellipse cx="${q[0]}" cy="${q[1]}" rx="26" ry="10" fill="#fff" opacity=".92"/>`}).join('');
+ return `<polygon points="${f}" fill="url(#gSky)" stroke="#ffb7c5" stroke-width="10" stroke-linejoin="round"/>${cl}<line x1="${isoP(.65,0,ISO.WH*.2)[0]}" y1="${isoP(.65,0,ISO.WH*.2)[1]}" x2="${isoP(.65,0,ISO.WH*.92)[0]}" y2="${isoP(.65,0,ISO.WH*.92)[1]}" stroke="#fff" stroke-width="4" opacity=".7"/>`}
+function dreamPorthole(){const q=isoP(.12,0,ISO.WH*.6);const r=34;
+ return `<circle cx="${q[0]}" cy="${q[1]}" r="${r+8}" fill="#ffd3da" stroke="#f0a7b8" stroke-width="3"/><circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="url(#gSky)"/><ellipse cx="${q[0]-10}" cy="${q[1]-6}" rx="12" ry="6" fill="#fff" opacity=".9"/>`}
+function dreamCurtains(){const L=`<polygon points="${[isoP(0,0,ISO.WH),isoP(0.08,0,ISO.WH),isoP(0.08,0,0),isoP(0,0,0)].map(q=>q.join(',')).join(' ')}" fill="url(#gPeachCurtain)" opacity=".9"/>`;
+ const R=`<polygon points="${[isoP(0.92,0,ISO.WH),isoP(1,0,ISO.WH),isoP(1,0,0),isoP(0.92,0,0)].map(q=>q.join(',')).join(' ')}" fill="url(#gPeachCurtain)" opacity=".95"/>`;
+ return L+R}
+function dreamBalloons(){const b=[[600,70,26,'#fff3c4'],[565,110,20,'#ffe08a'],[610,135,14,'#ffd966']];
+ return b.map(([x,y,r,c])=>`<line x1="${x}" y1="${y+r}" x2="${x-6}" y2="${y+r+60}" stroke="#fff" stroke-width="1.5" opacity=".8"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gBalloon)" stroke="#fff" stroke-width="1"/>`).join('')}
+function isoSVG(h,ri,sel,edit){const R_=ROOMS[ri],gar=R_.id=='garden',W=ISO.WH,T=12;
+ const wid=gar?null:h.walls[R_.id],wall=gar?'#bfe6fb':PN[wid].c,floor=gar?'#8fd9a0':PN[h.floors[R_.id]].c,fid=h.floors[R_.id];
+ const pts=a=>a.map(q=>q.join(',')).join(' ');
+ let g=`<defs>${PATS}${LIGHT_DEFS}${DREAM_DEFS}</defs>`;
+ g+=`<rect width="${ISO.W}" height="${ISO.H}" fill="${gar?'url(#gSky)':'url(#gBack)'}"/>`;
+ if(!gar){
+  const Lw=[isoP(0,0,0),isoP(0,1,0),isoP(0,1,W),isoP(0,0,W)],Rw=[isoP(0,0,0),isoP(1,0,0),isoP(1,0,W),isoP(0,0,W)];
+  g+=`<polygon points="${pts(Rw)}" fill="${wall}"/><polygon points="${pts(Lw)}" fill="${DARKEN(wall,.05)}"/>`;
+  const d=wallDeco(wid,0);if(d){g+=`<polygon points="${pts(Rw)}" fill="${d}" opacity=".6"/>`}
+  g+=`<polygon points="${pts([isoP(0,0,W),isoP(1,0,W),isoP(1,0,W+T),isoP(0,0,W+T)])}" fill="#fff6ee" stroke="#e8b9c3" stroke-width="1.2"/><polygon points="${pts([isoP(0,0,W),isoP(0,1,W),isoP(0,1,W+T),isoP(0,0,W+T)])}" fill="#ffe9ef" stroke="#e8b9c3" stroke-width="1.2"/>`;
+  g+=`<polygon points="${pts([isoP(0,0,0),isoP(1,0,0),isoP(1,0,12),isoP(0,0,12)])}" fill="#fff" stroke="#e8b9c3" stroke-width="1"/><polygon points="${pts([isoP(0,0,0),isoP(0,1,0),isoP(0,1,12),isoP(0,0,12)])}" fill="#ffeef2" stroke="#e8b9c3" stroke-width="1"/>`;
+  g+=dreamWindowArch()+dreamPorthole()+dreamCurtains()+dreamBalloons();
+ } else {const f0=isoP(0,0,0),f1=isoP(1,0,0),f2=isoP(0,1,0);g+=`<line x1="${f0[0]}" y1="${f0[1]}" x2="${f1[0]}" y2="${f1[1]}" stroke="#5fb07a" stroke-width="4"/><line x1="${f0[0]}" y1="${f0[1]}" x2="${f2[0]}" y2="${f2[1]}" stroke="#5fb07a" stroke-width="4"/><circle cx="560" cy="60" r="34" fill="#fff3a6" opacity=".95"/>`}
+ g+=`<polygon points="${pts([isoP(0,0,0),isoP(1,0,0),isoP(1,1,0),isoP(0,1,0)])}" fill="${floor}" stroke="#e8b9c3" stroke-width="1.5"/>${gar?'':floorDeco(fid,floor)}`;
+ if(!gar)g+=`<polygon points="${pts([isoP(0,0,0),isoP(1,0,0),isoP(1,0.06,0),isoP(0,0.06,0)])}" fill="url(#gAO)"/><polygon points="${pts([isoP(0,0,0),isoP(0,1,0),isoP(0.06,1,0),isoP(0.06,0,0)])}" fill="url(#gAO)"/><polygon points="${pts([isoP(0,0,0),isoP(1,0,0),isoP(1,1,0),isoP(0,1,0)])}" fill="url(#gFloorGloss)"/>`;
+ const items=h.placed.filter(p=>p.r===ri).map(p=>({p,g:isoGeom(p)}));
+ const depth=q=>q.kind=='rug'?-2:(q.kind=='shape'||q.kind=='floor')?q.u+q.v:-1;
+ items.sort((a,b)=>depth(a.g)-depth(b.g)||(a.g.cy-b.g.cy));
+ for(const{p,g:q}of items){const it=IT[p.k],isSel=sel===p.i;let body='',art='';
+  if(q.kind=='rug'){body=contactShadow(q.u,q.v,q.eu*.98,q.ev*.98);
+   art=`<polygon points="${pts([isoP(q.u-q.eu/2,q.v-q.ev/2,0),isoP(q.u+q.eu/2,q.v-q.ev/2,0),isoP(q.u+q.eu/2,q.v+q.ev/2,0),isoP(q.u-q.eu/2,q.v+q.ev/2,0)])}" fill="#ffc9b8" stroke="#e8a18b" stroke-width="2"/><polygon points="${pts([isoP(q.u-q.eu/3,q.v-q.ev/3,0),isoP(q.u+q.eu/3,q.v-q.ev/3,0),isoP(q.u+q.eu/3,q.v+q.ev/3,0),isoP(q.u-q.eu/3,q.v+q.ev/3,0)])}" fill="#fff0e8"/>`}
+  else if(q.kind=='shape'){const gg=fp(p);body=contactShadow(q.u,q.v,gg.eu,gg.ev);art=shapeSVG(p,gg,q.u,q.v)}
+  else if(q.kind=='floor'){body=`<ellipse cx="${q.cx}" cy="${q.cy}" rx="${q.w*.42}" ry="${q.w*.13}" fill="rgba(120,80,90,.25)" filter="url(#fContact)"/>`;art=it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" style="filter:drop-shadow(0 3px 2px rgba(120,60,80,.3))" `):`<text x="${q.cx}" y="${q.cy-q.w/2}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`}
+  else{const x=q.cx-q.w/2,y=q.cy-q.w/2;art=it.a?FIG[it.a]().replace('<svg ',`<svg x="${x}" y="${y}" width="${q.w}" height="${q.w}" style="filter:drop-shadow(0 3px 3px rgba(120,60,80,.35))" `):`<text x="${q.cx}" y="${q.cy}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`;
+   if(q.kind=='left'||q.kind=='right'){body=`<rect x="${x-6}" y="${y-6}" width="${q.w+12}" height="${q.w+12}" rx="14" fill="#fff" stroke="#f0a7b8" stroke-width="2"/>`}}
+  let ring='';if(isSel){if(q.kind=='shape'){const gg=fp(p);const pp=[isoP(q.u-gg.eu/2,q.v-gg.ev/2,0),isoP(q.u+gg.eu/2,q.v-gg.ev/2,0),isoP(q.u+gg.eu/2,q.v+gg.ev/2,0),isoP(q.u-gg.eu/2,q.v+gg.ev/2,0)];ring=`<polygon points="${pts(pp)}" fill="none" stroke="#ff7fa0" stroke-width="4" stroke-dasharray="8 6"/>`}else ring=`<circle cx="${q.cx}" cy="${q.cy-(q.kind=='floor'?q.w/2:0)}" r="${q.w*.6}" fill="none" stroke="#ff7fa0" stroke-width="4" stroke-dasharray="8 6"/>`}
+  g+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins${q.kind=='shape'?', facing '+['front','right','back','left'][(p.rot||0)%4]:''}" style="cursor:${edit?'grab':'pointer'}">${body}${art}${ring}</g>`}
+ if(!gar)g+=`<rect width="${ISO.W}" height="${ISO.H}" fill="url(#gVignette)" pointer-events="none"/>`;
+ g+=`<rect x="12" y="10" width="${R_.n.length*9+60}" height="28" rx="14" fill="rgba(255,255,255,.92)"/><text x="24" y="30" font-size="16" font-weight="700" fill="#6b3f4f">${esc(R_.e)} ${esc(R_.n)}</text>`;
+ return `<svg viewBox="0 0 ${ISO.W} ${ISO.H}" role="img" aria-label="The ${esc(R_.n)}. ${items.length} things in this room.">${g}</svg>`}
+
 async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
  history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
  addEventListener('offline',()=>toast('You are offline. Progress is saved on this device.'));addEventListener('online',()=>{if(P.cur)cloudSync()});
