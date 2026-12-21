@@ -1910,6 +1910,104 @@ async function uEnter(){if(!UW)return;uWalkPage()}
 function vRoomNow(){if(U3&&U3.mode=='walk')return U3.ri;if(UW&&(UW.mode=='edit'||UW.inside))return UW.ri||0;return 0}
 function vShowRoom(ri){if(UW&&UW.mode=='edit'){if(UW.ri!==ri)uRoomTab(ri)}else if(U3&&U3.mode=='walk')u3Goto(ri);else if(UW&&UW.inside&&UW.ri!==ri)uRoomTab(ri)}
 
+/* ---------- stage 7: detailed rooms. Furniture is drawn as shaded solids that line up with the walls. Items can be turned and lined up. ---------- */
+const FOOT={sofa:[.42,.45],bed:[.68,.9],desk:[.55,.5],chest:[.5,.36],dresser:[.42,.5],books:[.34,.45],chair:[.45,.45],tv:[.14,.5],plant:[.42,.42],tub:[.45,.9],tent:[.9,.9]};
+const SHAPE_IDS=new Set(Object.keys(FOOT));
+function fp(p){const it=IT[p.k],s=it.s*(p.z||1),base=isoClamp(s/360*1.3,.12,.55),r=FOOT[p.k]||[1,1];
+ const W0=base*(FOOT[p.k]?r[0]/Math.max(r[0],r[1]):1),D0=base*(FOOT[p.k]?r[1]/Math.max(r[0],r[1]):1);
+ const k=((p.rot||0)%4+4)%4,eu=k%2?D0:W0,ev=k%2?W0:D0;return{s,W0,D0,eu,ev,k}}
+const LIGHTEN=(hex,t)=>mixHex(hex,'#ffffff',t),DARKEN=(hex,t)=>mixHex(hex,'#000000',t);
+function mixHex(a,b,t){const p=h=>{h=h.replace('#','');if(h.length==3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+/* world helpers: footprint local coords are centred on (cu,cv); rot turns them by 90 degrees */
+function rotLocal(x,y,k){for(let i=0;i<k;i++){const t=x;x=-y;y=t}return[x,y]}
+function worldBox(g,cu,cv,lx0,lx1,ly0,ly1,z0,z1,c,tag){
+ const pts=[[lx0,ly0],[lx1,ly0],[lx1,ly1],[lx0,ly1]].map(([x,y])=>rotLocal(x,y,g.k));
+ const us=pts.map(q=>q[0]),vs=pts.map(q=>q[1]);const u0=cu+Math.min(...us),u1=cu+Math.max(...us),v0=cv+Math.min(...vs),v1=cv+Math.max(...vs);
+ return boxW(u0,v0,u1,v1,z0,z1,c)}
+function boxW(u0,v0,u1,v1,z0,z1,c){
+ const top=[isoP(u0,v0,z1),isoP(u1,v0,z1),isoP(u1,v1,z1),isoP(u0,v1,z1)],right=[isoP(u1,v0,z0),isoP(u1,v1,z0),isoP(u1,v1,z1),isoP(u1,v0,z1)],left=[isoP(u0,v1,z0),isoP(u1,v1,z0),isoP(u1,v1,z1),isoP(u0,v1,z1)];
+ const f=a=>a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+ return `<polygon points="${f(left)}" fill="${DARKEN(c,.22)}" stroke="#141413" stroke-width="1" stroke-linejoin="round"/><polygon points="${f(right)}" fill="${c}" stroke="#141413" stroke-width="1" stroke-linejoin="round"/><polygon points="${f(top)}" fill="${LIGHTEN(c,.28)}" stroke="#141413" stroke-width="1" stroke-linejoin="round"/>`}
+const HH=f=>f*ISO.WH;
+function shapeSVG(p,g,cu,cv){const B=(lx0,lx1,ly0,ly1,z0,z1,c)=>worldBox(g,cu,cv,lx0,lx1,ly0,ly1,z0,z1,c),W=g.W0,D=g.D0,hw=W/2,hd=D/2;
+ const C=(p.col)||null;
+ switch(p.k){
+ case 'sofa':{const base=C||'#6a9bcc',cush=LIGHTEN(base,.18);return B(-hw,hw,-hd,-hd+D*.28,0,HH(.5),base)+B(-hw,hw,-hd+D*.28,hd,0,HH(.22),base)+B(-hw+W*.02,hw-W*.02,-hd+D*.3,hd-D*.02,HH(.22),HH(.28),cush)+B(-hw,-hw+W*.12,-hd,hd,0,HH(.36),base)+B(hw-W*.12,hw,-hd,hd,0,HH(.36),base)}
+ case 'bed':{const wood='#b9824e',sheet='#f7f3ea',pil='#ffffff';return B(-hw,hw,-hd,-hd+D*.1,0,HH(.5),wood)+B(-hw,hw,-hd,hd,0,HH(.16),wood)+B(-hw+W*.03,hw-W*.03,-hd+D*.1,hd-D*.02,HH(.16),HH(.26),sheet)+B(-hw+W*.1,-hw+W*.42,-hd+D*.14,-hd+D*.36,HH(.26),HH(.31),pil)+B(hw-W*.42,hw-W*.1,-hd+D*.14,-hd+D*.36,HH(.26),HH(.31),pil)}
+ case 'desk':case 'chest':{const top=C||(p.k=='desk'?'#c9975b':'#b98a57'),leg=DARKEN(top,.25);let s='';const t=D*.08;[[-hw+t,-hd+t],[hw-t*2,-hd+t],[-hw+t,hd-t*2],[hw-t*2,hd-t*2]].forEach(q=>{s+=B(q[0],q[0]+t,q[1],q[1]+t,0,HH(.45),leg)});return s+B(-hw,hw,-hd,hd,HH(.45),HH(p.k=='desk'?.5:.36),top)}
+ case 'dresser':case 'books':{const c=C||(p.k=='books'?'#8a6fb5':'#e0b99a');let s=B(-hw,hw,-hd,hd,0,HH(p.k=='books'?.95:.55),c);
+  for(let k=1;k<=(p.k=='books'?3:3);k++){const z=HH(p.k=='books'?k*.22:k*.14);s+=B(-hw+W*.04,hw-W*.04,-hd+D*.04,hd-D*.04,z-HH(.012),z+HH(.012),DARKEN(c,.3))}
+  s+=B(hw-W*.12,hw-W*.06,-hd-D*.02,-hd,HH(.3),HH(.34),'#f6d365');return s}
+ case 'chair':{const c=C||'#e8786a';let s='';const t=D*.1;[[-hw+t,-hd+t],[hw-t*2,-hd+t],[-hw+t,hd-t*2],[hw-t*2,hd-t*2]].forEach(q=>{s+=B(q[0],q[0]+t,q[1],q[1]+t,0,HH(.3),DARKEN(c,.2))});return s+B(-hw,hw,-hd,hd,HH(.3),HH(.34),c)+B(-hw,hw,-hd,-hd+D*.14,HH(.34),HH(.7),c)}
+ case 'tv':{const c=C||'#2b2f3a';return B(-hw*.6,hw*.6,-hd*.5,hd*.2,0,HH(.1),'#555b66')+B(-hw,hw,-hd,-hd+D*.22,HH(.1),HH(.6),c)+B(-hw+W*.08,hw-W*.08,-hd+D*.22,-hd+D*.23,HH(.14),HH(.56),'#5fb4ff')}
+ case 'plant':{const pot=C||'#c0562d';let s=B(-hw*.5,hw*.5,-hd*.5,hd*.5,0,HH(.24),pot);const[cx,cy]=isoP(cu,cv,HH(.24));
+  s+=`<ellipse cx="${cx}" cy="${cy-6}" rx="${W*.9}" ry="${W*.42}" fill="#4f8f4f" stroke="#141413" stroke-width="1"/><ellipse cx="${cx-W*.25}" cy="${cy-W*.55}" rx="${W*.4}" ry="${W*.3}" fill="#6fb86f"/><ellipse cx="${cx+W*.28}" cy="${cy-W*.6}" rx="${W*.38}" ry="${W*.3}" fill="#5aa35a"/>`;return s}
+ case 'tub':{const c=C||'#f5f5f7';let s=B(-hw,hw,-hd,hd,0,HH(.28),c);const[cx,cy]=isoP(cu,cv,HH(.28));return s+`<ellipse cx="${cx}" cy="${cy}" rx="${W*.5}" ry="${W*.3}" fill="#9fdcf2" stroke="#141413" stroke-width="1"/>`}
+ case 'tent':{const c=C||'#9b7bd9';let s=B(-hw,hw,-hd,hd,0,HH(.22),c);const a=isoP(cu,cv,HH(.6)),p0=isoP(cu-hw,cv-hd,HH(.22)),p1=isoP(cu+hw,cv-hd,HH(.22)),p2=isoP(cu+hw,cv+hd,HH(.22));
+  return s+`<polygon points="${a} ${p0} ${p1}" fill="${LIGHTEN(c,.2)}" stroke="#141413" stroke-width="1"/><polygon points="${a} ${p1} ${p2}" fill="${c}" stroke="#141413" stroke-width="1"/><polygon points="${a} ${p2} ${isoP(cu-hw,cv+hd,HH(.22))}" fill="${DARKEN(c,.2)}" stroke="#141413" stroke-width="1"/>`}
+ }
+ return ''}
+/* patterned + detailed walls and floors */
+const PATS=`<pattern id="pStripes" width="26" height="20" patternUnits="userSpaceOnUse"><rect width="13" height="20" fill="#ffffff" opacity=".6"/></pattern><pattern id="pDots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="6" fill="#9cc9ee"/></pattern><pattern id="pStars" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2.2" fill="#ffffff"/><circle cx="25" cy="24" r="1.6" fill="#ffe9a8"/></pattern><pattern id="pClouds" width="90" height="60" patternUnits="userSpaceOnUse"><ellipse cx="25" cy="25" rx="18" ry="8" fill="#ffffff" opacity=".85"/><ellipse cx="65" cy="48" rx="20" ry="8" fill="#ffffff" opacity=".85"/></pattern><linearGradient id="gRain" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffb3ba"/><stop offset=".25" stop-color="#ffdfba"/><stop offset=".5" stop-color="#ffffba"/><stop offset=".75" stop-color="#baffc9"/><stop offset="1" stop-color="#bae1ff"/></linearGradient>`;
+const WALLPAT={'w-stripes':'url(#pStripes)','w-dots':'url(#pDots)','w-stars':'url(#pStars)','w-clouds':'url(#pClouds)','w-rainbow':'url(#gRain)'};
+function wallDeco(id,side){const pat=WALLPAT[id];if(!pat)return'';return pat}
+function floorDeco(id,c){if(id=='f-wood'||id=='f-light'){let s='';for(let k=1;k<8;k++){const a=isoP(k/8,0,0),b=isoP(k/8,1,0);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(90,50,15,.28)" stroke-width="2"/>`}return s}
+ if(id=='f-tile'){let s='';for(let k=1;k<4;k++){const a=isoP(k/4,0,0),b=isoP(k/4,1,0),c2=isoP(0,k/4,0),d=isoP(1,k/4,0);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/><line x1="${c2[0]}" y1="${c2[1]}" x2="${d[0]}" y2="${d[1]}" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/>`}return s}
+ if(id=='f-grass'){let s='';for(let k=1;k<10;k++){const a=isoP(k/10,0,0),b=isoP(k/10,1,0);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(60,120,50,.25)" stroke-width="3"/>`}return s}
+ if(id=='f-stone'){let s='';for(let k=1;k<4;k++){const a=isoP(k/4,0,0),b=isoP(k/4,1,0),c2=isoP(0,k/4,0),d=isoP(1,k/4,0);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><line x1="${c2[0]}" y1="${c2[1]}" x2="${d[0]}" y2="${d[1]}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`}return s}
+ return ''}
+function isoSVG(h,ri,sel,edit){const R_=ROOMS[ri],gar=R_.id=='garden',W=ISO.WH;
+ const wid=gar?null:h.walls[R_.id],wall=gar?'#bfe6fb':PN[wid].c,floor=gar?'#7ac36a':PN[h.floors[R_.id]].c,fid=h.floors[R_.id];
+ const pts=a=>a.map(q=>q.join(',')).join(' ');let g=`<defs>${PATS}<linearGradient id="isoSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f5"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient></defs>`;
+ g+=`<rect width="${ISO.W}" height="${ISO.H}" fill="${gar?'url(#isoSky)':'#f4efe6'}"/>`;
+ if(!gar){const L=[isoP(0,0,0),isoP(0,1,0),isoP(0,1,W),isoP(0,0,W)],Rw=[isoP(0,0,0),isoP(1,0,0),isoP(1,0,W),isoP(0,0,W)];
+  g+=`<polygon points="${pts(Rw)}" fill="${wall}" stroke="#141413" stroke-width="2"/><polygon points="${pts(L)}" fill="${DARKEN(wall,.1)}" stroke="#141413" stroke-width="2"/>`;
+  const d=wallDeco(wid,0);if(d){g+=`<polygon points="${pts(Rw)}" fill="${d}" opacity=".85"/><polygon points="${pts(L)}" fill="${d}" opacity=".7"/>`}
+  const wa=isoP(0.55,0,ISO.WH*.8),wb=isoP(0.8,0,ISO.WH*.8),wc=isoP(0.8,0,ISO.WH*.36),wd=isoP(0.55,0,ISO.WH*.36);
+  g+=`<polygon points="${pts([wd,wc,wb,wa])}" fill="#cfeaff" stroke="#fff" stroke-width="5"/>`;
+  const sk=isoP(0,0,0),sk2=isoP(1,0,0);g+=`<polyline points="${pts([isoP(0,0,0),isoP(1,0,0)])}" fill="none" stroke="#d8c7a8" stroke-width="7"/><polyline points="${pts([isoP(0,0,0),isoP(0,1,0)])}" fill="none" stroke="#d8c7a8" stroke-width="7"/>`}
+ else{const f0=isoP(0,0,0),f1=isoP(1,0,0),f2=isoP(0,1,0);g+=`<line x1="${f0[0]}" y1="${f0[1]}" x2="${f1[0]}" y2="${f1[1]}" stroke="#5a7d3e" stroke-width="3"/><line x1="${f0[0]}" y1="${f0[1]}" x2="${f2[0]}" y2="${f2[1]}" stroke="#5a7d3e" stroke-width="3"/><circle cx="560" cy="60" r="34" fill="#ffe27a"/>`}
+ g+=`<polygon points="${pts([isoP(0,0,0),isoP(1,0,0),isoP(1,1,0),isoP(0,1,0)])}" fill="${floor}" stroke="#141413" stroke-width="2"/>${gar?'':floorDeco(fid,floor)}`;
+ const items=h.placed.filter(p=>p.r===ri).map(p=>({p,g:isoGeom(p)}));
+ const depth=q=>q.kind=='floor'||q.kind=='rug'||q.kind=='shape'?q.u+q.v:-1;
+ items.sort((a,b)=>(a.g.kind=='rug'?-2:depth(a.g))-(b.g.kind=='rug'?-2:depth(b.g))||(a.g.cy-b.g.cy));
+ for(const{p,g:q}of items){const it=IT[p.k],isSel=sel===p.i;let body='',art='';
+  if(q.kind=='rug'){body=`<ellipse cx="${q.cx}" cy="${q.cy}" rx="${q.w*.6}" ry="${q.w*.22}" fill="rgba(0,0,0,.12)"/>`;art=`<polygon points="${pts([isoP(q.u-q.eu/2,q.v-q.ev/2,0),isoP(q.u+q.eu/2,q.v-q.ev/2,0),isoP(q.u+q.eu/2,q.v+q.ev/2,0),isoP(q.u-q.eu/2,q.v+q.ev/2,0)])}" fill="#d97757" opacity=".88" stroke="#7a3d2a" stroke-width="2"/><polygon points="${pts([isoP(q.u-q.eu/3,q.v-q.ev/3,0),isoP(q.u+q.eu/3,q.v-q.ev/3,0),isoP(q.u+q.eu/3,q.v+q.ev/3,0),isoP(q.u-q.eu/3,q.v+q.ev/3,0)])}" fill="#f6d9a8"/>`}
+  else if(q.kind=='shape'){const gg=fp(p);body=`<ellipse cx="${q.cx}" cy="${q.cy}" rx="${gg.eu*ISO.K*.55}" ry="${gg.eu*ISO.KY*.5}" fill="rgba(0,0,0,.2)"/>`;art=shapeSVG(p,gg,q.u,q.v)}
+  else if(q.kind=='floor'){body=`<ellipse cx="${q.cx}" cy="${q.cy}" rx="${q.w*.42}" ry="${q.w*.12}" fill="rgba(0,0,0,.22)"/>`;art=it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w/2}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`}
+  else{const x=q.cx-q.w/2,y=q.cy-q.w/2;art=it.a?FIG[it.a]().replace('<svg ',`<svg x="${x}" y="${y}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`;
+   if(q.kind=='left'||q.kind=='right'){body=`<rect x="${x-5}" y="${y-5}" width="${q.w+10}" height="${q.w+10}" rx="8" fill="#fff" stroke="#141413" stroke-width="2"/>`}}
+  let ring='';if(isSel){let cx=q.cx,cy=q.cy;let rect;if(q.kind=='shape'){const gg=fp(p);const pp=[isoP(q.u-gg.eu/2,q.v-gg.ev/2,0),isoP(q.u+gg.eu/2,q.v-gg.ev/2,0),isoP(q.u+gg.eu/2,q.v+gg.ev/2,0),isoP(q.u-gg.eu/2,q.v+gg.ev/2,0)];ring=`<polygon points="${pts(pp)}" fill="none" stroke="#d97757" stroke-width="4" stroke-dasharray="8 6"/>`}else ring=`<circle cx="${cx}" cy="${cy-(q.kind=='floor'?q.w/2:0)}" r="${q.w*.6}" fill="none" stroke="#d97757" stroke-width="4" stroke-dasharray="8 6"/>`}
+  g+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins${q.kind=='shape'?', facing '+['front','right','back','left'][(p.rot||0)%4]:''}" style="cursor:${edit?'grab':'pointer'}">${body}${art}${ring}</g>`}
+ g+=`<rect x="12" y="10" width="${R_.n.length*9+60}" height="28" rx="14" fill="rgba(255,255,255,.88)"/><text x="24" y="30" font-size="16" font-weight="700" fill="#141413">${esc(R_.e)} ${esc(R_.n)}</text>`;
+ return `<svg viewBox="0 0 ${ISO.W} ${ISO.H}" role="img" aria-label="The ${esc(R_.n)}. ${items.length} things in this room.">${g}</svg>`}
+function isoGeom(p){const it=IT[p.k],s=it.s*(p.z||1),wall=isoKind(it)=='wall',left=(p.side||0)%2==1;
+ if(wall){const h=isoClamp((200-(p.y+s))/200,.08,.92)*ISO.WH;
+  if(left){const v=isoClamp((p.x+s/2)/360,.06,.94),[cx,cy]=isoP(0,v,h);return{s,kind:'left',v,h,cx,cy,w:s*.9}}
+  const u=isoClamp((p.x+s/2)/360,.06,.94),[cx,cy]=isoP(u,0,h);return{s,kind:'right',u,h,cx,cy,w:s*.9}}
+ if(SHAPE_IDS.has(p.k)){const g=fp(p),cu=isoClamp((p.x+s/2)/360,g.eu/2+.01,1-g.eu/2-.01),cv=isoClamp((p.y+s-200)/100,g.ev/2+.01,1-g.ev/2-.01),[cx,cy]=isoP(cu,cv,0);return{s,kind:'shape',u:cu,v:cv,cx,cy,w:g.eu*ISO.K,eu:g.eu,ev:g.ev}}
+ const fe=it.flat?.5:0,u=isoClamp((p.x+s/2)/360,fe/2+.01,1-fe/2-.01),v=isoClamp((p.y+s-200)/100,fe/2+.01,1-fe/2-.01),[cx,cy]=isoP(u,v,0);
+ return{s,kind:it.flat?'rug':'floor',u,v,cx,cy,w:s*.95,eu:fe,ev:fe}}
+function isoApply(p,sx,sy){const it=IT[p.k],s=it.s*(p.z||1),wall=isoKind(it)=='wall';
+ if(wall){const left=(p.side||0)%2==1;if(left){const v=isoClamp((ISO.X0-sx)/ISO.K,.05,.95),h=isoClamp(ISO.Y0+v*ISO.KY-sy,ISO.WH*.08,ISO.WH*.92);p.x=Math.round(v*360-s/2);p.y=Math.round(200-(h/ISO.WH)*200-s)}else{const u=isoClamp((sx-ISO.X0)/ISO.K,.05,.95),h=isoClamp(ISO.Y0+u*ISO.KY-sy,ISO.WH*.08,ISO.WH*.92);p.x=Math.round(u*360-s/2);p.y=Math.round(200-(h/ISO.WH)*200-s)}return}
+ const a=(sx-ISO.X0)/ISO.K,b=(sy-ISO.Y0)/ISO.KY;let u=(a+b)/2,v=(b-a)/2;let eu=0,ev=0;
+ if(SHAPE_IDS.has(p.k)){const g=fp(p);eu=g.eu;ev=g.ev}else if(it.flat){eu=.5;ev=.5}
+ u=isoClamp(u,eu/2+.01,1-eu/2-.01);v=isoClamp(v,ev/2+.01,1-ev/2-.01);p.x=Math.round(u*360-s/2);p.y=Math.round(200+v*100-s)}
+function isoSnap(p){const g=isoGeom(p);if(g.kind=='shape'||g.kind=='floor'||g.kind=='rug'){const s=IT[p.k].s*(p.z||1);p.x=Math.round(g.u*360-s/2);p.y=Math.round(200+g.v*100-s)}}
+function uRotate(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.rot=((p.rot||0)+1)%4;isoSnap(p);save();cloudSync();isoRefresh();uSelBar()}
+function uLineUp(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;const g=fp(p),s=IT[p.k].s*(p.z||1);p.rot=0;const gg=fp(p);
+ const cu=gg.eu/2+.01,cv=gg.ev/2+.01;const cur=isoGeom(p);
+ if(cur.u-gg.eu/2<cur.v-gg.ev/2){p.x=Math.round(cu*360-s/2);p.y=Math.round(200+cur.v*100-s)}else{p.y=Math.round(200+cv*100-s);p.x=Math.round(cur.u*360-s/2)}
+ isoSnap(p);save();cloudSync();isoRefresh();uSelBar();toast('Lined up with the walls')}
+function uSelBar(){const e=$('selbar');if(!e)return;const p=uSel();
+ if(!p){e.innerHTML='<p class="center"><small>Tap an item in the room to select it. Then move it, turn it, resize it, or send it to another room.</small></p>';return}
+ const it=IT[p.k],z=Math.round((p.z||1)*100),canTurn=SHAPE_IDS.has(p.k),facing=['front','right','back','left'][(p.rot||0)%4];
+ e.innerHTML=`<section class="card selc"><div class="row between"><span><b>${esc(it.n)}</b> · 🪙 ${it.p} · <small>in the ${ROOMS[p.r].n}</small></span><button class="btn ghost" onclick="uAway()">📦 Put away</button></div>
+ <p><small>Move (drag it, or use the arrows)</small></p><div class="row center" role="group" aria-label="Move, flip and resize"><button class="iconbtn" aria-label="Move left" onclick="uNudge(-10,0)">◀</button><button class="iconbtn" aria-label="Move up" onclick="uNudge(0,-10)">▲</button><button class="iconbtn" aria-label="Move down" onclick="uNudge(0,10)">▼</button><button class="iconbtn" aria-label="Move right" onclick="uNudge(10,0)">▶</button><button class="iconbtn" onclick="uFlip()">⇋ Flip</button></div>
+ ${canTurn?`<p><small>Direction: facing ${facing}</small></p><div class="row center" role="group" aria-label="Turn and line up"><button class="iconbtn" onclick="uRotate()">↻ Turn 90°</button><button class="iconbtn" onclick="uLineUp()">⊞ Line up with walls</button></div>`:''}
+ <p><small>Size: ${z}%</small></p><div class="row center" role="group" aria-label="Resize"><button class="iconbtn" onclick="uSize(-1)">➖ Smaller</button><button class="iconbtn" onclick="uNorm()">Normal</button><button class="iconbtn" onclick="uSize(1)">➕ Bigger</button></div>
+ <p><small>Send to another room</small></p><div class="row center" role="group" aria-label="Send to room">${ROOMS.map((r,i)=>`<button class="btn ${i===p.r?'':'ghost'}" aria-pressed="${i===p.r}" onclick="uMoveTo(${i})">${r.e} ${r.n}</button>`).join('')}</div></section>`}
+
 async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
  history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
  addEventListener('offline',()=>toast('You are offline. Progress is saved on this device.'));addEventListener('online',()=>{if(P.cur)cloudSync()});
