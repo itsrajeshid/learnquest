@@ -365,19 +365,31 @@ function kangQ(l){const kl=KL(qeGrade()),P=kangPool(kl),g=P[R(0,P.length-1)]();
  const dis=g.dis||kDis(+g.ans);const opts=kOpts(g.ans,dis);
  return{q:g.q,vis:`<span class="big">🦘</span>`,ans:kAns(opts,g.ans),opts,lesson:`🦘 Math Kangaroo: ${g.lesson}`,kang:true,tag:'Math Kangaroo · '+['','Grades K–1','Grades 2–3','Grades 4–5'][kl]}}
 /* --- the engine entry point --- */
+function makeQDirect(t){
+ const g=qeGrade();
+ if(t==='kang')return kangQ();
+ if(t==='geo')return geoQ(g);
+ if(t==='nat')return natQ(g);
+ if(t==='scioly')return sciolyQ(g);
+ if(t==='moems')return moemsQ(g);
+ if(t==='nlmc')return nlmcQ(g);
+ if(t==='invent')return inventQ(g);
+ if(t==='explora')return exploraQ(g);
+ if(t==='sci')return sci(g===0?1:Math.min(5,Math.max(1,g)));
+ return null;
+}
 function makeQ(t){
  if(!S.st[t])S.st[t]={lvl:1,rec:[],run:0};
  let q=null;
  for(let tries=0;tries<60;tries++){
-  let cand;
-  if(t==='kang'){cand=kangQ()}
-  else{const saved=S.st[t].lvl,b=QE_BAND[qeGrade()];S.st[t].lvl=Math.random()<0.6?qeBand(t):R(b.min,b.max);try{cand=makeQLegacy(t)}finally{S.st[t].lvl=saved}}
+  let cand=makeQDirect(t);
+  if(!cand){const saved=S.st[t].lvl,b=QE_BAND[qeGrade()];S.st[t].lvl=Math.random()<0.6?qeBand(t):R(b.min,b.max);try{cand=makeQLegacy(t)}finally{S.st[t].lvl=saved}}
   if(!cand||!cand.opts)continue;
   const sig=qeSig(cand);
   if(!qeSeenHas(sig)){q=cand;qeRemember(sig);break}
   q=cand;
  }
- if(!q){q=makeQLegacy(t)}
+ if(!q){q=makeQDirect(t)||makeQLegacy(t)}
  if(q)q.t=t;
  save();
  return q}
@@ -397,3 +409,624 @@ dig:[
 ['🍨 [ch]ill','🧵 [thr]ead','🪶 [sph]ere','🧱 [scr]atch','🍉 [spl]ash','🔪 [squ]are']]};
 
 for(const k of ["vow","dig"])PH[k].forEach((a,i)=>{if(PH_EXTRA[k]&&PH_EXTRA[k][i])a.push(...PH_EXTRA[k][i])});
+
+
+/* =====================================================================
+   World & Maps (geo) + Nature & Space (nat) with strict grade filtering
+   Grades: 0=Kindergarten, 1=Grade 1, 2=Grade 2, 3=Grade 3, 4=Grade 4, 5=Grade 5
+   ===================================================================== */
+let MAP_SEQ=0;
+// Stylized 50-state US tile/region polygons (viewBox 0 0 600 370) — contiguous US + AK/HI insets
+// Each entry: [code, name, tier(2..5), polygonPointsString, labelX, labelY, callout(1=small)]
+const US_STATES=[
+ ['WA','Washington',2,'62,48 118,46 118,86 64,86 58,66',90,68,0],
+ ['OR','Oregon',3,'60,86 118,86 118,128 50,128 54,102',84,108,0],
+ ['CA','California',2,'50,128 96,128 110,192 108,228 84,234 56,192 48,158',76,178,0],
+ ['ID','Idaho',3,'118,46 140,46 140,98 158,98 158,136 118,136',136,106,0],
+ ['NV','Nevada',3,'96,128 142,128 142,196 110,192',120,162,0],
+ ['AZ','Arizona',3,'110,192 162,196 162,250 112,246 108,228',136,222,0],
+ ['MT','Montana',3,'140,46 232,46 232,98 140,98',186,72,0],
+ ['WY','Wyoming',4,'158,98 232,98 232,146 158,146',195,122,0],
+ ['UT','Utah',3,'142,136 184,136 184,196 142,196',163,166,0],
+ ['CO','Colorado',3,'184,146 244,146 244,196 184,196',214,171,0],
+ ['NM','New Mexico',3,'162,196 224,196 224,254 162,250',193,225,0],
+ ['ND','North Dakota',4,'232,46 292,46 294,86 232,86',262,66,0],
+ ['SD','South Dakota',4,'232,86 294,86 296,124 232,124',263,105,0],
+ ['NE','Nebraska',4,'232,124 300,124 304,160 244,160 232,146',268,142,0],
+ ['KS','Kansas',4,'244,160 310,160 310,198 244,198',277,179,0],
+ ['OK','Oklahoma',4,'224,198 312,198 312,232 252,232 252,208 224,208',278,215,0],
+ ['TX','Texas',2,'224,208 252,208 252,232 312,232 316,268 286,296 266,320 250,298 232,278 212,274 202,252 224,252',262,268,0],
+ ['MN','Minnesota',3,'292,46 338,48 332,96 340,118 296,118',314,82,0],
+ ['IA','Iowa',4,'296,118 344,118 348,154 302,154',322,136,0],
+ ['MO','Missouri',4,'302,154 352,154 362,204 310,204',332,178,0],
+ ['AR','Arkansas',4,'312,204 358,204 352,246 312,246',334,225,0],
+ ['LA','Louisiana',3,'312,246 348,246 346,274 366,282 358,298 312,294',334,272,0],
+ ['WI','Wisconsin',4,'336,78 370,84 374,126 340,126',354,104,0],
+ ['IL','Illinois',3,'344,126 376,126 376,184 358,196 344,162',360,158,0],
+ ['MI','Michigan',2,'362,68 394,76 382,88 362,82 M382,92 406,96 410,136 382,136',394,114,0],
+ ['IN','Indiana',4,'376,126 404,126 404,176 376,180',390,153,0],
+ ['KY','Kentucky',4,'376,178 430,164 436,188 368,196',406,180,0],
+ ['TN','Tennessee',4,'364,196 442,190 434,214 358,216',400,204,0],
+ ['MS','Mississippi',4,'348,216 376,216 376,268 348,270',362,243,0],
+ ['AL','Alabama',4,'376,216 408,216 414,264 388,270 376,266',394,242,0],
+ ['OH','Ohio',3,'404,126 440,122 440,162 404,168',422,145,0],
+ ['WV','West Virginia',4,'434,158 462,148 462,174 438,186 430,174',446,168,0],
+ ['VA','Virginia',3,'440,174 494,162 500,190 438,192',470,178,0],
+ ['NC','North Carolina',3,'436,192 504,190 492,216 426,216',466,204,0],
+ ['SC','South Carolina',4,'434,216 476,216 462,244 436,232',456,227,0],
+ ['GA','Georgia',3,'408,216 442,216 460,248 446,270 412,268',432,244,0],
+ ['FL','Florida',2,'412,268 456,266 474,308 468,334 452,328 438,292 408,282',450,298,0],
+ ['PA','Pennsylvania',3,'440,120 498,116 502,146 440,150',470,134,0],
+ ['NY','New York',2,'450,116 458,86 498,74 504,116 518,124 498,128 498,116',482,98,0],
+ ['NJ','New Jersey',4,'502,124 516,124 516,154 502,150',509,139,1],
+ ['MD','Maryland',4,'462,150 502,148 506,168 478,162',486,157,1],
+ ['DE','Delaware',5,'502,148 514,152 514,168 504,166',509,159,1],
+ ['CT','Connecticut',5,'506,108 528,106 528,122 506,122',517,114,1],
+ ['RI','Rhode Island',5,'528,106 538,106 538,120 528,120',533,113,1],
+ ['MA','Massachusetts',4,'504,92 536,92 544,104 504,106',522,99,1],
+ ['VT','Vermont',4,'500,66 516,66 516,92 502,92',509,79,1],
+ ['NH','New Hampshire',4,'516,64 530,66 532,92 516,92',523,78,1],
+ ['ME','Maine',2,'524,36 550,42 546,74 530,80 524,62',536,58,0],
+ ['AK','Alaska',2,'34,274 96,268 106,316 86,328 60,318 32,336 24,316',68,298,0],
+ ['HI','Hawaii',2,'146,314 156,312 158,320 148,322 M166,318 178,316 180,326 168,328 M188,326 204,326 206,340 190,342',178,328,1]
+];
+const US_BY_CODE={};US_STATES.forEach(s=>US_BY_CODE[s[0]]=s);
+function usMapSVG(targetCode){const uid='usm'+(++MAP_SEQ);
+ const shapes=US_STATES.map(s=>{const on=s[0]===targetCode,parts=s[3].split(' M').map(p=>'M'+p+'Z').join(' ');
+  const fill=on?'#d97757':'#f4efe3',stroke=on?'#7a3119':'#b4ab9a',sw=on?2.4:1.1;
+  return `<path d="${parts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`}).join('');
+ const t=US_BY_CODE[targetCode];
+ const callout=t?`<circle cx="${t[4]}" cy="${t[5]}" r="${t[6]?15:10}" fill="none" stroke="#141413" stroke-width="2" stroke-dasharray="4 3"/><text x="${t[4]}" y="${t[5]+4}" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">?</text>`:'';
+ return `<div class="mapvis"><svg viewBox="0 0 580 364" role="img" aria-label="United States map with one highlighted state">`
+  +`<defs><linearGradient id="${uid}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6dfee"/><stop offset="1" stop-color="#deedf6"/></linearGradient></defs>`
+  +`<rect width="580" height="364" rx="12" fill="url(#${uid}o)"/>`
+  +`<rect x="14" y="256" width="112" height="94" rx="8" fill="#b8d5e7" stroke="#99b9cd" stroke-width="1"/>`
+  +`<rect x="134" y="294" width="84" height="56" rx="8" fill="#b8d5e7" stroke="#99b9cd" stroke-width="1"/>`
+  +`${shapes}${callout}`
+  +`<g transform="translate(546,324)"><circle r="16" fill="rgba(255,253,248,.9)" stroke="#b4ab9a" stroke-width="1"/><path d="M0-11 L4,2 L0-1 L-4,2 Z" fill="#d97757"/><text y="12" font-size="8" font-weight="700" text-anchor="middle" fill="#141413">N</text></g>`
+  +`</svg></div>`}
+
+// Stylized World Continents & Oceans map (viewBox 0 0 600 308)
+const WORLD_CONT=[
+ ['NA','North America','M42,58 L98,38 L168,42 L190,68 L170,98 L152,118 L142,140 L122,146 L108,132 L82,116 L60,96 Z',116,90],
+ ['SA','South America','M140,152 L176,154 L208,184 L198,218 L174,254 L156,256 L146,216 L132,184 Z',168,200],
+ ['EU','Europe','M272,56 L326,50 L350,74 L344,98 L312,102 L278,98 L266,80 Z',308,78],
+ ['AF','Africa','M266,112 L322,108 L352,132 L364,166 L342,216 L316,232 L292,196 L282,158 L260,138 Z',314,162],
+ ['AS','Asia','M344,50 L452,44 L518,64 L526,102 L488,132 L456,156 L422,158 L398,134 L362,130 L344,98 Z',434,98],
+ ['AU','Australia','M474,196 L526,192 L542,226 L516,246 L474,234 Z',508,218],
+ ['AN','Antarctica','M120,278 L480,278 L496,298 L104,298 Z',300,289]
+];
+const WORLD_OCEAN=[
+ ['PAC','Pacific Ocean',42,172],
+ ['ATL','Atlantic Ocean',228,150],
+ ['IND','Indian Ocean',416,196],
+ ['ARC','Arctic Ocean',300,24],
+ ['SOU','Southern Ocean',300,262]
+];
+function worldMapSVG(targetCode){const uid='wm'+(++MAP_SEQ);
+ const isOcean=WORLD_OCEAN.some(o=>o[0]===targetCode);
+ const shapes=WORLD_CONT.map(c=>{const on=!isOcean&&c[0]===targetCode;
+  return `<path d="${c[2]}" fill="${on?'#d97757':'#e9e2d2'}" stroke="${on?'#7a3119':'#afa693'}" stroke-width="${on?2.4:1.2}" stroke-linejoin="round"/>`}).join('');
+ const cHit=WORLD_CONT.find(c=>c[0]===targetCode),oHit=WORLD_OCEAN.find(o=>o[0]===targetCode);
+ const marker=oHit?`<circle cx="${oHit[2]}" cy="${oHit[3]}" r="24" fill="rgba(217,119,87,.28)" stroke="#d97757" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="${oHit[2]}" cy="${oHit[3]}" r="11" fill="#d97757"/><text x="${oHit[2]}" y="${oHit[3]+4}" font-size="12" font-weight="800" text-anchor="middle" fill="#fff">?</text>`
+  :(cHit?`<circle cx="${cHit[3]}" cy="${cHit[4]}" r="12" fill="#141413" opacity=".82"/><text x="${cHit[3]}" y="${cHit[4]+4}" font-size="12" font-weight="800" text-anchor="middle" fill="#fff">?</text>`:'');
+ return `<div class="mapvis"><svg viewBox="0 0 600 308" role="img" aria-label="World map highlighting one ${isOcean?'ocean':'continent'}">`
+  +`<defs><linearGradient id="${uid}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7d8eb"/><stop offset=".5" stop-color="#cfe6f4"/><stop offset="1" stop-color="#b7d8eb"/></linearGradient></defs>`
+  +`<rect width="600" height="308" rx="12" fill="url(#${uid}o)"/>`
+  +`${shapes}${marker}`
+  +`<g transform="translate(566,34)"><circle r="16" fill="rgba(255,253,248,.92)" stroke="#b4ab9a" stroke-width="1"/><path d="M0-11 L4,2 L0-1 L-4,2 Z" fill="#d97757"/><text y="12" font-size="8" font-weight="700" text-anchor="middle" fill="#141413">N</text></g>`
+  +`</svg></div>`}
+
+function usMapQ(g){
+ const pool=US_STATES.filter(s=>s[2]<=g);
+ if(!pool.length)return null;
+ const pick=pool[R(0,pool.length-1)];
+ const disPool=shuf(US_STATES.filter(s=>s[0]!==pick[0]&&s[2]<=Math.min(5,g+1))).slice(0,3).map(s=>s[1]);
+ const tierNote=g<=2?'a famous US state':g<=3?'a US state':'a state on the US map';
+ return{q:`Look at the US map. Which state is highlighted in orange?`,vis:usMapSVG(pick[0]),ans:pick[1],opts:shuf([pick[1],...disPool]),lesson:`🗺️ That is <b>${pick[1]}</b> (${pick[0]}) — ${tierNote}!`}}
+
+function worldMapQ(g){
+ if(g<=1){
+  const t=WORLD_CONT.filter(c=>['NA','AF','AN','AU'].includes(c[0]));
+  const pick=t[R(0,t.length-1)];
+  const dis=shuf(WORLD_CONT.filter(c=>c[0]!==pick[0]).map(c=>c[1])).slice(0,3);
+  return{q:'Look at the world map. Which continent is highlighted in orange?',vis:worldMapSVG(pick[0]),ans:pick[1],opts:shuf([pick[1],...dis]),lesson:`🌍 That continent is <b>${pick[1]}</b>!`}}
+ const useOcean=Math.random()<0.4;
+ if(useOcean){
+  const oPool=WORLD_OCEAN.filter(o=>g>=4||o[0]!=='SOU');
+  const pick=oPool[R(0,oPool.length-1)];
+  const dis=shuf(WORLD_OCEAN.filter(o=>o[0]!==pick[0]).map(o=>o[1])).slice(0,3);
+  return{q:'Look at the world map. Which ocean is marked with "?"?',vis:worldMapSVG(pick[0]),ans:pick[1],opts:shuf([pick[1],...dis]),lesson:`🌊 That is the <b>${pick[1]}</b>!`}}
+ const pick=WORLD_CONT[R(0,WORLD_CONT.length-1)];
+ const dis=shuf(WORLD_CONT.filter(c=>c[0]!==pick[0]).map(c=>c[1])).slice(0,3);
+ return{q:'Look at the world map. Which continent is highlighted in orange?',vis:worldMapSVG(pick[0]),ans:pick[1],opts:shuf([pick[1],...dis]),lesson:`🌍 That continent is <b>${pick[1]}</b>!`}}
+
+/* --- Grade-tagged World, Continents, Countries, Capitals, US States, Lakes, Oceans & Landmarks --- */
+// [minG, maxG, emoji, question, answer, wrongCommaList, lesson]
+const GEO_BANK=[
+ // Kindergarten – Grade 1 (basic maps, land/water, directions, continents intro, iconic landmarks)
+ [0,1,'🌎','What color is usually used for oceans and lakes on a map?','Blue','Green,Red,Yellow','Maps use blue to show water like oceans, lakes, and rivers.'],
+ [0,1,'🧭','On a map, which direction is usually at the top?','North','South,East,West','A compass rose shows North at the top of most maps.'],
+ [0,1,'☀️','The Sun rises in which direction?','East','West,North,South','The Sun rises in the East every morning and sets in the West.'],
+ [0,1,'🌍','Most of Earth is covered by...','Water','Sand,Forests,Cities','Oceans cover about 70% of our whole planet!'],
+ [0,1,'🇺🇸','What country do we live in when we look at a US map?','United States','Canada,France,Australia','The United States is a big country in North America.'],
+ [0,1,'🗽','Where can you see the Statue of Liberty?','New York City','Paris,London,Tokyo','The Statue of Liberty welcomes visitors to New York Harbor!'],
+ [0,1,'🗺️','What do we call a big area of land like North America?','Continent','Ocean,Island,River','Earth has 7 large land areas called continents.'],
+ [0,1,'❄️','Which continent is covered in ice and home to penguins?','Antarctica','Africa,Asia,Europe','Antarctica sits at the South Pole and is the coldest continent!'],
+ [0,1,'🏝️','Land with water all around it is called an...','Island','Ocean,Mountain,Desert','An island is surrounded on every side by water, like Hawaii.'],
+ [0,1,'🏜️','Which landform is very dry and gets very little rain?','Desert','Ocean,Rainforest,Lake','Deserts are dry places where plants like cactus grow.'],
+ [0,1,'⛰️','What is a very tall hill that rises high into the sky?','Mountain','Valley,Lake,Island','Mountains are the tallest landforms on Earth.'],
+ [0,1,'🌊','Which is much bigger: an ocean or a lake?','Ocean','Lake,Pond,River','Oceans are huge bodies of salty water between continents.'],
+ // Grade 1 – Grade 2 (7 continents, oceans, biggest continent, famous landmarks)
+ [1,2,'🌍','How many continents are there on Earth?','7','5,4,10','The 7 continents are Asia, Africa, North America, South America, Antarctica, Europe, and Australia.'],
+ [1,2,'🌊','How many oceans are there on Earth?','5','3,2,8','Earth has 5 oceans: Pacific, Atlantic, Indian, Southern, and Arctic.'],
+ [1,2,'🌏','Which is the BIGGEST continent on Earth?','Asia','Africa,Europe,Australia','Asia is the largest continent by both land size and population!'],
+ [1,2,'🦘','Which continent is home to kangaroos and koalas?','Australia','Europe,South America,Antarctica','Australia is both a continent and a country where kangaroos live.'],
+ [1,2,'🔺','Where are the famous Great Pyramids?','Egypt','France,Japan,Canada','The ancient Pyramids of Giza stand in Egypt, in Africa.'],
+ [1,2,'🗼','The Eiffel Tower is a famous landmark in...','France','Italy,Egypt,United States','The Eiffel Tower sparkles in Paris, the capital of France.'],
+ [1,2,'🧱','Which famous wall stretches across northern China?','Great Wall of China','Berlin Wall,Golden Gate,Grand Canyon','The Great Wall of China was built over hundreds of years!'],
+ [1,2,'🌊','Which is the BIGGEST ocean on Earth?','Pacific Ocean','Atlantic Ocean,Indian Ocean,Arctic Ocean','The Pacific Ocean is so big it covers nearly one-third of Earth!'],
+ [1,2,'🌅','The Sun sets in which direction?','West','East,North,South','The Sun rises in the East and sets in the West.'],
+ [1,2,'🧭','Which direction is opposite of North?','South','East,West,Up','North and South are opposite directions on a compass.'],
+ [1,2,'🐻','Which ocean is at the very top of Earth near the North Pole?','Arctic Ocean','Indian Ocean,Pacific Ocean,Southern Ocean','The Arctic Ocean is the coldest and smallest ocean.'],
+ [1,2,'🌴','Which US state is made up of tropical islands?','Hawaii','Texas,Maine,Ohio','Hawaii is an island state in the Pacific Ocean!'],
+ // Grade 2 – Grade 3 (biggest country, US capital, iconic states & specialties, landmarks, lakes)
+ [2,3,'🗺️','Which is the BIGGEST country in the world by land size?','Russia','Canada,United States,China','Russia stretches across Europe and Asia and is the largest country on Earth.'],
+ [2,3,'🇺🇸','What is the capital city of the United States?','Washington, D.C.','New York City,Los Angeles,Chicago','Washington, D.C. is the US capital where the President lives.'],
+ [2,3,'🍊','Which US state is known as the Sunshine State and grows lots of oranges?','Florida','Alaska,Ohio,Maine','Florida has warm sunny weather and famous orange groves!'],
+ [2,3,'🐻‍❄️','Which is the LARGEST US state by land area?','Alaska','Texas,California,Montana','Alaska is huge — more than twice as big as Texas!'],
+ [2,3,'🌉','Where is the famous red Golden Gate Bridge?','California','Florida,New York,Texas','The Golden Gate Bridge stands in San Francisco, California.'],
+ [2,3,'⭐','Which US state is nicknamed the Lone Star State?','Texas','Nevada,Georgia,Oregon','Texas has a single star on its flag and is the second-largest state.'],
+ [2,3,'🗽','Which US state is home to the Statue of Liberty?','New York','California,Texas,Alaska','The Statue of Liberty stands in New York Harbor.'],
+ [2,3,'🏔️','Which country is the second biggest in the world?','Canada','Brazil,Australia,Mexico','Canada sits north of the United States and is the 2nd-largest country.'],
+ [2,3,'🌍','Which is the smallest continent on Earth?','Australia','Europe,South America,Africa','Australia is the smallest of the 7 continents.'],
+ [2,3,'💧','The Great Lakes lie between the US and...','Canada','Mexico,Brazil,Russia','The 5 Great Lakes (HOMES) border the US and Canada.'],
+ [2,3,'🌊','Which ocean lies between North America and Europe?','Atlantic Ocean','Pacific Ocean,Indian Ocean,Arctic Ocean','Ships and planes cross the Atlantic Ocean between the US and Europe.'],
+ [2,3,'💦','What famous waterfall lies between New York and Canada?','Niagara Falls','Grand Canyon,Mount Rushmore,Crater Lake','Millions of visitors watch the rushing water of Niagara Falls every year!'],
+ [2,3,'🕌','The white marble Taj Mahal is located in...','India','Egypt,China,Italy','The Taj Mahal stands in Agra, India.'],
+ [2,3,'🕒','Big Ben is a famous clock tower in...','London (England)','Paris (France),Rome (Italy),Tokyo (Japan)','Big Ben rings beside the River Thames in London!'],
+ [2,3,'🎭','The Sydney Opera House with sail-shaped roofs is in...','Australia','Japan,Brazil,Spain','Sydney Opera House sits right on Sydney Harbour in Australia.'],
+ [2,3,'🏞️','Which continent is the Sahara Desert in?','Africa','Asia,Europe,South America','The Sahara in northern Africa is the largest hot desert on Earth.'],
+ [2,3,'🐧','Which continent has the fewest people living on it?','Antarctica','Australia,Europe,South America','Only scientists stay at research stations in icy Antarctica.'],
+ [2,3,'🇨🇦','What is the capital city of Canada?','Ottawa','Toronto,Vancouver,Montreal','Ottawa is Canada’s capital city, even though Toronto is bigger!'],
+ // Grade 3 – Grade 4 (world capitals, US states & what they're special for, rivers/lakes, landmarks)
+ [3,4,'🇫🇷','What is the capital of France?','Paris','London,Rome,Berlin','Paris is the capital of France and home to the Eiffel Tower and Louvre.'],
+ [3,4,'🇬🇧','What is the capital of the United Kingdom?','London','Paris,Dublin,Madrid','London is the capital of the United Kingdom.'],
+ [3,4,'🇯🇵','What is the capital of Japan?','Tokyo','Beijing,Seoul,Bangkok','Tokyo is the capital of Japan and one of the largest cities in the world.'],
+ [3,4,'🇮🇹','What is the capital of Italy?','Rome','Venice,Milan,Athens','Rome is the capital of Italy and home to the ancient Colosseum.'],
+ [3,4,'🇲🇽','What is the capital of Mexico?','Mexico City','Cancun,Ottawa,Madrid','Mexico City is the busy capital of Mexico.'],
+ [3,4,'🇨🇳','What is the capital of China?','Beijing','Shanghai,Tokyo,Hong Kong','Beijing is the capital of China and home to the Forbidden City.'],
+ [3,4,'🇮🇳','What is the capital of India?','New Delhi','Mumbai,Kolkata,Cairo','New Delhi is the capital city of India.'],
+ [3,4,'🇪🇬','What is the capital of Egypt?','Cairo','Alexandria,Nairobi,Athens','Cairo sits near the Nile River and the Great Pyramids.'],
+ [3,4,'🇦🇺','What is the capital of Australia?','Canberra','Sydney,Melbourne,Perth','Canberra was specially built to be Australia’s capital!'],
+ [3,4,'🏜️','Which US state is famous for the Grand Canyon?','Arizona','Colorado,Utah,Nevada','The Colorado River carved the giant Grand Canyon across Arizona.'],
+ [3,4,'🗿','Which US state has Mount Rushmore with four presidents carved in stone?','South Dakota','North Dakota,Wyoming,Montana','Mount Rushmore is in the Black Hills of South Dakota.'],
+ [3,4,'🥔','Which US state is famous for growing potatoes?','Idaho','Florida,Kansas,Maine','Idaho’s rich volcanic soil grows more potatoes than any other state.'],
+ [3,4,'🦞','Which northeastern US state is famous for lobsters and rocky coastlines?','Maine','Oregon,Texas,Georgia','Maine catches more lobster than any other US state!'],
+ [3,4,'🍑','Which US state is nicknamed the Peach State?','Georgia','Alabama,Virginia,California','Georgia is famous for sweet summer peaches.'],
+ [3,4,'🍁','Which New England state is famous for maple syrup?','Vermont','Ohio,Iowa,Utah','Vermont makes more maple syrup than any other US state!'],
+ [3,4,'🌋','Yellowstone National Park is mostly in which US state?','Wyoming','Arizona,Alaska,Virginia','Wyoming holds most of Yellowstone, home to Old Faithful geyser!'],
+ [3,4,'✈️','Where did the Wright brothers fly the first airplane in 1903?','North Carolina','Ohio,Florida,Texas','Orville and Wilbur Wright flew at Kitty Hawk, North Carolina.'],
+ [3,4,'🔔','Which state is home to the Liberty Bell in Philadelphia?','Pennsylvania','New York,Virginia,Massachusetts','The Liberty Bell is displayed in Philadelphia, Pennsylvania.'],
+ [3,4,'🌊','Which is the largest of the five Great Lakes?','Lake Superior','Lake Michigan,Lake Huron,Lake Erie','Lake Superior is the biggest freshwater lake in the world by surface area!'],
+ [3,4,'💧','Which continent is the Amazon Rainforest in?','South America','Africa,Asia,Australia','The Amazon Rainforest grows across Brazil and neighboring South American countries.'],
+ [3,4,'🏞️','Which is the longest river in the United States?','Missouri River','Mississippi River,Colorado River,Hudson River','The Missouri River is slightly longer than the Mississippi River!'],
+ [3,4,'🌊','Which warm ocean sits south of India and east of Africa?','Indian Ocean','Atlantic Ocean,Arctic Ocean,Pacific Ocean','The Indian Ocean is the third-largest ocean on Earth.'],
+ [3,4,'🏛️','The ancient Colosseum stands in which city?','Rome','Athens,Paris,Cairo','Gladiators and huge crowds once filled the Colosseum in Rome, Italy.'],
+ [3,4,'🏔️','Machu Picchu, an ancient Inca city in the clouds, is in...','Peru','Mexico,Egypt,Greece','Machu Picchu sits high in the Andes Mountains of Peru.'],
+ [3,4,'🎷','Which US state is famous for jazz music and Mardi Gras in New Orleans?','Louisiana','Mississippi,Florida,Tennessee','New Orleans, Louisiana is the birthplace of jazz!'],
+ [3,4,'🌲','Which US state is nicknamed the Evergreen State?','Washington','Colorado,Michigan,Maine','Washington has lush green evergreen forests and Mount Rainier.'],
+ [3,4,'🏞️','Which state touches four of the five Great Lakes?','Michigan','Ohio,Wisconsin,New York','Michigan borders Lakes Superior, Michigan, Huron, and Erie!'],
+ // Grade 4 – Grade 5 (deeper capitals, smallest country, deepest lake/ocean, US state capitals, world landmarks)
+ [4,5,'🇻🇦','Which is the SMALLEST country in the world?','Vatican City','Monaco,Luxembourg,Singapore','Vatican City is inside Rome, Italy, and is less than 1 square kilometer!'],
+ [4,5,'🇧🇷','What is the capital of Brazil?','Brasília','Rio de Janeiro,São Paulo,Lima','Brasília became Brazil’s planned capital city in 1960.'],
+ [4,5,'🇩🇪','What is the capital of Germany?','Berlin','Munich,Hamburg,Vienna','Berlin is the capital and largest city of Germany.'],
+ [4,5,'🇪🇸','What is the capital of Spain?','Madrid','Barcelona,Lisbon,Rome','Madrid sits right in the middle of Spain.'],
+ [4,5,'🇰🇷','What is the capital of South Korea?','Seoul','Tokyo,Beijing,Taipei','Seoul is the bustling capital of South Korea.'],
+ [4,5,'🇬🇷','What is the capital of Greece?','Athens','Rome,Istanbul,Cairo','Athens is one of the world’s oldest cities and home to the Parthenon.'],
+ [4,5,'🇰🇪','What is the capital of Kenya?','Nairobi','Cairo,Lagos,Cape Town','Nairobi is Kenya’s capital in East Africa.'],
+ [4,5,'🇦🇷','What is the capital of Argentina?','Buenos Aires','Santiago,Lima,Bogotá','Buenos Aires sits on the coast of Argentina in South America.'],
+ [4,5,'🇵🇪','What is the capital of Peru?','Lima','Cusco,Quito,La Paz','Lima is the coastal capital of Peru.'],
+ [4,5,'🇨🇭','What is the capital of Switzerland?','Bern','Zurich,Geneva,Vienna','Even though Zurich is bigger, Bern is Switzerland’s federal capital!'],
+ [4,5,'🇳🇴','What is the capital of Norway?','Oslo','Stockholm,Copenhagen,Helsinki','Oslo is the capital of Norway on the Oslo Fjord.'],
+ [4,5,'🇳🇿','What is the capital of New Zealand?','Wellington','Auckland,Sydney,Canberra','Wellington is the southernmost national capital in the world!'],
+ [4,5,'💧','Which is the DEEPEST lake in the world?','Lake Baikal','Lake Superior,Lake Victoria,Crater Lake','Lake Baikal in Russia is over a mile deep (about 1,642 meters)!'],
+ [4,5,'🇺🇸','Which is the deepest lake in the United States?','Crater Lake','Lake Tahoe,Lake Superior,Great Salt Lake','Crater Lake in Oregon formed inside a collapsed volcano!'],
+ [4,5,'🧂','Which large US lake is famous for being much saltier than the ocean?','Great Salt Lake','Lake Michigan,Lake Tahoe,Lake Erie','Utah’s Great Salt Lake has no outlet to the ocean, so salt builds up.'],
+ [4,5,'🌊','What is the deepest known spot in Earth’s oceans?','Mariana Trench','Grand Canyon,Bermuda Triangle,Red Sea','The Mariana Trench in the Pacific Ocean is nearly 11 km deep!'],
+ [4,5,'🌍','Which continent has the most countries?','Africa','Asia,Europe,South America','Africa has 54 recognized countries — more than any other continent!'],
+ [4,5,'🏛️','The ancient stone city of Petra carved into pink cliffs is in...','Jordan','Egypt,Greece,Peru','Petra is a famous UNESCO landmark in southern Jordan.'],
+ [4,5,'🪨','Stonehenge, a circle of giant standing stones, is in...','England','Ireland,France,Germany','Stonehenge was built over 4,000 years ago in southern England.'],
+ [4,5,'🛕','Angkor Wat, the world’s largest temple complex, is in...','Cambodia','India,Thailand,Japan','Angkor Wat is a famous ancient landmark in Cambodia.'],
+ [4,5,'🚢','Which man-made waterway connects the Atlantic and Pacific Oceans?','Panama Canal','Suez Canal,Erie Canal,Grand Canal','The Panama Canal lets ships shortcut across Central America!'],
+ [4,5,'🏔️','Which is the tallest mountain peak above sea level?','Mount Everest','Mount Kilimanjaro,Mount Rainier,Denali','Mount Everest in the Himalayas rises 8,849 meters above sea level.'],
+ [4,5,'🏛️','What is the capital of California?','Sacramento','Los Angeles,San Francisco,San Diego','Sacramento is California’s state capital!'],
+ [4,5,'⭐','What is the capital of Texas?','Austin','Houston,Dallas,San Antonio','Austin is the state capital of Texas.'],
+ [4,5,'🗽','What is the capital of New York state?','Albany','New York City,Buffalo,Rochester','Albany — not New York City — is New York’s state capital!'],
+ [4,5,'🍊','What is the capital of Florida?','Tallahassee','Miami,Orlando,Tampa','Tallahassee sits in northern Florida and is the state capital.'],
+ [4,5,'🌽','What is the capital of Illinois?','Springfield','Chicago,Peoria,Rockford','Springfield is Illinois’s state capital, where Abraham Lincoln once lived.'],
+ [4,5,'🌊','Which ocean surrounds Antarctica?','Southern Ocean','Arctic Ocean,Indian Ocean,Atlantic Ocean','The Southern Ocean circles icy Antarctica.'],
+ [4,5,'🌊','Which river is famously known as one of the longest in the world, flowing through Egypt?','Nile River','Amazon River,Yangtze River,Danube River','The Nile flows north through northeastern Africa into the Mediterranean Sea.']
+];
+
+/* --- Grade-tagged Nature & Space: Planets, Plants, Animals & Birds --- */
+// [minG, maxG, emoji, question, answer, wrongCommaList, lesson]
+const NAT_BANK=[
+ // Kindergarten – Grade 1 (basic planets, plants, animals, birds)
+ [0,1,'🌍','Which planet do we live on?','Earth','Mars,Saturn,Jupiter','Earth is our home planet — the only one known to have life!'],
+ [0,1,'☀️','What gives Earth light and warmth during the day?','The Sun','The Moon,Clouds,Stars','The Sun is a star right at the center of our solar system.'],
+ [0,1,'🪐','Which planet is famous for its big bright rings?','Saturn','Earth,Mars,Mercury','Saturn’s rings are made of ice and rock circling the planet!'],
+ [0,1,'🌱','Which part of a plant drinks up water from the soil?','Roots','Flower,Leaf,Fruit','Roots hold the plant in the ground and soak up water.'],
+ [0,1,'🌼','Which colorful part of a plant makes seeds?','Flower','Root,Stem,Bark','Flowers grow seeds so new plants can sprout!'],
+ [0,1,'🌳','What grows from an acorn?','Oak tree','Apple tree,Pine tree,Sunflower','Acorns are the seeds of mighty oak trees.'],
+ [0,1,'🦒','Which land animal has the longest neck?','Giraffe','Elephant,Lion,Horse','A giraffe’s long neck helps it reach high leaves in trees!'],
+ [0,1,'🐘','Which is the BIGGEST animal that walks on land?','Elephant','Giraffe,Hippo,Bear','African elephants are the largest land animals on Earth.'],
+ [0,1,'🐋','Which is the BIGGEST animal in the whole world?','Blue whale','Elephant,Shark,Giraffe','The blue whale swims in the ocean and is even bigger than dinosaurs were!'],
+ [0,1,'🐧','Which black-and-white bird swims well but cannot fly?','Penguin','Eagle,Robin,Parrot','Penguins use their wings like flippers to glide through icy water.'],
+ [0,1,'🦉','Which bird is famous for being awake at night?','Owl','Duck,Flamingo,Chicken','Owls have big eyes and quiet wings for hunting at night!'],
+ [0,1,'🦆','Which bird has webbed feet for swimming on ponds?','Duck','Eagle,Owl,Ostrich','Webbed feet act like paddles to help ducks swim.'],
+ [0,1,'🦩','Which tall bird is famous for its bright pink feathers?','Flamingo','Crow,Penguin,Hawk','Flamingos get their pink color from the tiny shrimp and algae they eat!'],
+ [0,1,'🪶','What covers every bird’s body?','Feathers','Fur,Scales,Shells','Only birds have feathers — they help keep birds warm and help most birds fly.'],
+ // Grade 1 – Grade 2 (planets, plants, animals, birds)
+ [1,2,'🪐','How many planets travel around our Sun?','8','6,10,5','Our solar system has 8 planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune.'],
+ [1,2,'🔴','Which planet is nicknamed the Red Planet?','Mars','Venus,Jupiter,Neptune','Rusty iron dust on Mars’s surface gives it a reddish color!'],
+ [1,2,'🪐','Which is the BIGGEST planet in our solar system?','Jupiter','Saturn,Earth,Mars','Jupiter is so huge that over 1,300 Earths could fit inside it!'],
+ [1,2,'🌵','Which plant stores water in its thick stem to live in the desert?','Cactus','Fern,Oak tree,Water lily','A cactus has spines instead of flat leaves to save water.'],
+ [1,2,'🐝','Why do bees visit bright flowers?','To drink nectar and spread pollen','To make rain,To hide from snow,To eat roots','When bees collect nectar, they help flowers make seeds!'],
+ [1,2,'🍁','What do we call trees that keep their green leaves all winter?','Evergreens','Cacti,Vines,Mosses','Pine and fir trees stay green all year long.'],
+ [1,2,'🐆','Which is the FASTEST land animal on Earth?','Cheetah','Lion,Horse,Kangaroo','A cheetah can sprint up to 60–70 mph in short bursts!'],
+ [1,2,'🦘','Which animal carries its baby in a pouch?','Kangaroo','Bear,Wolf,Giraffe','Kangaroos and koalas are marsupials that carry joeys in a pouch.'],
+ [1,2,'🦎','What helps a chameleon blend in with leaves?','Camouflage','Hibernation,Migration,Gills','Camouflage helps animals hide from predators and sneak up on food.'],
+ [1,2,'🦅','Which bird is the national symbol of the United States?','Bald eagle','Penguin,Flamingo,Robin','The bald eagle has a white head and tail and represents freedom in the US.'],
+ [1,2,'🐦','Which tiny bird can hover in place and fly backwards?','Hummingbird','Eagle,Crow,Goose','A hummingbird flaps its wings super fast to sip nectar while hovering!'],
+ [1,2,'🦤','Which is the BIGGEST living bird on Earth?','Ostrich','Eagle,Penguin,Turkey','Ostriches are too heavy to fly, but they can run faster than a horse!'],
+ [1,2,'🦚','Which bird is famous for fanning out colorful eye-spotted tail feathers?','Peacock','Duck,Owl,Sparrow','Male peacocks spread their dazzling tail feathers to show off!'],
+ // Grade 2 – Grade 3 (planet order, plant food, animal classes, bird migration)
+ [2,3,'☀️','Which planet is closest to the Sun?','Mercury','Venus,Mars,Earth','Mercury zooms around the Sun in just 88 Earth days!'],
+ [2,3,'💙','Which planet is the farthest major planet from the Sun?','Neptune','Uranus,Saturn,Mars','Neptune is a cold, windy blue ice giant at the edge of our solar system.'],
+ [2,3,'🔥','Which is the HOTTEST planet in our solar system?','Venus','Mercury,Mars,Jupiter','Venus’s thick clouds trap heat like a blanket, making it hotter than Mercury!'],
+ [2,3,'🌿','What process do green leaves use to make food from sunlight?','Photosynthesis','Migration,Pollination,Hibernation','Plants combine sunlight, water, and carbon dioxide to make sugar.'],
+ [2,3,'🪰','Which unusual plant traps and digests insects with snapping leaves?','Venus flytrap','Sunflower,Oak tree,Dandelion','Venus flytraps grow in poor soil and catch bugs for extra nutrients!'],
+ [2,3,'🍂','What do we call trees that drop their leaves every autumn?','Deciduous','Evergreen,Desert,Aquatic','Maples and oaks drop their leaves to save water in winter.'],
+ [2,3,'🐸','Animals that live in water as babies and on land as adults are...','Amphibians','Reptiles,Mammals,Birds','Frogs and salamanders are amphibians!'],
+ [2,3,'🐍','Animals with dry scaly skin that are cold-blooded are...','Reptiles','Mammals,Amphibians,Insects','Snakes, turtles, lizards, and crocodiles are reptiles.'],
+ [2,3,'🐻','What do we call a bear’s long deep sleep during winter?','Hibernation','Camouflage,Migration,Metamorphosis','Animals slow their heartbeat and sleep to save energy when food is scarce.'],
+ [2,3,'✈️','Why do many birds fly south every autumn?','To find warmer weather and food','To learn to swim,To lose feathers,To sleep on ice','Flying to a warmer home each season is called migration.'],
+ [2,3,'🪵','Which bird taps tree trunks with its strong beak to find bugs?','Woodpecker','Flamingo,Penguin,Pelican','Woodpeckers have cushioned skulls to protect their brains while pecking!'],
+ [2,3,'🦆','Which bird has a giant throat pouch for scooping up fish?','Pelican','Robin,Owl,Hummingbird','A pelican can hold gallons of water and fish in its stretchy pouch!'],
+ [2,3,'🌊','Which animal group feeds milk to its babies and has warm blood?','Mammals','Reptiles,Fish,Amphibians','Dogs, whales, bats, and humans are all mammals!'],
+ // Grade 3 – Grade 4 (rocky vs gas giants, rainforests, animal adaptations, fastest birds)
+ [3,4,'🪨','Which four planets are small and rocky?','Mercury · Venus · Earth · Mars','Jupiter · Saturn · Uranus · Neptune,Earth · Mars · Jupiter · Saturn,Venus · Saturn · Neptune · Mars','The four inner planets are rocky; the four outer ones are gas and ice giants.'],
+ [3,4,'🌀','What is the giant storm on Jupiter that has raged for centuries?','Great Red Spot','Ring of Fire,Solar Flare,Dark Vortex','The Great Red Spot is bigger than the entire planet Earth!'],
+ [3,4,'🪨','Where is the main asteroid belt in our solar system?','Between Mars and Jupiter','Between Earth and Moon,Inside Saturn’s rings,Past Pluto','Millions of rocky asteroids orbit between the inner and outer planets.'],
+ [3,4,'🌲','Which trees are the tallest living things on Earth?','Coast redwoods','Oak trees,Cacti,Palm trees','California coast redwoods can grow taller than the Statue of Liberty!'],
+ [3,4,'💧','What tiny leaf openings let plants breathe in carbon dioxide?','Stomata','Roots,Petals,Bark','Stomata open and close to let gases in and water vapor out.'],
+ [3,4,'🦇','How do bats and dolphins “see” objects in the dark using sound?','Echolocation','Photosynthesis,Hibernation,Migration','They send out sound clicks and listen for the echoes bouncing back!'],
+ [3,4,'🦈','Which fish has a skeleton made of flexible cartilage instead of bone?','Shark','Salmon,Trout,Goldfish','Sharks and rays are lighter and bendier thanks to cartilage skeletons.'],
+ [3,4,'🐙','How many hearts does an octopus have?','3','1,2,5','Two hearts pump blood to the gills, and one pumps it to the rest of the body!'],
+ [3,4,'⚡','Which is the FASTEST bird in the world when diving?','Peregrine falcon','Ostrich,Eagle,Hummingbird','A diving peregrine falcon can top 200 mph!'],
+ [3,4,'🧭','Which bird makes the longest migration on Earth — pole to pole?','Arctic tern','Bald eagle,Penguin,Peacock','Arctic terns fly from the Arctic to Antarctica and back every single year!'],
+ [3,4,'🦉','What special feature lets owls fly almost silently at night?','Soft fringed feather edges','Webbed feet,Hollow rocks,Heavy tails','Comb-like feather edges break up air swirls so prey cannot hear them coming.'],
+ [3,4,'🦋','The change from caterpillar to chrysalis to butterfly is called...','Metamorphosis','Pollination,Camouflage,Erosion','Metamorphosis means a big change in body form as an animal grows.'],
+ // Grade 4 – Grade 5 (deeper astronomy, plant transport, ecosystems, rare birds)
+ [4,5,'🪐','Which planet spins sideways almost flat on its orbit?','Uranus','Mars,Venus,Neptune','Uranus has an axial tilt of about 98°, likely from an ancient giant impact!'],
+ [4,5,'🌌','What is the name of the spiral galaxy that holds our solar system?','Milky Way','Andromeda,Orion,Polaris','Our Sun is one of hundreds of billions of stars in the Milky Way!'],
+ [4,5,'🧊','What is the icy region past Neptune where Pluto orbits?','Kuiper Belt','Asteroid Belt,Ozone Layer,Milky Way','The Kuiper Belt holds Pluto and many icy dwarf planets and comets.'],
+ [4,5,'🌙','Which is the largest moon of Saturn, famous for its thick atmosphere?','Titan','Europa,Luna,Phobos','Titan even has lakes and rain made of liquid methane!'],
+ [4,5,'🔄','What happens during a solar eclipse?','The Moon passes between Earth and the Sun','Earth blocks the Moon,The Sun passes behind Mars,Clouds hide the stars','The Moon casts a shadow across part of Earth during a solar eclipse.'],
+ [4,5,'🌿','Which plant tissue carries water UP from the roots to the leaves?','Xylem','Phloem,Bark,Pollen','Remember: xylem moves water up; phloem carries food sugars down!'],
+ [4,5,'🌱','Plants that make seeds inside flowers or fruits are called...','Angiosperms','Gymnosperms,Ferns,Mosses','Apple trees and roses are angiosperms; pine trees with cones are gymnosperms.'],
+ [4,5,'🍄','Why are fungi like mushrooms important to forest ecosystems?','They decompose dead matter into nutrients','They make food using sunlight,They hunt insects,They cause wind','Decomposers recycle nutrients back into the soil for new plants to grow.'],
+ [4,5,'🐺','A species that keeps a whole ecosystem in balance (like sea otters) is a...','Keystone species','Invasive species,Producer,Nocturnal animal','Removing a keystone species can dramatically change an entire habitat!'],
+ [4,5,'🤝','When a clownfish lives safely in an anemone and cleans it, that is...','Mutualism','Parasitism,Competition,Extinction','In mutualism, both living things help each other survive.'],
+ [4,5,'🌊','Which seabird has the longest wingspan of any living bird?','Wandering albatross','Bald eagle,Pelican,Flamingo','Its wings can span up to 11 feet, letting it glide for hours over the ocean!'],
+ [4,5,'🥝','Which flightless bird with nostrils at the tip of its beak lives only in New Zealand?','Kiwi','Penguin,Emu,Ostrich','The shy nocturnal kiwi is New Zealand’s famous national symbol!'],
+ [4,5,'🏔️','Which bird flies high over the snowy Himalayas during migration?','Bar-headed goose','Flamingo,Penguin,Toucan','Bar-headed geese have special blood that grabs oxygen in thin mountain air!'],
+ [4,5,'🌿','Which tiny green plants like moss do not have true roots or xylem?','Nonvascular plants','Conifers,Angiosperms,Trees','Nonvascular plants soak up water directly like little sponges!']
+];
+
+function geoQ(g){
+ g=Math.max(0,Math.min(5,g==null?2:g));
+ // Grade K–1: strictly world map basics + K–1 bank (never individual US states!)
+ const roll=Math.random();
+ if(g>=2&&roll<0.28){const mq=usMapQ(g);if(mq)return mq}
+ if(roll<(g>=2?0.48:0.35)){const wq=worldMapQ(g);if(wq)return wq}
+ const pool=GEO_BANK.filter(x=>g>=x[0]&&g<=x[1]);
+ const x=pool[R(0,pool.length-1)];
+ return{q:x[3],vis:`<span class="big">${x[2]}</span>`,ans:x[4],opts:shuf([x[4],...x[5].split(',')]),lesson:`🗺️ ${x[6]}`}}
+
+function natQ(g){
+ g=Math.max(0,Math.min(5,g==null?2:g));
+ const pool=NAT_BANK.filter(x=>g>=x[0]&&g<=x[1]);
+ const x=pool[R(0,pool.length-1)];
+ return{q:x[3],vis:`<span class="big">${x[2]}</span>`,ans:x[4],opts:shuf([x[4],...x[5].split(',')]),lesson:`🌍 ${x[6]}`}}
+
+
+/* =====================================================================
+   STEM & Math Contest Question Engines (strictly grade-filtered!)
+   1. Science Olympiad (scioly) - K to 5
+   2. MOEMS Division E Style (moems) - Grades 3, 4, 5
+   3. Noetic Learning Math Contest Style (nlmc) - Grades 2, 3, 4, 5
+   4. Invention Convention (invent) - K to 5
+   5. ExploraVision (explora) - K to 5
+   ===================================================================== */
+
+// Helper for 4 unique clean numeric options (no negatives, no NaN, always includes ans)
+function mcNumOpts(ans, extras){
+ const s=new Set([String(ans)]);
+ if(Array.isArray(extras)){for(const v of extras){if(s.size>=4)break;const n=String(v);if(n!==String(ans)&&n!=='NaN'&&n!=='undefined'&&!(Number(n)<0))s.add(n)}}
+ const base=Number(ans);let step=1;
+ while(s.size<4&&step<100){
+  if(!isNaN(base)){const cand=base+(step%2?step:-step)*(base>50?5:base>20?2:1);if(cand>=0&&String(cand)!==String(ans))s.add(String(cand))}
+  else break;
+  step++;
+ }
+ return shuf([...s]).slice(0,4);
+}
+function mcTextOpts(ans, wrongStr){
+ const ws=wrongStr.split(',').map(x=>x.trim()).filter(x=>x&&x!==ans);
+ return shuf([ans,...ws.slice(0,3)]);
+}
+
+/* ---------- 1. Science Olympiad (K-5, event-style) ---------- */
+// [minG, maxG, emoji, question, answer, wrongCommaList, lesson]
+const SCIOLY_BANK=[
+ // K–1 (Simple Machines, Sink/Float, Magnets, Sturdy Shapes, Weather, Observing)
+ [0,1,'🧲','In a magnet test, which object sticks to a magnet?','Steel paper clip','Wooden block,Plastic spoon,Rubber eraser','Magnets attract iron and steel — not wood, plastic, or rubber!'],
+ [0,1,'🛶','In a sink-or-float event, which object usually floats on water?','Cork stopper','Iron nail,Glass marble,Heavy rock','Objects less dense than water float, while dense metal and rock sink.'],
+ [0,1,'🔺','When building a strong paper tower, which shape is the sturdiest?','Triangle','Flat line,Loose circle,Open square','Triangles do not wobble easily, so engineers love them in towers and bridges!'],
+ [0,1,'🛞','Which simple machine helps you roll a heavy toy wagon easily?','Wheel and axle','Magnet,Mirror,Thermometer','Wheels and axles turn rubbing into rolling so heavy loads move smoothly!'],
+ [0,1,'🛝','A playground slide or ramp is which simple machine?','Inclined plane','Pulley,Compass,Battery','An inclined plane (ramp) makes it easier to lift or slide heavy things.'],
+ [0,1,'⚖️','A seesaw on the playground works just like a...','Lever','Wheel,Ramp,Magnet','A lever lifts a load by pushing down on the opposite side of a fulcrum!'],
+ [0,1,'🌡️','Which Science Olympiad weather tool measures how hot or cold the air is?','Thermometer','Ruler,Scale,Stopwatch','A thermometer measures temperature in degrees.'],
+ [0,1,'📏','Which tool measures how long a toy car track is?','Ruler','Thermometer,Magnet,Dropping pipette','Rulers and meter sticks measure length and distance!'],
+ [0,1,'👀','What is the FIRST thing a young scientist does when testing a mystery object?','Observe carefully with senses','Guess without looking,Throw it away,Paint it','Scientists look closely, measure, and record properties before guessing!'],
+ [0,1,'🧊','If you leave an ice cube on a warm desk, what happens?','It melts into liquid water','It turns into a rock,It glows in the dark,It grows taller','Heat energy turns solid ice into liquid water — that is melting.'],
+ // Grade 2–3 (Aerodynamics, Bridges, Circuits, Fossils, Mystery Powders, Crime Busters, Astronomy)
+ [2,3,'✈️','Which force pushes a paper airplane UP into the air?','Lift','Gravity,Drag,Friction','Curved wings and moving air create lift to fight gravity!'],
+ [2,3,'🪂','Which force slows down a falling paper helicopter or parachute?','Drag (air resistance)','Gravity,Magnetism,Thrust','Wide blades catch air and create drag so the fall is slow and gentle.'],
+ [2,3,'🌉','Why do real bridges use triangular criss-cross bars called trusses?','To spread out heavy loads without bending','To make the bridge heavier,To block sunlight,To collect rain','Trusses lock forces into sturdy triangles so bridges hold much more weight!'],
+ [2,3,'💡','In a circuit event, what happens if there is a gap (open switch) in the wire loop?','The bulb turns OFF','The bulb gets brighter,The battery freezes,The wire melts','Electricity can only flow around a complete closed loop!'],
+ [2,3,'🔌','Which material will complete a circuit so the lightbulb turns ON?','Aluminum foil','Dry yarn,Plastic straw,Rubber band','Metals like copper and aluminum are conductors; plastic and rubber are insulators.'],
+ [2,3,'🧪','In Mystery Powders, which liquid makes baking soda fizz and bubble?','Vinegar','Plain water,Vegetable oil,Sugar water','Baking soda (a base) reacts with vinegar (an acid) to release CO₂ bubbles!'],
+ [2,3,'🔍','In Crime Busters, what are the 3 main fingerprint patterns?','Loops · whorls · arches','Circles · squares · stars,Stripes · dots · waves,Lines · boxes · triangles','Every person has unique loops, whorls, or arches on their fingertips!'],
+ [2,3,'🦴','In a Fossil event, which layer of undisturbed rock holds the OLDEST fossils?','The bottom layer','The top layer,The middle layer,They are all the same age','Newer layers pile on top of older ones, so deeper means older!'],
+ [2,3,'🪐','In Solar System events, which planet has the shortest year (orbits fastest)?','Mercury','Neptune,Saturn,Jupiter','Mercury is closest to the Sun and finishes an orbit in just 88 days!'],
+ [2,3,'🧭','In Road Scholar/Map events, which direction is directly between North and East?','Northeast','Southwest,Northwest,Southeast','Compass directions combine halfway points like Northeast (NE).'],
+ [2,3,'⚖️','In a Mass event, which metric unit measures the mass of a pencil or paper clip?','Grams (g)','Liters (L),Meters (m),Seconds (s)','Grams measure mass, meters measure length, and liters measure volume!'],
+ [2,3,'🌱','In a Leaf/Botany event, what do the rings inside a cut tree trunk tell you?','About how old the tree is','How many birds lived in it,How loud the wind blew,What color the roots are','Each ring usually shows one year of tree growth!'],
+ // Grade 4–5 (Buoyancy/Barge, Gliders, Rockets, Series/Parallel, Chromatography, Metric, Dynamic Planet, Meteorology, Disease Detectives)
+ [4,5,'⛵','In Barge Building, why does a wide flat foil boat hold more pennies than a crumpled ball of the same foil?','It displaces more water, creating greater buoyant force','It weighs less than air,Water pulls it upward with magnets,Flat foil is stronger than steel','Buoyancy equals the weight of displaced water — a hollow hull pushes away much more water!'],
+ [4,5,'🚀','In Bottle Rockets, water blasting DOWN pushes the rocket UP because of...','Newton’s Third Law (action–reaction)','Static electricity,Gravity alone,Thermal conduction','Every action has an equal and opposite reaction!'],
+ [4,5,'🛩️','If a balsa glider keeps pitching its nose UP and stalling, where should you add a tiny bit of clay?','At the nose','At the tail,On one wingtip only,On top of the stabilizer','Moving the center of gravity slightly forward helps stabilize pitch!'],
+ [4,5,'💡','In a Circuit Lab, if one bulb burns out in a PARALLEL circuit, what happens to the other bulb?','It stays ON','It turns OFF too,Both bulbs explode,The battery reverses','Parallel circuits give each bulb its own separate path to the battery!'],
+ [4,5,'🎨','In Crime Busters chromatography, why do ink colors separate up wet filter paper?','Different dyes dissolve and travel at different speeds','The paper is magnetic,Only black ink floats,Gravity pulls colors downward','Water carries smaller, more soluble ink molecules farther up the paper strip!'],
+ [4,5,'📏','In Metric Mastery, how many milliliters (mL) equal 2.5 liters (L)?','2500 mL','25 mL,250 mL,25000 mL','1 liter = 1,000 milliliters, so 2.5 × 1,000 = 2,500 mL!'],
+ [4,5,'🌍','In Dynamic Planet, what happens at a transform plate boundary like the San Andreas Fault?','Two plates slide past each other','Two plates melt completely,An ocean evaporates,A planet stops spinning','Sliding plates build stress that releases suddenly as earthquakes!'],
+ [4,5,'🌬️','In Meteorology, which instrument measures air pressure?','Barometer','Anemometer,Thermometer,Hygrometer','Falling barometer pressure often warns that stormy weather is approaching!'],
+ [4,5,'💨','Which Meteorology tool measures wind speed?','Anemometer','Barometer,Rain gauge,Seismograph','Spinning cups on an anemometer measure how fast the wind blows!'],
+ [4,5,'🦠','In Disease Detectives, what is the group that does NOT get the test treatment (used for comparison)?','Control group','Variable group,Hypothesis group,Data table','A control group lets scientists prove the test treatment caused the difference!'],
+ [4,5,'🔬','In an experiment testing fertilizer height, what is the DEPENDENT variable?','Plant height measured','Brand of fertilizer chosen,Amount of sunlight kept equal,Color of the flower pot','The dependent variable is what you measure as the result!'],
+ [4,5,'⚡','In Density events, a block has mass 60 g and volume 20 cm³. What is its density?','3 g/cm³','40 g/cm³,80 g/cm³,1200 g/cm³','Density = mass ÷ volume = 60 ÷ 20 = 3 g/cm³ (so it sinks in water, 1 g/cm³)!']
+];
+function sciolyQ(g){
+ g=Math.max(0,Math.min(5,g==null?2:g));
+ const pool=SCIOLY_BANK.filter(x=>g>=x[0]&&g<=x[1]);
+ const x=pool[R(0,pool.length-1)];
+ return{q:x[3],vis:`<span class="big">${x[2]}</span>`,ans:x[4],opts:mcTextOpts(x[4],x[5]),lesson:`🏅 Science Olympiad: ${x[6]}`}}
+
+/* ---------- 2. MOEMS Division E Style (Grades 3, 4, 5 ONLY) ---------- */
+function moemsQ(g){
+ g=Math.max(3,Math.min(5,g==null?3:g));
+ const gens=[];
+ if(g===3){
+  // Gauss pairing sum
+  gens.push(()=>{const n=[10,12,14,16,20][R(0,4)],ans=n*(n+1)/2;
+   return{q:`Compute the sum: 1 + 2 + 3 + … + ${n}.`,ans,lesson:`Pair the ends: (1 + ${n}) = ${n+1}. There are ${n/2} pairs, so ${n/2} × ${n+1} = <b>${ans}</b>.`}});
+  // Working backwards
+  gens.push(()=>{const x=R(4,15),add=R(3,9),res=x*2+add;
+   return{q:`Maya thinks of a number. She doubles it, then adds ${add}, and gets ${res}. What was her starting number?`,ans:x,lesson:`Work backwards! Undo +${add}: ${res} − ${add} = ${res-add}. Undo ×2: ${res-add} ÷ 2 = <b>${x}</b>.`}});
+  // Perimeter of joined identical squares
+  gens.push(()=>{const k=R(3,6),s=R(2,5),ans=(2*k+2)*s;
+   return{q:`${k} identical squares, each with side ${s} cm, are placed side-by-side in a single row to make a rectangle. What is the perimeter of the rectangle?`,ans,dis:[k*4*s,(k+1)*s,(2*k+1)*s],lesson:`The rectangle is ${k*s} cm long and ${s} cm wide. Perimeter = 2 × (${k*s} + ${s}) = <b>${ans} cm</b>.`}});
+  // Day of week mod 7
+  gens.push(()=>{const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],st=R(0,6),jump=R(15,30),ans=days[(st+jump)%7];
+   return{q:`Today is ${days[st]}. What day of the week will it be ${jump} days from today?`,ans,opts:shuf([ans,...shuf(days.filter(d=>d!==ans)).slice(0,3)]),lesson:`Days repeat every 7 days! ${jump} ÷ 7 leaves remainder ${jump%7}. Count ${jump%7} days past ${days[st]} → <b>${ans}</b>.`}});
+  // Small pairings
+  gens.push(()=>{const n=R(4,6),ans=n*(n-1)/2;
+   return{q:`${n} friends each play one chess game against every other friend. How many games are played in total?`,ans,dis:[n*n,n*(n-1),n+1],lesson:`Each of the ${n} friends plays ${n-1} games, but that counts every game twice: (${n} × ${n-1}) ÷ 2 = <b>${ans}</b>.`}});
+ } else if(g===4){
+  // Age-difference stays constant
+  gens.push(()=>{const kid=R(6,11),diff=R(22,30),dad=kid+diff,later=R(4,9),sum=dad+kid+2*later;
+   return{q:`Today, Leo is ${diff} years younger than his dad. In ${later} years, their ages will add up to ${sum}. How old is Leo today?`,ans:kid,lesson:`Subtract ${2*later} years to get today’s sum: ${sum-2*later}. Since dad is ${diff} older, Leo = (${sum-2*later} − ${diff}) ÷ 2 = <b>${kid}</b>.`}});
+  // Venn diagram overlap
+  gens.push(()=>{const tot=R(24,36),a=R(15,24),b=R(12,22),none=R(0,4),both=a+b-(tot-none);
+   if(both<=0)return null;
+   return{q:`In a class of ${tot} students, ${a} play soccer, ${b} play piano, and ${none} play neither. How many students play BOTH?`,ans:both,dis:[both+2,both+4,Math.max(1,both-2)],lesson:`Students playing at least one = ${tot} − ${none} = ${tot-none}. Overlap = ${a} + ${b} − ${tot-none} = <b>${both}</b>.`}});
+  // Bikes and tricycles
+  gens.push(()=>{const tr=R(4,10),bk=R(5,12),heads=tr+bk,wheels=tr*3+bk*2;
+   return{q:`A bike shop has ${heads} bicycles and tricycles in all, with a total of ${wheels} wheels. How many tricycles are there?`,ans:tr,dis:[bk,tr+2,Math.max(1,tr-2)],lesson:`If all ${heads} were bikes, there’d be ${heads*2} wheels. Extra wheels = ${wheels-heads*2}, so there are <b>${tr}</b> tricycles!`}});
+  // Divisibility by 9 digit puzzle
+  gens.push(()=>{const a=R(1,8),b=R(1,8),c=R(1,8),rem=(a+b+c)%9,ans=rem===0?9:9-rem;
+   return{q:`What non-zero digit D makes the 4-digit number ${a}${b}${c}D divisible by 9?`,ans,dis:[ans===9?4:ans+1,Math.max(1,ans-1),ans===5?7:5],lesson:`A number is divisible by 9 when its digits add to a multiple of 9. ${a}+${b}+${c}=${a+b+c}, so D = <b>${ans}</b>.`}});
+  // Tiled rectangle area
+  gens.push(()=>{const w=R(4,8),h=R(4,8),sq=R(2,3),ans=w*h*sq*sq;
+   return{q:`A rectangle is covered with ${w} rows and ${h} columns of square tiles. Each tile has a perimeter of ${4*sq} cm. What is the area of the rectangle in cm²?`,ans,dis:[w*h*sq,2*(w+h)*sq,w*h*4*sq],lesson:`Each tile side is ${4*sq} ÷ 4 = ${sq} cm, so tile area is ${sq*sq} cm². Total area = ${w*h} × ${sq*sq} = <b>${ans} cm²</b>.`}});
+ } else {
+  // Handshakes larger n
+  gens.push(()=>{const n=R(8,14),ans=n*(n-1)/2;
+   return{q:`At a math meet, ${n} students shake hands with every other student once. How many handshakes happen?`,ans,dis:[n*(n-1),n*n,n*(n-2)],lesson:`Handshake formula: n(n−1) ÷ 2 = (${n} × ${n-1}) ÷ 2 = <b>${ans}</b>.`}});
+  // Remainder / modular arithmetic
+  gens.push(()=>{const pairs=[[4,5,21],[3,5,16],[4,6,13],[5,6,31],[3,7,22]],p=pairs[R(0,pairs.length-1)],ans=p[2];
+   return{q:`What is the smallest whole number greater than 1 that leaves a remainder of 1 when divided by BOTH ${p[0]} and ${p[1]}?`,ans,dis:[p[0]*p[1],p[0]+p[1]+1,ans+p[0]],lesson:`Find the LCM of ${p[0]} and ${p[1]} (${ans-1}), then add 1 → <b>${ans}</b>.`}});
+  // Painted cube corners/edges/faces
+  gens.push(()=>{const n=R(3,5),ans=6*(n-2)*(n-2);
+   return{q:`A ${n}×${n}×${n} cube is painted blue on the outside and cut into ${n*n*n} unit cubes. How many unit cubes have EXACTLY ONE face painted?`,ans,dis:[8,12*(n-2),(n-2)*(n-2)*(n-2)],lesson:`Only middle cubes on each of the 6 faces have 1 painted side: 6 × (${n}−2)² = 6 × ${(n-2)*(n-2)} = <b>${ans}</b>.`}});
+  // Fraction of remainder
+  gens.push(()=>{const rem=R(3,9)*4,leftAfter1=rem*2,start=leftAfter1*3/2;
+   return{q:`Sam spent 1/3 of his coins on a game, then spent 1/2 of the REMAINING coins on a toy. He has ${rem} coins left. How many coins did he start with?`,ans:start,dis:[rem*3,rem*2,start+rem],lesson:`Work backwards! Before the toy he had 2 × ${rem} = ${leftAfter1} (which is 2/3 of the start). Start = ${leftAfter1} × 3 ÷ 2 = <b>${start}</b>.`}});
+  // Last digit of powers of 2 or 3
+  gens.push(()=>{const b=[2,3,7][R(0,2)],exp=R(15,43),cyc={2:[2,4,8,6],3:[3,9,7,1],7:[7,9,3,1]}[b],ans=cyc[(exp-1)%4];
+   return{q:`What is the ones (last) digit of ${b}^${exp}?`,ans,dis:cyc.filter(v=>v!==ans),lesson:`Ones digits of powers of ${b} cycle every 4: ${cyc.join(', ')}. ${exp} mod 4 = ${exp%4||4} → <b>${ans}</b>.`}});
+ }
+ for(let tries=0;tries<10;tries++){
+  const res=gens[R(0,gens.length-1)]();
+  if(!res)continue;
+  return{q:res.q,vis:'<span class="big">🏆</span>',ans:String(res.ans),opts:res.opts||mcNumOpts(res.ans,res.dis),lesson:`🏆 MOEMS Strategy (Grade ${g}): ${res.lesson}`,tag:`MOEMS · Grade ${g}`};
+ }
+ return{q:'Compute 1 + 2 + 3 + … + 20.',vis:'<span class="big">🏆</span>',ans:'210',opts:mcNumOpts(210,[200,190,220]),lesson:`🏆 MOEMS Strategy (Grade ${g}): Pair ends: 10 × 21 = <b>210</b>.`};
+}
+
+/* ---------- 3. Noetic Learning Math Contest Style (Grades 2, 3, 4, 5 ONLY) ---------- */
+function nlmcQ(g){
+ g=Math.max(2,Math.min(5,g==null?2:g));
+ const gens=[];
+ if(g===2){
+  // Skip-counting pattern
+  gens.push(()=>{const st=R(3,9),step=[3,4,5,6][R(0,3)],seq=[0,1,2,3].map(i=>st+i*step),ans=st+4*step;
+   return{q:`What number comes next in the pattern? ${seq.join(', ')}, ___`,ans,lesson:`Each jump adds ${step}. ${seq[3]} + ${step} = <b>${ans}</b>.`}});
+  // Coins value
+  gens.push(()=>{const q=R(1,3),d=R(1,4),n=R(1,3),ans=q*25+d*10+n*5;
+   return{q:`Noah has ${q} quarter${q>1?'s':''}, ${d} dime${d>1?'s':''}, and ${n} nickel${n>1?'s':''}. How many cents does he have in all?`,ans,dis:[ans+5,ans-5,ans+10],lesson:`${q}×25 + ${d}×10 + ${n}×5 = ${q*25} + ${d*10} + ${n*5} = <b>${ans}¢</b>.`}});
+  // 2-step sharing
+  gens.push(()=>{const a=R(12,24),give=R(3,8),get=R(4,9),ans=a-give+get;
+   return{q:`Zoe had ${a} stickers. She gave ${give} to her brother and then earned ${get} more. How many stickers does she have now?`,ans,lesson:`${a} − ${give} = ${a-give}. Then ${a-give} + ${get} = <b>${ans}</b>.`}});
+  // Balance scale
+  gens.push(()=>{const w=R(2,8),k=R(2,4),tot=k*w;
+   return{q:`${k} identical apples balance exactly ${tot} ounces on a scale. How many ounces does 1 apple weigh?`,ans:w,lesson:`Divide equally: ${tot} ÷ ${k} = <b>${w}</b> ounces.`}});
+  // Equal groups with leftovers
+  gens.push(()=>{const bags=R(3,5),per=R(3,6),left=R(1,3),ans=bags*per+left;
+   return{q:`Ben puts ${per} marbles in each of ${bags} bags and has ${left} marbles left over. How many marbles does Ben have altogether?`,ans,lesson:`${bags} × ${per} = ${bags*per}, plus ${left} left over = <b>${ans}</b>.`}});
+ } else if(g===3){
+  // Fencepost / intervals
+  gens.push(()=>{const trees=R(5,10),gap=R(3,8),ans=(trees-1)*gap;
+   return{q:`${trees} trees are planted in a straight row. Every tree is ${gap} meters from the next tree. How far is it from the FIRST tree to the LAST tree?`,ans,dis:[trees*gap,(trees+1)*gap,(trees-2)*gap],lesson:`Fencepost rule: ${trees} trees have ${trees-1} gaps! ${trees-1} × ${gap} = <b>${ans} meters</b>.`}});
+  // Magic sum row
+  gens.push(()=>{const sum=R(18,30),a=R(4,9),b=R(4,9),ans=sum-a-b;
+   return{q:`Three numbers in a magic-square row add up to ${sum}. Two of them are ${a} and ${b}. What is the missing number?`,ans,lesson:`${a} + ${b} = ${a+b}. Subtract from ${sum}: ${sum} − ${a+b} = <b>${ans}</b>.`}});
+  // Store change
+  gens.push(()=>{const items=R(2,4),cost=R(3,7),paid=Math.ceil((items*cost+2)/5)*5,ans=paid-items*cost;
+   return{q:`Ava buys ${items} notebooks for $${cost} each and pays with $${paid}. How much change should she get back?`,ans,lesson:`Total cost = ${items} × $${cost} = $${items*cost}. Change = $${paid} − $${items*cost} = <b>$${ans}</b>.`}});
+  // Doubling backwards
+  gens.push(()=>{const s=R(3,9),end=s*4;
+   return{q:`A number is doubled, and then doubled again, giving ${end}. What was the starting number?`,ans:s,dis:[s*2,Math.max(1,s-1),s+2],lesson:`Halve twice! ${end} ÷ 2 = ${end/2}, then ${end/2} ÷ 2 = <b>${s}</b>.`}});
+  // Elapsed time
+  gens.push(()=>{const h=R(1,6),m=[0,15,30,45][R(0,3)],dur=R(4,9)*10,tot=h*60+m+dur,eh=Math.floor(tot/60),em=tot%60,ans=`${eh}:${String(em).padStart(2,'0')}`;
+   const dis=[10,-10,20].map(x=>{const t2=tot+x;return`${Math.floor(t2/60)}:${String(((t2%60)+60)%60).padStart(2,'0')}`});
+   return{q:`Soccer practice starts at ${h}:${String(m).padStart(2,'0')} PM and lasts ${dur} minutes. What time does practice end?`,ans,opts:shuf([ans,...dis]),lesson:`Add ${dur} minutes to ${h}:${String(m).padStart(2,'0')} → <b>${ans} PM</b>.`}});
+ } else if(g===4){
+  // Target average (mean)
+  gens.push(()=>{const s1=R(76,94),s2=R(76,94),s3=R(76,94),avg=R(85,92),need=avg*4-(s1+s2+s3);
+   if(need<50||need>105)return null;
+   return{q:`Mia scored ${s1}, ${s2}, and ${s3} on her first 3 quizzes. What score does she need on the 4th quiz to average ${avg}?`,ans:need,lesson:`Total needed = 4 × ${avg} = ${avg*4}. First 3 sum to ${s1+s2+s3}. Needed = <b>${need}</b>.`}});
+  // Consecutive numbers sum
+  gens.push(()=>{const mid=R(10,35),ans=mid-1,sum=3*mid;
+   return{q:`Three consecutive whole numbers add up to ${sum}. What is the SMALLEST of the three numbers?`,ans,dis:[mid,mid+1,mid-2],lesson:`The middle number is the average: ${sum} ÷ 3 = ${mid}. So the numbers are ${mid-1}, ${mid}, ${mid+1}. Smallest = <b>${ans}</b>.`}});
+  // Outfit combinations
+  gens.push(()=>{const sh=R(3,6),pt=R(2,5),ans=sh*pt;
+   return{q:`Kai has ${sh} different shirts and ${pt} different pairs of shorts. How many different shirt-and-shorts outfits can he make?`,ans,dis:[sh+pt,sh*pt+2,Math.max(2,sh*pt-2)],lesson:`Multiply choices: ${sh} × ${pt} = <b>${ans}</b> outfits.`}});
+  // Recipe ratio
+  gens.push(()=>{const base=R(2,4),flour=R(2,5),mult=R(2,4),ans=flour*mult;
+   return{q:`A pancake recipe for ${base} people uses ${flour} cups of flour. How many cups of flour are needed for ${base*mult} people?`,ans,lesson:`${base*mult} is ${mult} times ${base}, so multiply flour by ${mult}: ${flour} × ${mult} = <b>${ans}</b> cups.`}});
+  // Prime counting in range
+  gens.push(()=>{const ranges=[[1,10,4],[10,20,4],[1,15,6],[10,25,5]],r=ranges[R(0,ranges.length-1)];
+   return{q:`How many prime numbers are between ${r[0]} and ${r[1]} (inclusive)?`,ans:r[2],dis:[r[2]-1,r[2]+1,r[2]+2],lesson:`A prime has only 2 factors (1 and itself). Count them carefully between ${r[0]} and ${r[1]} → <b>${r[2]}</b>.`}});
+ } else {
+  // LCM meeting problem
+  gens.push(()=>{const pairs=[[4,6,12],[6,8,24],[4,10,20],[6,9,18],[5,8,40]],p=pairs[R(0,pairs.length-1)],ans=p[2];
+   return{q:`A red bus stops every ${p[0]} minutes and a blue bus stops every ${p[1]} minutes. If both arrive together at noon, how many minutes later will they arrive together again?`,ans,dis:[p[0]+p[1],p[0]*p[1],ans*2],lesson:`Find the Least Common Multiple (LCM) of ${p[0]} and ${p[1]} → <b>${ans} minutes</b>.`}});
+  // Percent discount
+  gens.push(()=>{const price=[40,60,80,100,120][R(0,4)],pct=[10,20,25,50][R(0,3)],ans=price*(100-pct)/100;
+   return{q:`A backpack normally costs $${price}. It is on sale for ${pct}% off. What is the sale price?`,ans,dis:[price*pct/100,price-pct,ans+10],lesson:`Discount = ${pct}% of $${price} = $${price*pct/100}. Sale price = $${price} − $${price*pct/100} = <b>$${ans}</b>.`}});
+  // Speed / distance
+  gens.push(()=>{const sp=R(4,9)*5,hr=R(2,5),ans=sp*hr;
+   return{q:`A cyclist rides at a steady speed of ${sp} km/h for ${hr} hours. How far does the cyclist travel in km?`,ans,dis:[sp+hr,sp*(hr+1),sp*(hr-1)],lesson:`Distance = Speed × Time = ${sp} × ${hr} = <b>${ans} km</b>.`}});
+  // Volume of stacked unit cubes
+  gens.push(()=>{const l=R(3,6),w=R(2,5),h=R(2,4),ans=l*w*h;
+   return{q:`A rectangular box is built from unit cubes: ${l} cubes long, ${w} cubes wide, and ${h} cubes tall. How many unit cubes are in the box?`,ans,dis:[l+w+h,2*(l*w+w*h+l*h),l*w*(h+1)],lesson:`Volume = length × width × height = ${l} × ${w} × ${h} = <b>${ans}</b> unit cubes.`}});
+  // Marble probability
+  gens.push(()=>{const r=R(2,5),b=R(3,6),tot=r+b,ans=`${r}/${tot}`;
+   const pool=[`${r}/${b}`,`${b}/${tot}`,`1/${tot}`,`${Math.max(1,r-1)}/${tot}`,`${Math.min(tot-1,r+1)}/${tot}`,`${r}/${tot+1}`];
+   const dis=[...new Set(pool.filter(x=>x!==ans))].slice(0,3);
+   return{q:`A bag has ${r} red marbles and ${b} blue marbles. If you pick one without looking, what is the probability it is red?`,ans,opts:shuf([ans,...dis]),lesson:`Favorable ÷ total = ${r} ÷ (${r}+${b}) = <b>${ans}</b>.`}});
+ }
+ for(let tries=0;tries<10;tries++){
+  const res=gens[R(0,gens.length-1)]();
+  if(!res)continue;
+  return{q:res.q,vis:'<span class="big">🔢</span>',ans:String(res.ans),opts:res.opts||mcNumOpts(res.ans,res.dis),lesson:`🔢 Noetic Math Strategy (Grade ${g}): ${res.lesson}`,tag:`Noetic · Grade ${g}`};
+ }
+ return{q:'What number comes next? 5, 10, 15, 20, ___',vis:'<span class="big">🔢</span>',ans:'25',opts:mcNumOpts(25,[24,30,22]),lesson:`🔢 Noetic Math Strategy (Grade ${g}): Count by 5s → <b>25</b>.`};
+}
+
+/* ---------- 4. Invention Convention (K-5) ---------- */
+const INVENT_BANK=[
+ // K–1
+ [0,1,'💡','Which one is a human-made INVENTION?','Bicycle','Oak tree,Cloud,River','Inventions are created by people to solve problems or make life easier!'],
+ [0,1,'🌧️','You want to invent a hat that keeps hair dry in the rain. Which material works best?','Waterproof plastic','Tissue paper,Dry sponge,Cotton ball','Inventors pick materials whose properties match the job!'],
+ [0,1,'🤔','What is the FIRST thing an inventor looks for?','A problem to solve','A trophy to buy,A secret password,A brand-new name','Every great invention starts by noticing an everyday problem!'],
+ [0,1,'🩹','Why were Band-Aids invented?','To cover and protect small cuts','To cook food,To light a room,To measure rain','Earle Dickson invented Band-Aids so his family could bandage cuts easily!'],
+ [0,1,'👓','What problem do eyeglasses solve?','Helping people see clearly','Keeping feet warm,Stopping the rain,Catching fish','Eyeglasses bend light so people can read and see clearly!'],
+ [0,1,'🧪','After you build your first invention idea, what should you do next?','Test it to see if it works','Throw it away right away,Never touch it again,Hide it under a bed','Testing shows what works well and what you can make even better!'],
+ [0,1,'🤐','A zipper is an invention that helps us...','Close jackets and bags quickly','Water plants,Hear music,Fly to space','Simple everyday inventions often save us lots of time!'],
+ [0,1,'✏️','If your first try doesn’t work perfectly, what does a good inventor do?','Change it and try again','Give up forever,Blame the glue,Stop thinking','Mistakes are clues that help inventors improve their ideas!'],
+ // Grade 2–3
+ [2,3,'🛠️','In Invention Convention, what is a PROTOTYPE?','A first working model you build and test','The final TV commercial,A library book,A store receipt','Prototypes let inventors test and improve a design before making the final version!'],
+ [2,3,'📓','Why do inventors keep an Inventor’s Logbook?','To record ideas, sketches, tests, and changes','To write down grocery lists,To keep secret jokes only,To replace the prototype','A logbook proves how you developed your idea step by step!'],
+ [2,3,'🧊','Which famous sweet treat was accidentally invented by 11-year-old Frank Epperson in 1905?','The Popsicle','Chocolate cake,Peanut butter,Ice cream cone','He left a cup of soda with a stirring stick outside on a freezing night!'],
+ [2,3,'👂','Who invented earmuffs at age 15 because his ears got cold while ice skating?','Chester Greenwood','Thomas Edison,Alexander Graham Bell,Albert Einstein','Kid inventors notice real problems and build creative solutions!'],
+ [2,3,'🌿','What natural burr stuck to a dog’s fur inspired the invention of Velcro?','Hook-and-loop seed burrs','Bird feathers,Fish scales,Tree bark','Copying clever designs from nature is called biomimicry!'],
+ [2,3,'📖','Who invented the raised-dot Braille reading system as a teenager?','Louis Braille','Benjamin Franklin,Wright brothers,Isaac Newton','Louis Braille made reading possible for blind and low-vision people worldwide!'],
+ [2,3,'🔄','What is the correct order in the Engineering Design Process?','Identify → Design → Build → Test → Improve','Test → Quit → Name → Sell,Build → Forget → Guess → Draw,Sell → Draw → Eat → Test','Inventors repeat Build–Test–Improve until the solution really works!'],
+ [2,3,'✨','Improving an existing invention (like turning a corded phone into a smartphone) is called...','Innovation','Extinction,Evaporation,Gravity','An invention is something brand new; an innovation makes something existing better!'],
+ // Grade 4–5
+ [4,5,'📜','What legal document protects an inventor’s original idea so others cannot copy and sell it without permission?','A patent','A dictionary,A blueprint,A receipt','A patent rewards inventors for sharing new, useful, non-obvious designs!'],
+ [4,5,'🔍','Why do inventors search for “prior art” before building a final product?','To check if a similar invention already exists','To copy someone else’s poster,To find museum paintings,To skip testing','Checking existing patents and products helps you make yours truly unique!'],
+ [4,5,'⚖️','In engineering, limits like budget, materials, weight, and safety rules are called...','Constraints','Hypotheses,Variables,Captions','Great inventors design creatively within real-world constraints!'],
+ [4,5,'🚄','Which bird’s streamlined beak inspired engineers to redesign Japan’s Shinkansen bullet train nose?','Kingfisher','Penguin,Ostrich,Pelican','The kingfisher dives silently without a splash — inspiring a quieter, faster train!'],
+ [4,5,'🧪','When testing two prototype wing shapes, why should you keep the wing weight and launch force the same?','So the test is fair and shows which shape caused the difference','To make the test take longer,To waste clay,Because rules forbid changing wings','Changing only ONE independent variable produces trustworthy test results!'],
+ [4,5,'❤️','Talking to the real people who will use your invention to understand their needs is called...','User empathy','Random guessing,Blind testing,Marketing only','Empathy makes sure your invention is comfortable, accessible, and genuinely helpful!'],
+ [4,5,'🎤','In an Invention Convention pitch, what three points should you ALWAYS explain clearly?','The problem, your solution, and who it helps','Your favorite movie, snack, and pet','Judges love a crisp story backed by real testing evidence!'],
+ [4,5,'♻️','Designing a product so it can be repaired, reused, or recycled considers its...','Sustainability','Magnetic field,Boiling point,Gravity','Thoughtful inventors reduce waste across a product’s entire life cycle!']
+];
+function inventQ(g){
+ g=Math.max(0,Math.min(5,g==null?2:g));
+ const pool=INVENT_BANK.filter(x=>g>=x[0]&&g<=x[1]);
+ const x=pool[R(0,pool.length-1)];
+ return{q:x[3],vis:`<span class="big">${x[2]}</span>`,ans:x[4],opts:mcTextOpts(x[4],x[5]),lesson:`💡 Invention Convention: ${x[6]}`}}
+
+/* ---------- 5. ExploraVision (K-5, past → present → future STEM) ---------- */
+const EXPLORA_BANK=[
+ // K–1
+ [0,1,'☀️','Which helpful technology turns sunlight into electricity for homes?','Solar panel','Snow shovel,Wooden chair,Paper towel','Solar panels catch sunshine and turn it into clean electric power!'],
+ [0,1,'📞','Long ago, people waited weeks for letters. What lets us see and talk to family far away right now?','Video calling','Candles,Horse wagons,Stone wheels','Communication technology keeps getting faster and easier!'],
+ [0,1,'🤖','Which robot helps scientists explore the rocky red planet Mars?','Mars rover','Lawn mower,Blender,Toaster','Rovers roll across Mars taking pictures and testing rocks for us!'],
+ [0,1,'💡','Which modern light bulb uses way less electricity than old hot bulbs and candles?','LED bulb','Campfire,Candle,Oil lamp','LEDs stay cooler, shine brightly, and save energy!'],
+ [0,1,'♻️','Turning old plastic bottles into new park benches helps protect the...','Earth','Moon,Sun,Mars','Recycling technology keeps trash out of oceans and parks!'],
+ [0,1,'🔭','Which tool helps scientists see faraway planets and twinkling stars?','Telescope','Spoon,Magnet,Pillow','Telescopes gather starlight so distant space objects look close and clear!'],
+ [0,1,'🚗','Which type of car runs on rechargeable batteries instead of gasoline?','Electric car','Horse cart,Steam train,Paddle boat','Electric cars produce no exhaust smoke while driving!'],
+ [0,1,'🚀','In ExploraVision, kids imagine helpful future technology that could exist in...','10 or more years','100 years ago,Yesterday,Only in fairy tales','ExploraVision challenges teams to dream up real science-based inventions for the future!'],
+ // Grade 2–3
+ [2,3,'🛰️','How do weather apps know a big storm is coming toward your town?','Weather satellites watch clouds from space','Fish jump in rivers,Balloons carry mail,Birds call phones','Satellites track clouds, wind, and ocean temperatures 24/7!'],
+ [2,3,'🖨️','How does a 3D printer build a toy or prosthetic hand?','By adding thin layers one on top of another','By carving a giant rock,By painting on paper,By freezing bubbles','Additive 3D printing builds custom shapes layer by layer from a computer file!'],
+ [2,3,'🦾','What kind of helpful device replaces a missing arm or leg so people can walk or grab things?','Prosthetic limb','Thermometer,Compass,Battery pack','Modern prosthetics are lighter, stronger, and sometimes controlled by sensors!'],
+ [2,3,'🗺️','Which space-based system helps maps on a phone know exactly where you are?','GPS (Global Positioning System)','AM radio,Compass magnet,Candlelight','GPS satellites orbit Earth and time signals to pinpoint your location!'],
+ [2,3,'⚖️','Before launching a new invention, ExploraVision teams think about both good effects AND...','Possible problems or safety risks','Only the box color,Only the price of candy,Only sports scores','Great scientists weigh benefits and risks — like cost, safety, and the environment!'],
+ [2,3,'🌱','Growing healthy vegetables indoors using stacked trays and water (without soil) is called...','Hydroponics','Astronomy,Volcanology,Origami','Hydroponic vertical farms save space and use up to 90% less water!'],
+ [2,3,'⚡','Which renewable energy spins giant blades with moving air to make electricity?','Wind turbine','Coal furnace,Steam kettle,Campfire','Wind turbines turn clean kinetic wind energy into electricity!'],
+ [2,3,'📡','Which medical tool lets doctors see broken bones inside your body without cutting skin?','X-ray machine','Microscope,Telescope,Rain gauge','X-rays pass through soft tissue while dense bones show up brightly!'],
+ // Grade 4–5
+ [4,5,'🔬','In an ExploraVision project, what are the “Breakthroughs Needed”?','New science or engineering discoveries required to make the future tech work','The team’s snack schedule,The glue brand,The school mascot','ExploraVision asks teams to explain real scientific gaps between today and the future!'],
+ [4,5,'🌊','Why are scientists inventing biodegradable packaging made from seaweed?','To replace single-use plastics that pollute oceans for centuries','To make packaging heavier,To poison fish,To stop sunlight','Bio-based materials break down safely in nature without microplastics!'],
+ [4,5,'🤖','A prosthetic hand controlled by tiny electrical signals from the user’s arm muscles is called...','Myoelectric prosthetic','Hydraulic bridge,Solar cooker,Steam engine','Myoelectric sensors translate nerve-driven muscle signals into natural movement!'],
+ [4,5,'🔥','Combining drones, thermal cameras, and AI helps firefighters fight wildfires by...','Spotting small fires early before they spread out of control','Making rain out of nothing,Cutting every tree down,Turning off wind','Early detection gives crews critical time to protect towns and habitats!'],
+ [4,5,'💧','Atmospheric water harvesters help dry communities by...','Condensing clean drinking water directly from humid air','Draining oceans completely,Melting the Moon,Burning plastic','Special cooling and sorbent materials pull fresh water vapor out of the air!'],
+ [4,5,'🔋','Why are researchers developing solid-state batteries to replace some lithium-ion batteries?','They can store more energy and are less likely to catch fire','They weigh 100 times more,They only work underwater,They require gasoline','Solid electrolytes improve safety, energy density, and charging speed!'],
+ [4,5,'🌑','To build Moon habitats without launching heavy concrete from Earth, engineers plan to 3D-print shelters using...','Lunar regolith (Moon dust)','Wooden logs,Ice cubes only,Ocean sand','Using local in-situ resources slashes rocket launch mass and cost!'],
+ [4,5,'⚖️','In ExploraVision, discussing privacy, cost, waste, and fairness alongside benefits belongs in which section?','Consequences (positive and negative)','Bibliography,Title page,Table of contents','Responsible engineers evaluate both the promise and potential drawbacks of new tech!']
+];
+function exploraQ(g){
+ g=Math.max(0,Math.min(5,g==null?2:g));
+ const pool=EXPLORA_BANK.filter(x=>g>=x[0]&&g<=x[1]);
+ const x=pool[R(0,pool.length-1)];
+ return{q:x[3],vis:`<span class="big">${x[2]}</span>`,ans:x[4],opts:mcTextOpts(x[4],x[5]),lesson:`🚀 ExploraVision: ${x[6]}`}}
+
