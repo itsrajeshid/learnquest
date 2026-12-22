@@ -200,7 +200,7 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);co
 .resume{border:2px solid var(--acc)}.mini-q{font-size:.88rem;margin-top:6px}.mini-q.done{opacity:.7}
 @media(max-width:600px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 /* leaderboard */
-.lbr{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.lbr:last-child{border-bottom:0}.lbr.me{background:var(--soft);border-radius:12px;font-weight:700}
+.lbr{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.lbr:last-child{border-bottom:0}.lbr.me{background:var(--soft);border-radius:12px;font-weight:700;box-shadow:inset 4px 0 0 var(--acc)}
 .lbr .rk{width:44px;font-weight:700;text-align:center}.lbr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* puzzles */
 .colv{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.5rem;text-align:right;margin:0;line-height:1.3;display:inline-block}
@@ -255,8 +255,8 @@ html.rm .pond::before,html.rm .spot.pad,html.rm .frog-svg,html.rm .pupil{animati
 .it .svg{display:block;width:100%;height:100%}.it svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .it.sel{outline:3px dashed var(--blue);outline-offset:3px;border-radius:8px}.it:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .edit .it{touch-action:none;cursor:grab}
-.me{position:absolute;top:214px;width:48px;height:60px;z-index:272;font-size:44px;line-height:1;text-align:center;pointer-events:none}
-.me span{display:inline-block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}.me.walk span{animation:wbob .32s ease-in-out infinite}@keyframes wbob{50%{transform:translateY(-5px)}}
+.ustage .me{position:absolute;top:214px;width:48px;height:60px;z-index:272;font-size:44px;line-height:1;text-align:center;pointer-events:none}
+.ustage .me span{display:inline-block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}.ustage .me.walk span{animation:wbob .32s ease-in-out infinite}@keyframes wbob{50%{transform:translateY(-5px)}}
 .walkpad{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}.wmid{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.wbtn{min-width:72px;font-size:1.6rem;touch-action:manipulation;user-select:none}
 .infocard{display:flex;gap:14px;align-items:center}.ia{width:84px;height:84px;flex:none;background:var(--soft);border-radius:14px;display:grid;place-items:center}.ia .svg{width:70px;height:70px}.ia .em{font-size:56px}
 .price{display:inline-block;background:#fff3c4;color:#5a4300;border-radius:999px;padding:0 10px;font-weight:700}
@@ -2026,7 +2026,7 @@ async function board(f){if(f)BF=f;const mine=BF=='grade';
  else h+=`<div class="card"><p>You are not on the board yet. Play a game to appear here.</p></div>`;
  h+=`<div class="card" style="padding:8px" role="list" aria-label="All players">${rows.map(x=>`<div class="lbr ${x.is_me?'me':''}" role="listitem" ${x.is_me?'id="lbme"':''}><span class="rk">${medal(x.rank)}</span><span style="font-size:1.5rem">${esc(x.avatar||'🙂')}</span><span class="nm">${x.is_me?'You ('+esc(x.nickname)+')':esc(x.nickname)}</span><span class="tag">${x.grade==null?'':gname(x.grade)}</span><b>${fmt(x.xp)}</b></div>`).join('')||'<p>No players yet.</p>'}</div>`;
  if(tot<2)h+='<p class="lead">You are the first player so far. Invite friends to join the race!</p>';
- el.innerHTML=h;const m=$('lbme');if(m&&m.scrollIntoView)m.scrollIntoView({block:'center'})}
+ el.innerHTML=h;const m=$('lbme');if(m&&m.scrollIntoView)m.scrollIntoView({block:'nearest'})}
 /* --- galaxy: every planet, click to travel --- */
 async function uVisit(){uStop();let cloud=[],msg='';
  app.innerHTML=`<h2>🪐 Galaxy</h2><p class="lead">Every player has a planet. Pick one to travel there and visit that home. You can look around, but you cannot change anything.</p><div id="vlist"><p role="status">Loading planets…</p></div>`;
