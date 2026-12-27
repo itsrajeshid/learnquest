@@ -774,17 +774,28 @@
     try { const d = localStorage.getItem('lq_ch_diff'); return CH_DIFFS[d] ? d : 'friendly'; } catch (e) { return 'friendly'; }
   }
 
+  const AI_THINK_MS = 950;
+  const AI_PREVIEW_MS = 950;
+
   let CH = null;
   let aiTimer = null;
 
-  function initGame(diff) {
+  function chCancelAI() {
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+    if (CH) { CH.thinking = false; CH.aiPreview = null; }
+  }
+
+  function initGame(diff) {
+    chCancelAI();
     CH = {
       state: makeState(),
       history: [],
       sel: null,
       legalFromSel: [],
       lastMove: null,
+      aiPreview: null,
+      aiLastMove: null,
+      aiJustLanded: false,
       diff: diff || getSavedDiff(),
       theme: getSavedTheme(),
       thinking: false,
@@ -805,15 +816,17 @@
     const defs = `<defs>
       <marker id="chArrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97757"/></marker>
       <marker id="chArrGrn" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f9e66"/></marker>
+      <marker id="chArrPur" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
     </defs>`;
     const lines = arrows.map(a => {
       const fx = (a.from % 8) * 100 + 50, fy = Math.floor(a.from / 8) * 100 + 50;
       const tx = (a.to % 8) * 100 + 50, ty = Math.floor(a.to / 8) * 100 + 50;
       const dx = tx - fx, dy = ty - fy, len = Math.hypot(dx, dy) || 1;
       const ex = tx - (dx / len) * 20, ey = ty - (dy / len) * 20;
-      const col = a.kind === 'best' ? '#2f9e66' : '#d97757';
-      const mk = a.kind === 'best' ? 'url(#chArrGrn)' : 'url(#chArrRed)';
-      return `<line x1="${fx}" y1="${fy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${col}" stroke-width="14" stroke-linecap="round" opacity=".88" marker-end="${mk}"/>`;
+      const col = a.kind === 'best' ? '#2f9e66' : a.kind === 'ai' ? '#7c3aed' : '#d97757';
+      const mk = a.kind === 'best' ? 'url(#chArrGrn)' : a.kind === 'ai' ? 'url(#chArrPur)' : 'url(#chArrRed)';
+      const dash = a.dashed ? ' stroke-dasharray="22 14"' : '';
+      return `<line x1="${fx}" y1="${fy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${col}" stroke-width="${a.kind === 'ai' ? 12 : 14}" stroke-linecap="round"${dash} opacity="${a.kind === 'ai' ? '.86' : '.88'}" marker-end="${mk}"/>`;
     }).join('');
     return `<svg class="ch-arrows" viewBox="0 0 800 800" aria-hidden="true">${defs}${lines}</svg>`;
   }
@@ -888,6 +901,7 @@
   }
 
   function finishGame(statusObj, forcedLabel) {
+    chCancelAI();
     CH.ended = true;
     CH.thinking = false;
     CH.sel = null;
@@ -898,6 +912,46 @@
     CH.analysis = chAnalyzeGame(CH.history);
     awardChessPoints();
     chRender();
+  }
+
+  function scheduleAIMove() {
+    chCancelAI();
+    if (!CH || CH.ended || CH.state.turn !== 'b') return;
+    CH.thinking = true;
+    CH.aiPreview = null;
+    chRender();
+    aiTimer = setTimeout(() => {
+      aiTimer = null;
+      if (!CH || CH.ended || CH.state.turn !== 'b') return;
+      const cfg = CH_DIFFS[CH.diff] || CH_DIFFS.friendly;
+      const res = searchBest(CH.state, cfg.depth, {
+        beginner: CH.diff === 'beginner',
+        friendly: CH.diff === 'friendly'
+      });
+      if (!res.move) {
+        CH.thinking = false;
+        finishGame(gameStatus(CH.state));
+        return;
+      }
+      const movingPiece = CH.state.board[res.move.from];
+      const san = formatSAN(CH.state, res.move);
+      CH.aiPreview = {
+        from: res.move.from,
+        to: res.move.to,
+        piece: movingPiece,
+        pieceName: movingPiece ? PNAME[movingPiece[1]] : 'piece',
+        san,
+        cap: res.move.cap || null
+      };
+      chRender();
+      aiTimer = setTimeout(() => {
+        aiTimer = null;
+        if (!CH || CH.ended || CH.state.turn !== 'b') return;
+        CH.thinking = false;
+        CH.aiPreview = null;
+        executeMove(res.move, true);
+      }, AI_PREVIEW_MS);
+    }, AI_THINK_MS);
   }
 
   function executeMove(mv, isAI) {
@@ -916,7 +970,21 @@
       fenAfter: toFEN(next)
     });
     CH.state = next;
-    CH.lastMove = { from: mv.from, to: mv.to };
+    CH.lastMove = { from: mv.from, to: mv.to, by: isAI ? 'b' : 'w' };
+    if (isAI) {
+      CH.aiLastMove = {
+        from: mv.from,
+        to: mv.to,
+        piece: mv.p,
+        pieceName: mv.p ? PNAME[mv.p[1]] : 'piece',
+        san,
+        cap: mv.cap || null
+      };
+      CH.aiJustLanded = true;
+    } else {
+      CH.aiLastMove = null;
+      CH.aiJustLanded = false;
+    }
     CH.sel = null;
     CH.legalFromSel = [];
     CH.hint = null;
@@ -929,20 +997,7 @@
       return;
     }
     if (!isAI && CH.state.turn === 'b') {
-      CH.thinking = true;
-      chRender();
-      aiTimer = setTimeout(() => {
-        aiTimer = null;
-        if (!CH || CH.ended || CH.state.turn !== 'b') return;
-        const cfg = CH_DIFFS[CH.diff] || CH_DIFFS.friendly;
-        const res = searchBest(CH.state, cfg.depth, {
-          beginner: CH.diff === 'beginner',
-          friendly: CH.diff === 'friendly'
-        });
-        CH.thinking = false;
-        if (res.move) executeMove(res.move, true);
-        else finishGame(gameStatus(CH.state));
-      }, 320);
+      scheduleAIMove();
     } else {
       chRender();
     }
@@ -951,6 +1006,10 @@
   /* ---------- public UI handlers ---------- */
   function chess() {
     if (!CH) initGame();
+    if (!CH.ended && CH.state.turn === 'b' && !aiTimer) {
+      scheduleAIMove();
+      return;
+    }
     chRender();
   }
 
@@ -1033,7 +1092,20 @@
     const prevFen = targetIdx === 0 ? null : CH.history[targetIdx - 1].fenAfter;
     CH.history = CH.history.slice(0, targetIdx);
     CH.state = makeState(prevFen);
-    CH.lastMove = targetIdx > 0 ? { from: CH.history[targetIdx - 1].move.from, to: CH.history[targetIdx - 1].move.to } : null;
+    CH.lastMove = targetIdx > 0
+      ? { from: CH.history[targetIdx - 1].move.from, to: CH.history[targetIdx - 1].move.to, by: CH.history[targetIdx - 1].turn }
+      : null;
+    CH.aiPreview = null;
+    CH.aiLastMove = (CH.lastMove && CH.lastMove.by === 'b')
+      ? {
+          from: CH.history[targetIdx - 1].move.from,
+          to: CH.history[targetIdx - 1].move.to,
+          piece: CH.history[targetIdx - 1].move.p,
+          pieceName: CH.history[targetIdx - 1].move.p ? PNAME[CH.history[targetIdx - 1].move.p[1]] : 'piece',
+          san: CH.history[targetIdx - 1].san
+        }
+      : null;
+    CH.aiJustLanded = false;
     CH.sel = null;
     CH.legalFromSel = [];
     CH.hint = null;
@@ -1047,7 +1119,7 @@
       if (typeof toast === 'function') toast('Play at least 2 moves to get your Game Improvement Summary!');
       return;
     }
-    if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+    chCancelAI();
     finishGame({ winner: null, type: 'ended' }, 'ended');
   }
 
@@ -1156,9 +1228,16 @@
       if (revItem.best.from !== revItem.played.from || revItem.best.to !== revItem.played.to) {
         arrows.push({ from: revItem.best.from, to: revItem.best.to, kind: 'best' });
       }
+    } else if (CH.aiPreview) {
+      arrows.push({ from: CH.aiPreview.from, to: CH.aiPreview.to, kind: 'ai', dashed: true });
     } else if (CH.hint) {
       arrows.push({ from: CH.hint.from, to: CH.hint.to, kind: 'best' });
+    } else if (CH.aiLastMove) {
+      arrows.push({ from: CH.aiLastMove.from, to: CH.aiLastMove.to, kind: 'ai' });
     }
+
+    const aiLandAnim = !revItem && CH.aiJustLanded && CH.aiLastMove ? CH.aiLastMove.to : -1;
+    CH.aiJustLanded = false;
 
     const legalTargets = new Set(CH.legalFromSel.map(m => m.to));
     let squaresHTML = '';
@@ -1168,14 +1247,22 @@
       const p = dispState.board[i];
       const cls = ['ch-sq', isLight ? 'l' : 'd'];
       if (!revItem && CH.sel === i) cls.push('sel');
-      if (!revItem && CH.lastMove && (CH.lastMove.from === i || CH.lastMove.to === i)) cls.push('last');
+      if (!revItem && CH.aiPreview) {
+        if (CH.aiPreview.from === i) cls.push('ai-pick');
+        else if (CH.aiPreview.to === i) cls.push('ai-target');
+      } else if (!revItem && CH.aiLastMove && (CH.aiLastMove.from === i || CH.aiLastMove.to === i)) {
+        cls.push(CH.aiLastMove.from === i ? 'ai-from' : 'ai-to');
+      } else if (!revItem && CH.lastMove && CH.lastMove.by !== 'b' && (CH.lastMove.from === i || CH.lastMove.to === i)) {
+        cls.push('last');
+      }
       if (kingCheckSq === i) cls.push('chk');
       const isLegal = !revItem && legalTargets.has(i);
       const sqBg = isLight ? th.light : th.dark;
+      const pcCls = i === aiLandAnim ? 'ch-pc ai-land' : 'ch-pc';
       squaresHTML += `<button type="button" class="${cls.join(' ')}" style="background:${sqBg}" onclick="chClick(${i})" aria-label="${sqName(i)}${p ? ', ' + (p[0]==='w'?'White ':'Black ') + PNAME[p[1]] : ''}">
         ${c === 0 ? `<span class="ch-coord-r" style="color:${isLight?th.dark:th.light}">${RANKS[r]}</span>` : ''}
         ${r === 7 ? `<span class="ch-coord-f" style="color:${isLight?th.dark:th.light}">${FILES[c]}</span>` : ''}
-        ${p ? `<span class="ch-pc">${CH_SVG[p]}</span>` : ''}
+        ${p ? `<span class="${pcCls}">${CH_SVG[p]}</span>` : ''}
         ${isLegal ? `<span class="${p ? 'ch-ring' : 'ch-dot'}" aria-hidden="true"></span>` : ''}
       </button>`;
     }
@@ -1187,17 +1274,22 @@
       moveRows.push(`<div class="ch-mrow"><span class="ch-mno">${w.moveNo}.</span><span class="ch-msan">${w.san}</span><span class="ch-msan">${b ? b.san : ''}</span></div>`);
     }
 
+    const botName = `${CH_DIFFS[CH.diff].e} ${CH_DIFFS[CH.diff].n} Bot`;
     const statusText = revItem
       ? `🔍 Reviewing Move ${revItem.moveNo}: <span style="color:#d97757">Your move ${revItem.playedSan}</span> vs <span style="color:#2f9e66">Best ${revItem.bestSan}</span>`
       : CH.ended
         ? (CH.winner === 'w' ? '👑 Checkmate — You Won!' : CH.winner === 'b' ? 'Checkmate — Good game!' : CH.endReason === 'ended' ? 'Game finished — Review below!' : 'Draw — ' + CH.endReason)
-        : CH.thinking
-          ? `${CH_DIFFS[CH.diff].e} Thinking…`
-          : stInfo.inCheck
-            ? '⚠️ You are in Check! Protect your King.'
-            : CH.hint
-              ? `💡 Hint: Try <b>${CH.hint.san}</b> (green arrow)`
-              : 'Your turn (White)';
+        : CH.aiPreview
+          ? `<span class="ch-ai-pill"></span> ${botName} is moving its <b>${CH.aiPreview.pieceName}</b> from <b>${sqName(CH.aiPreview.from)}</b> to <b>${sqName(CH.aiPreview.to)}</b>…`
+          : CH.thinking
+            ? `${CH_DIFFS[CH.diff].e} Thinking…`
+            : stInfo.inCheck
+              ? '⚠️ You are in Check! Protect your King.'
+              : CH.hint
+                ? `💡 Hint: Try <b>${CH.hint.san}</b> (green arrow)`
+                : CH.aiLastMove
+                  ? `<span class="ch-ai-pill"></span> Bot moved <b>${CH.aiLastMove.pieceName}</b> to <b>${sqName(CH.aiLastMove.to)}</b>${CH.aiLastMove.cap ? ' (capture!)' : ''} · Your turn`
+                  : 'Your turn (White)';
 
     const promoOverlay = CH.promoPending
       ? `<div class="ch-promo-bg"><div class="ch-promo"><b>Promote your Pawn!</b><div class="ch-promo-row">${['Q','R','B','N'].map(t => `<button class="ch-promo-btn" onclick="chPromote('${t}')" aria-label="Promote to ${PNAME[t]}">${CH_SVG['w'+t]}<small>${PNAME[t]}</small></button>`).join('')}</div></div></div>`
@@ -1253,6 +1345,8 @@
           <div class="ch-moves">${moveRows.length ? moveRows.join('') : '<small style="opacity:.7">Tap a White piece to start playing!</small>'}</div>
         </div>
         <div class="card ch-legend">
+          <small><b>Move colors</b><br><span class="ch-key you"></span> Your last move<br><span class="ch-key bot"></span> Computer’s move</small>
+          <hr style="border:0;border-top:1px solid var(--line);margin:8px 0">
           <small><b>Scoring</b><br>Play a game (4+ moves): <b>+20 XP · +10 🪙</b><br>Draw: <b>+35 XP · +18 🪙</b><br>Win (${CH_DIFFS[CH.diff].n}): <b>+${CH_DIFFS[CH.diff].winXP} XP · +${CH_DIFFS[CH.diff].winCoins} 🪙</b></small>
         </div>
       </aside>
@@ -1279,6 +1373,7 @@
   root.chEndReview = chEndReview;
   root.chReviewMove = chReviewMove;
   root.chClearReview = chClearReview;
+  root.chCancelAI = chCancelAI;
   root.chAnalyzeGame = chAnalyzeGame;
 
   if (typeof module !== 'undefined' && module.exports) {
