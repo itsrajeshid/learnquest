@@ -210,39 +210,39 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);co
 .pvt{border-collapse:collapse;margin:6px auto}.pvt th,.pvt td{border:1px solid var(--line);padding:4px 10px;text-align:center}.pvt td{font-size:1.4rem}
 @media(prefers-reduced-motion:reduce){*,.pond::before,.moss-rain,.lantern-glow,.spot.pad,.frog-svg,.pupil{animation:none!important;transition:none!important}}
 html.rm .pond::before,html.rm .moss-rain,html.rm .lantern-glow,html.rm .spot.pad,html.rm .frog-svg,html.rm .pupil{animation:none}
-/* moss sprite rainy bamboo garden */
-.pond{--fw:52px;margin:12px 0 6px;padding:12px 12px 10px;border-radius:20px;position:relative;overflow:hidden;background:radial-gradient(ellipse 180px 140px at 8% 58%,rgba(255,204,112,.34),transparent 68%),radial-gradient(ellipse 210px 150px at 93% 56%,rgba(255,204,112,.42),transparent 70%),linear-gradient(180deg,#2b493c 0%,#3a614e 48%,#2b4c42 74%,#1d3633 100%);border:1.5px solid rgba(255,232,175,.28);box-shadow:inset 0 18px 28px rgba(15,32,26,.34),inset 0 -16px 26px rgba(10,26,28,.45),0 6px 18px rgba(18,36,28,.16)}
-.pond::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 90px 10px at 20% 82%,rgba(255,235,190,.16),transparent 70%),radial-gradient(ellipse 110px 11px at 56% 86%,rgba(190,235,215,.15),transparent 70%),radial-gradient(ellipse 95px 10px at 84% 83%,rgba(255,220,145,.22),transparent 70%);animation:drift 12s ease-in-out infinite alternate;pointer-events:none;z-index:1}
+/* moss sprite rainy bamboo garden (real uploaded art) */
+.pond{--fw:68px;margin:12px 0 6px;padding:12px 14px 10px;border-radius:20px;position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(20,38,34,.22) 0%,rgba(16,32,28,.46) 68%,rgba(12,24,22,.82) 100%),url('assets/street/moss-garden-bg.webp') center 45%/cover no-repeat,#243d34;border:1.5px solid rgba(255,232,175,.34);box-shadow:inset 0 12px 24px rgba(10,24,22,.32),inset 0 -22px 30px rgba(8,20,18,.58),0 8px 22px rgba(18,36,28,.2)}
+.pond::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 90px 10px at 20% 84%,rgba(255,235,190,.2),transparent 70%),radial-gradient(ellipse 110px 11px at 56% 88%,rgba(190,235,215,.16),transparent 70%),radial-gradient(ellipse 95px 10px at 84% 84%,rgba(255,220,145,.26),transparent 70%);animation:drift 12s ease-in-out infinite alternate;pointer-events:none;z-index:1}
 @keyframes drift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
-.moss-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.moss-rain{position:absolute;inset:-24% -10% -10%;pointer-events:none;z-index:4;background-image:linear-gradient(106deg,transparent 48%,rgba(222,244,238,.44) 49.4%,rgba(222,244,238,.12) 50.6%,transparent 52%),linear-gradient(106deg,transparent 47%,rgba(255,238,195,.32) 48.6%,rgba(255,238,195,.08) 50%,transparent 52%),linear-gradient(106deg,transparent 48%,rgba(205,238,232,.36) 49.3%,transparent 51.2%);background-size:74px 68px,118px 92px,56px 58px;background-position:0 0,34px 18px,12px 42px;animation:mossRain 1.55s linear infinite;opacity:.85}
+.moss-bg{display:none}
+.moss-rain{position:absolute;inset:-24% -10% -10%;pointer-events:none;z-index:4;background-image:linear-gradient(106deg,transparent 48%,rgba(222,244,238,.44) 49.4%,rgba(222,244,238,.12) 50.6%,transparent 52%),linear-gradient(106deg,transparent 47%,rgba(255,238,195,.32) 48.6%,rgba(255,238,195,.08) 50%,transparent 52%),linear-gradient(106deg,transparent 48%,rgba(205,238,232,.36) 49.3%,transparent 51.2%);background-size:74px 68px,118px 92px,56px 58px;background-position:0 0,34px 18px,12px 42px;animation:mossRain 1.55s linear infinite;opacity:.75}
 @keyframes mossRain{from{transform:translate(0,-68px)}to{transform:translate(-19px,0)}}
-.lantern-glow{transform-box:fill-box;transform-origin:center;animation:lanternPulse 3.6s ease-in-out infinite alternate}
-@keyframes lanternPulse{from{opacity:.76;transform:scale(.96)}to{opacity:1;transform:scale(1.06)}}
-.pond-label{position:relative;z-index:5;text-align:center;font-size:.82rem;font-weight:700;color:#fbf3db;text-shadow:0 1px 4px rgba(8,22,18,.78);margin-bottom:2px;letter-spacing:.01em}
-.pads{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:5px;min-height:94px;padding:0 6px}
-.spot{position:relative;flex:1;min-width:0;height:94px;display:flex;align-items:flex-end;justify-content:center}.spot.shore{flex:0 0 50px}
-.grass{position:relative;font-size:1.35rem;line-height:1;margin-bottom:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.pond-label{position:relative;z-index:5;text-align:center;font-size:.82rem;font-weight:700;color:#fbf3db;text-shadow:0 1px 6px rgba(6,16,14,.92);margin-bottom:2px;letter-spacing:.01em}
+.pads{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:5px;min-height:108px;padding:0 8px}
+.spot{position:relative;flex:1;min-width:0;height:108px;display:flex;align-items:flex-end;justify-content:center}.spot.shore{flex:0 0 64px}
+.grass{position:relative;font-size:1.25rem;line-height:1;margin-bottom:10px;opacity:.9;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
 .spot.pad{animation:stoneSettle 4.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.6s)}@keyframes stoneSettle{0%,100%{transform:translateY(0)}50%{transform:translateY(1px)}}
-.leaf{position:relative;width:min(100%,52px);height:21px;margin-bottom:6px;border-radius:46% 54% 48% 52% / 58% 52% 48% 42%;background:radial-gradient(ellipse at 36% 28%,#a9a497 0%,#78756a 56%,#4e5047 100%);border:1.5px solid #3c4638;box-shadow:inset 0 2px 3px rgba(255,244,210,.28),inset 0 -3px 0 rgba(52,82,46,.62),0 4px 0 #26382f,0 9px 12px rgba(6,18,16,.44)}
-.leaf::after{content:"";position:absolute;left:16%;right:20%;top:3px;height:6px;border-radius:50%;background:radial-gradient(ellipse at 42% 40%,rgba(235,248,242,.5),transparent 72%)}
-.pad.done .leaf{background:radial-gradient(ellipse at 38% 28%,#c3bca6 0%,#8d8a78 55%,#5b634b 100%);border-color:#68864c;box-shadow:inset 0 2px 4px rgba(255,226,150,.38),inset 0 -3px 0 rgba(76,120,58,.7),0 4px 0 #283f2c,0 9px 12px rgba(6,18,16,.44)}
+.leaf{position:relative;width:min(100%,54px);height:21px;margin-bottom:7px;border-radius:46% 54% 48% 52% / 58% 52% 48% 42%;background:radial-gradient(ellipse at 36% 28%,#b2ab9a 0%,#78756a 56%,#484b42 100%);border:1.5px solid #354132;box-shadow:inset 0 2px 3px rgba(255,244,210,.32),inset 0 -3px 0 rgba(52,82,46,.68),0 4px 0 #213028,0 9px 14px rgba(4,14,12,.52)}
+.leaf::after{content:"";position:absolute;left:16%;right:20%;top:3px;height:6px;border-radius:50%;background:radial-gradient(ellipse at 42% 40%,rgba(235,248,242,.55),transparent 72%)}
+.pad.done .leaf{background:radial-gradient(ellipse at 38% 28%,#c8c1ab 0%,#8d8a78 55%,#565f47 100%);border-color:#68864c;box-shadow:inset 0 2px 4px rgba(255,226,150,.4),inset 0 -3px 0 rgba(76,120,58,.72),0 4px 0 #253a28,0 9px 14px rgba(4,14,12,.52)}
 .pad.done .leaf::before{content:"";position:absolute;left:12%;top:-5px;width:9px;height:7px;border-radius:80% 20% 70% 30%;background:linear-gradient(135deg,#c9ef8b,#6aa847);box-shadow:7px 2px 0 -1px #ffe08a;z-index:1}
-.pad.goal .leaf{background:radial-gradient(ellipse at 42% 28%,#fae3a2 0%,#be9d62 56%,#6b6344 100%);border-color:#f2c96b;box-shadow:inset 0 2px 5px rgba(255,248,214,.65),inset 0 -3px 0 rgba(102,92,42,.6),0 4px 0 #3f3b24,0 0 16px rgba(255,204,102,.52)}
+.pad.goal .leaf{background:radial-gradient(ellipse at 42% 28%,#fae3a2 0%,#be9d62 56%,#6b6344 100%);border-color:#f2c96b;box-shadow:inset 0 2px 5px rgba(255,248,214,.65),inset 0 -3px 0 rgba(102,92,42,.6),0 4px 0 #3f3b24,0 0 18px rgba(255,204,102,.6)}
 .leaf .flag{position:absolute;top:-22px;right:-2px;font-size:1.05rem;font-weight:400;filter:drop-shadow(0 0 6px rgba(255,196,82,.85))}
-.frog{position:absolute;left:50%;bottom:18px;width:var(--fw);margin-left:calc(var(--fw)/-2);z-index:3;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(8,22,18,.48)) drop-shadow(0 0 8px rgba(255,214,126,.25))}
-.spot.shore .frog{bottom:10px}
-.frog-svg{display:block;width:100%;height:auto;transform-origin:50% 94%;animation:mossBounce 2.8s ease-in-out infinite;transition:transform .35s ease}@keyframes mossBounce{0%,100%{transform:translateY(0) scale(1,1) rotate(-1deg)}50%{transform:translateY(-3px) scale(1.03,.97) rotate(1.5deg)}}
+.frog{position:absolute;left:50%;bottom:20px;width:var(--fw);margin-left:calc(var(--fw)/-2);z-index:3;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(6,18,14,.58)) drop-shadow(0 0 10px rgba(255,220,145,.28))}
+.spot.shore .frog{bottom:12px}
+.moss-img{display:block;width:100%;height:auto;transform-origin:50% 94%;animation:mossBounce 2.8s ease-in-out infinite;transition:transform .38s ease,filter .38s ease}
+.frog-svg{display:block;width:100%;height:auto;transform-origin:50% 94%;animation:mossBounce 2.8s ease-in-out infinite;transition:transform .35s ease}
+@keyframes mossBounce{0%,100%{transform:translateY(0) scale(1,1) rotate(-1deg)}50%{transform:translateY(-3px) scale(1.03,.97) rotate(1.5deg)}}
+.ms-sad-cloud{display:none;position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:1.05rem;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));pointer-events:none}
+.pond.is-sad .moss-img,.pond.is-sad .frog-svg{animation:none;transform:translateY(4px) scale(1.03,.93) rotate(-4deg);filter:saturate(.52) brightness(.88) contrast(.96)}
+.pond.is-sad .ms-sad-cloud{display:block}
+.pond.is-sad .moss-rain{opacity:1}
 .ms-sad{display:none}
-.pond.is-sad .frog-svg{animation:none;transform:translateY(2px) scale(1.02,.96) rotate(-2deg)}
 .pond.is-sad .ms-happy{display:none}
 .pond.is-sad .ms-sad{display:inline}
-.pond.is-sad .ms-umb{transform:rotate(-19deg) translate(-2px,3px);transition:transform .35s ease}
-.ms-umb{transform-box:view-box;transform-origin:41px 26px;transition:transform .35s ease}
-.pond.is-sad .pupil{animation:none;transform:scaleY(.86)}
 .pupil{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-.ripple{position:absolute;bottom:4px;left:50%;width:24px;height:8px;margin-left:-12px;border-radius:50%;border:2px solid rgba(255,232,175,.82);animation:ripple 1s ease-out forwards;pointer-events:none}@keyframes ripple{to{transform:scale(3.6,2.3);opacity:0}}
-.frog-msg{position:relative;z-index:5;text-align:center;font-size:.85rem;font-weight:600;color:#f6ebd0;text-shadow:0 1px 4px rgba(8,22,18,.82);margin-top:3px;min-height:1.2em}
+.ripple{position:absolute;bottom:4px;left:50%;width:24px;height:8px;margin-left:-12px;border-radius:50%;border:2px solid rgba(255,232,175,.85);animation:ripple 1s ease-out forwards;pointer-events:none}@keyframes ripple{to{transform:scale(3.6,2.3);opacity:0}}
+.frog-msg{position:relative;z-index:5;text-align:center;font-size:.85rem;font-weight:600;color:#f6ebd0;text-shadow:0 1px 6px rgba(6,16,14,.92);margin-top:3px;min-height:1.2em}
 .clips{font-size:1.4rem;line-height:1.7;text-align:left}
 /* My Universe */
 .uhub{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}
@@ -570,6 +570,88 @@ html.rm .cms-wave-img,html.rm .cms-cloud{animation:none!important}
 .inv-status.ok{background:rgba(46,160,92,.18);color:#1f6f3f}
 html[data-theme="dark"] .inv-status.ok{color:#8be4ab}
 .inv-home-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* Unified Nano Banana mascot avatars */
+.av-mascot{display:inline-block;object-fit:contain;vertical-align:middle;flex:none}
+.av-port{border-radius:50%;object-fit:cover;border:2px solid rgba(215,177,87,.72);background:#f3e1bd}
+.av-side{width:40px;height:40px}
+.av-top{width:28px;height:28px}
+.av-hero{width:76px;height:86px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(30,22,14,.22))}
+.av-lb{width:34px;height:34px}
+.av-chip{width:20px;height:20px;border-width:1.5px;margin-right:2px}
+.av-modal{width:32px;height:32px}
+.av-fl{width:54px;height:54px}
+.av-inline{width:24px;height:24px;border-width:1.5px;margin:0 2px}
+.av-walk{width:46px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.28))}
+.av-report{width:42px;height:42px;margin-right:6px}
+.av-card-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:96px!important;height:auto!important;padding:10px 8px 8px!important;border-radius:16px!important}
+.av-card-wrap img{width:68px;height:82px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(30,22,14,.18))}
+.av-card-wrap small{font-size:.8rem;font-weight:700;color:var(--ink);line-height:1.1}
+.pav-big:has(.av-hero){background:linear-gradient(180deg,rgba(247,223,179,.42),rgba(213,173,124,.22));border:1.5px solid rgba(215,177,87,.45);display:flex;align-items:center;justify-content:center;width:88px;height:96px;border-radius:20px;overflow:hidden}
+.sav:has(.av-side){display:flex;align-items:center;justify-content:center;background:none;padding:0}
+/* PlaySpace-inspired Room Decorating Studio */
+.ps-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ps-head h2{margin:0;font-size:1.45rem}
+.ps-head-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ps-studio{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,360px);gap:16px;align-items:start}
+@media(max-width:960px){.ps-studio{grid-template-columns:1fr}}
+.ps-canvas{min-width:0;display:flex;flex-direction:column;gap:10px}
+.ps-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px}
+.ps-room-pills{display:flex;gap:6px;flex-wrap:wrap}
+.ps-rpill{font:inherit;font-size:.82rem;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.ps-rpill:hover{border-color:var(--acc)}
+.ps-rpill[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+html[data-theme="dark"] .ps-rpill[aria-pressed="true"]{background:var(--acc);color:#141413;border-color:var(--acc)}
+.ps-stage-wrap{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:0 12px 30px rgba(24,20,16,.10)}
+.ps-stage-wrap .isowrap{border:0;border-radius:0;box-shadow:none;margin:0}
+.ps-stage-wrap .uview{margin:0 auto}
+.ps-stage-cap{margin:0;padding:8px 14px;font-size:.8rem;color:var(--mute);background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ps-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 10px 26px rgba(24,20,16,.07);display:flex;flex-direction:column;gap:12px}
+.ps-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ps-step{font:inherit;font-size:.76rem;font-weight:700;padding:8px 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;text-align:center;line-height:1.25;transition:all .16s}
+.ps-step b{display:block;font-size:.98rem;margin-bottom:2px}
+.ps-step[aria-selected="true"]{background:rgba(217,119,87,.14);border-color:var(--acc);color:var(--ink)}
+.ps-sec-title{margin:0;font-size:.92rem;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ps-sec-sub{margin:2px 0 8px;font-size:.78rem;color:var(--mute)}
+.ps-pal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ps-pal{font:inherit;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;text-align:left;transition:border-color .16s,transform .12s}
+.ps-pal:hover{border-color:var(--acc);transform:translateY(-1px)}
+.ps-pal.on{border-color:var(--acc);background:rgba(217,119,87,.12)}
+.ps-pal-dots{display:flex;flex:none}
+.ps-pal-dots i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;display:block;margin-right:-6px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.ps-pal-dots i:last-child{margin-right:0}
+.ps-pal span{font-size:.82rem;font-weight:700;line-height:1.15}
+.ps-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ps-filt{font:inherit;font-size:.76rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.ps-filt.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ps-shelf{display:flex;flex-direction:column;gap:7px;max-height:360px;overflow-y:auto;padding-right:2px}
+.ps-shelf-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:13px;background:var(--soft);border:1px solid var(--line)}
+.ps-shelf-ic{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;padding:3px}
+.ps-shelf-ic svg{width:100%;height:100%}
+.ps-shelf-meta{flex:1;min-width:0}
+.ps-shelf-meta b{display:block;font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-shelf-meta small{font-size:.72rem;color:var(--mute)}
+.ps-add-btn{font:inherit;font-size:.75rem;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid transparent;cursor:pointer;background:var(--acc);color:#fff;white-space:nowrap}
+.ps-add-btn.added{background:rgba(46,160,92,.14);color:#1f6f3f;border-color:rgba(46,160,92,.35)}
+html[data-theme="dark"] .ps-add-btn.added{color:#8be4ab}
+.ps-tpl-grid{display:flex;flex-direction:column;gap:8px}
+.ps-tpl{font:inherit;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;text-align:left;transition:border-color .16s}
+.ps-tpl:hover{border-color:var(--acc)}
+.ps-tpl-ic{font-size:1.5rem;width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;flex:none}
+.ps-tpl b{display:block;font-size:.86rem}
+.ps-tpl small{color:var(--mute);font-size:.74rem}
+.ps-house-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:420px;overflow-y:auto;padding-right:2px}
+.ps-house-card{font:inherit;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.ps-house-card.on{border-color:var(--acc);background:rgba(217,119,87,.12)}
+.ps-house-card img{height:82px;width:auto;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(20,16,12,.18))}
+.ps-house-card b{font-size:.76rem;line-height:1.15}
+.ps-house-card small{font-size:.7rem;color:var(--mute)}
+.ps-sw-mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
+.ps-sw-mini .swatch{width:100%!important;max-width:100%!important;height:30px!important;min-width:0!important;border-radius:8px!important;padding:0!important;box-sizing:border-box!important}
+.ps-sw-mini .swatch small{font-size:.58rem;white-space:nowrap}
+.ps-sel-empty{margin:0;padding:10px 14px;border-radius:14px;background:var(--soft);border:1px dashed var(--line);color:var(--mute);font-size:.82rem;text-align:center}
+.ps-sel-card{padding:12px 14px;border-radius:16px}
+.ps-sel-card .selc-grp{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.ps-sel-card .selc-lbl{display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:5px}
 </style>
 </head>
 <body>
@@ -588,7 +670,23 @@ html[data-theme="dark"] .inv-status.ok{color:#8be4ab}
 <script src="street.js"></script>
 <script>
 const T={kang:{n:'Math Kangaroo',e:'🦘'},add:{n:'Adding',e:'➕'},sub:{n:'Subtracting',e:'➖'},mul:{n:'Times Tables',e:'✖️'},frac:{n:'Fractions',e:'🍕'},pat:{n:'Patterns',e:'🔷'},word:{n:'Spelling',e:'🔤'},vow:{n:'Vowel Sounds',e:'🅰️'},dig:{n:'Digraphs',e:'🗣️'},sci:{n:'Science',e:'🔬'},geo:{n:'World & Maps',e:'🗺️'},nat:{n:'Nature & Space',e:'🌍'},scioly:{n:'Science Olympiad',e:'🏅'},moems:{n:'MOEMS Math',e:'🏆'},nlmc:{n:'Noetic Math',e:'🔢'},invent:{n:'Invention Convention',e:'💡'},explora:{n:'ExploraVision',e:'🚀'},rsm:{n:'Brain Puzzles',e:'🧠'},meas:{n:'Weights & Lengths',e:'⚖️'},gram:{n:'Grammar',e:'✏️'}};
-const AVS=['🦊','🐼','🦄','🐙','🐸','🐘','🚀'];
+const AV_MAP={
+ '🦊':{n:'Fox',      wave:'shopkeeper-fox.webp',   port:'char-fox.webp'},
+ '🐼':{n:'Panda',    wave:'mascot-panda.svg',      port:'char-panda.svg'},
+ '🦄':{n:'Unicorn',  wave:'mascot-unicorn.webp',   port:'char-unicorn.webp'},
+ '🐙':{n:'Octopus',  wave:'mascot-octopus.webp',   port:'char-octopus.webp'},
+ '🐸':{n:'Frog',     wave:'mascot-frog.webp',      port:'char-frog.webp'},
+ '🐘':{n:'Elephant', wave:'mascot-elephant.webp',  port:'char-elephant.webp'},
+ '🐲':{n:'Dragon',   wave:'mascot-dragon.webp',    port:'char-dragon.webp'},
+ '🚀':{n:'Rocket',   wave:'mascot-rocket.svg',     port:'char-rocket.svg'},
+ '🐰':{n:'Bunny',    wave:'shopkeeper-bunny.webp', port:'char-bunny.webp'},
+ '🐶':{n:'Corgi',    wave:'shopkeeper-corgi.webp', port:'char-corgi.webp'},
+ '🐱':{n:'Cat',      wave:'shopkeeper-tabby.webp', port:'char-tabby.webp'},
+ '🦉':{n:'Owl',      wave:'shopkeeper-owl.webp',   port:'char-owl.webp'}
+};
+const AVS=['🦊','🐼','🦄','🐙','🐸','🐘','🐲','🚀'];
+function avMeta(av){return AV_MAP[av]||AV_MAP['🦊']}
+function avImgHTML(av,cls='',mode='port'){const m=avMeta(av),file=mode==='wave'?m.wave:m.port;return `<img class="av-mascot ${mode==='port'?'av-port ':''}${cls}" src="assets/street/${file}" alt="${m.n}">`}
 const K='learnquest_v1';
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
@@ -940,7 +1038,7 @@ function labPick(i){
   btns.forEach(b=>b.disabled=true);
   if(ok){btns[i].classList.add('good');G.right++;S.xp+=8;S.coins=(S.coins||0)+3;beep(1)}
   else{btns[i].classList.add('no');const good=[...btns].find(b=>b.textContent===q.ans);if(good)good.classList.add('good');beep(0)}
-  $('fb').innerHTML=ok?`<p class="big">${S.av} Nice thinking!</p>`:`<p>The answer is <b>${q.ans}</b>.</p>`;
+  $('fb').innerHTML=ok?`<p class="big">${avImgHTML(S.av,'av-inline','port')} Nice thinking!</p>`:`<p>The answer is <b>${q.ans}</b>.</p>`;
   G.qi++;save();setTimeout(labQuiz, ok?900:1400);
 }
 function labDone(){
@@ -1165,7 +1263,7 @@ function mathPick(i){
   btns.forEach(b=>b.disabled=true);
   if(ok){btns[i].classList.add('good');G.right++;S.xp+=8;S.coins=(S.coins||0)+3;beep(1)}
   else{btns[i].classList.add('no');const good=[...btns].find(b=>b.textContent===q.ans);if(good)good.classList.add('good');beep(0)}
-  $('fb').innerHTML=ok?`<p class="big">${S.av} Nice thinking!</p>`:`<p>The answer is <b>${q.ans}</b>.</p>`;
+  $('fb').innerHTML=ok?`<p class="big">${avImgHTML(S.av,'av-inline','port')} Nice thinking!</p>`:`<p>The answer is <b>${q.ans}</b>.</p>`;
   G.qi++;save();setTimeout(mathQuiz, ok?900:1400);
 }
 function mathDone(){
@@ -1251,7 +1349,7 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   const pond=app.querySelector('.pond');
   if(frogEv&&pond){G._frogAnim=true;pond.outerHTML=frogPathHTML();frogHop()}
   else if(pond){pond.classList.remove('is-sad');const pm=$('frogMsg');if(pm)pm.textContent='Great job! Ready for the next stone!'}
-  let msg=delta>0?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':`<p class="big">${S.av} ${PR[R(0,PR.length-1)]}</p>`;
+  let msg=delta>0?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':`<p class="big">${avImgHTML(S.av,'av-inline','port')} ${PR[R(0,PR.length-1)]}</p>`;
   if(frogEv==='catch')msg+=`<p>🌿 <b>Catch-up hop!</b> Streak bonus — your moss sprite leaped extra!</p>`;
   else if(frogEv==='jump')msg+=`<p>🌿 Plip! Your moss sprite hopped forward.</p>`;
   $('fb').innerHTML=msg;
@@ -1303,7 +1401,7 @@ let ob=null;
 function setup(step=0){ob=ob||{n:S.name||'',a:S.av||'🦊',g:S.grade};const can=Object.keys(P.list).length>0||!!P.cur;
  const dots=`<div class="dots" role="img" aria-label="Step ${step+1} of 3">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
  const body=step==0?`<h2>What's your name?</h2><p style="margin-top:12px"><label for="nm" class="sr">Your name or nickname</label><input id="nm" maxlength="14" placeholder="Type a nickname" autocomplete="off" value="${ob.n}" oninput="ob.n=this.value"></p>`
- :step==1?`<h2>Pick your buddy</h2><div class="avs" style="margin-top:12px">${AVS.map(a=>`<button class="av ${a==ob.a?'on':''}" aria-pressed="${a==ob.a}" aria-label="Buddy ${a}" onclick="ob.a='${a}';setup(1)">${a}</button>`).join('')}</div>`
+ :step==1?`<h2>Pick your buddy</h2><p class="lead">Your buddy is also your waving mascot by your front door!</p><div class="avs" style="margin-top:12px">${AVS.map(a=>`<button class="av av-card-wrap ${a==ob.a?'on':''}" aria-pressed="${a==ob.a}" aria-label="Buddy ${avMeta(a).n}" onclick="ob.a='${a}';setup(1)">${avImgHTML(a,'','wave')}<small>${avMeta(a).n}</small></button>`).join('')}</div>`
  :`<h2>What grade are you in?</h2><div class="avs" style="margin-top:12px">${GR.map((g,i)=>`<button class="av gr ${i===ob.g?'on':''}" aria-pressed="${i===ob.g}" onclick="ob.g=${i};setup(2)">${gname(i)}</button>`).join('')}</div>`;
  app.innerHTML=`<span class="nc" hidden></span>${CLOUD?'':HINT}<div class="row between">${step?`<button class="btn ghost" onclick="setup(${step-1})">← Back</button>`:can?'<button class="btn ghost" onclick="cancelSetup()">← Cancel</button>':'<span></span>'}${can&&step?'<button class="btn ghost" onclick="cancelSetup()">Cancel</button>':'<span></span>'}</div>${dots}<div class="card q">${body}</div>
  <p class="center"><button class="btn" onclick="${step<2?`nextStep(${step})`:'finishSetup()'}">${step<2?'Next →':"Let's go! 🚀"}</button></p>`;
@@ -1448,7 +1546,7 @@ function newP(){quizGateReset();P.cur=null;S=fresh();setup()}
 
 function players(){const ids=Object.keys(P.list);
  app.innerHTML=`<span class="nc" hidden></span>${CLOUD?'':HINT}<div class="hero"><div class="big">👋</div><h1>Who's playing?</h1></div>
- <div class="sg">${ids.map(id=>{const p=P.list[id];return`<button class="scard" onclick="pickP('${id}')"><span class="big">${p.av||'🙂'}</span><b>${p.name}</b><small>${p.grade!=null?gname(p.grade):''} · ${p.xp||0} XP</small></button>`}).join('')}
+ <div class="sg">${ids.map(id=>{const p=P.list[id];return`<button class="scard" onclick="pickP('${id}')"><span class="big">${avImgHTML(p.av||'🦊','av-fl','port')}</span><b>${p.name}</b><small>${p.grade!=null?gname(p.grade):''} · ${p.xp||0} XP</small></button>`}).join('')}
  <button class="scard" onclick="newP()"><span class="big">➕</span><b>New player</b></button><button class="scard" onclick="authScreen('face')"><span class="big">😊</span><b>Face Login</b><small>Face + 4-digit PIN</small></button></div>
  <p class="center"><small><a href="#" onclick="nav('grown');return false" style="color:inherit">Grown-ups</a></small></p>`}
 /* ---------- Supabase accounts ---------- */
@@ -1606,7 +1704,7 @@ async function saveProfile(){const n=(pe.n||'').replace(/[<>&"'`]/g,'').trim();i
 function me(){pe=pe||{n:S.name,a:S.av,g:S.grade};const sy=+localStorage.getItem('lq_sync')||0;
  app.innerHTML=`<h2>My profile</h2>
  <div class="card"><h3>About me</h3><label for="pn">Name or nickname</label><input id="pn" maxlength="14" value="${pe.n}" oninput="pe.n=this.value;pdirty()" autocomplete="off">
- <label>Buddy</label><div class="avs">${AVS.map(a=>`<button class="av pav ${a==pe.a?'on':''}" aria-pressed="${a==pe.a}" aria-label="Buddy ${a}" onclick="pickAv(this,'${a}')">${a}</button>`).join('')}</div>
+ <label>Buddy &amp; doorstep mascot</label><div class="avs">${AVS.map(a=>`<button class="av pav av-card-wrap ${a==pe.a?'on':''}" aria-pressed="${a==pe.a}" aria-label="Buddy ${avMeta(a).n}" onclick="pickAv(this,'${a}')">${avImgHTML(a,'','wave')}<small>${avMeta(a).n}</small></button>`).join('')}</div>
  <label for="pg">Grade</label><select id="pg" onchange="pe.g=+this.value;pdirty()">${GR.map((g,i)=>`<option value="${i}" ${i===pe.g?'selected':''}>${gname(i)}</option>`).join('')}</select>
  <p class="row" style="margin-top:16px"><button class="btn" id="psave" onclick="saveProfile()" disabled>Save changes</button><button class="btn ghost" onclick="pe=null;me()">Cancel</button></p></div>
  <div class="card"><h3>Look and feel</h3><p><small>These save automatically.</small></p>
@@ -1626,13 +1724,13 @@ async function grown(){if(!await pinGate()){back();return}const sy=+localStorage
  <label class="sw"><input type="checkbox" role="switch" ${HM().pub?'checked':''} onchange="uPub(this.checked)"> Let friends visit this player's house</label></div>
  <div class="card"><h3>Privacy</h3><p>Nickname, buddy, grade and scores are stored in your Supabase project and protected by login. Use a nickname instead of a full name. If a child is under 13, a parent should create the account.</p></div>`}
 /* ---------- side navigation, home, pause/resume, moss garden, leaderboard ---------- */
-const SIDE=[['Play',[['home','🏠','Home']]],
- ['Learn',[['learn','📚','My skills'],['mathlab','🧮','Math Lab'],['lab','🔬','Science Lab']]],
- ['Explore',[['universe','🏡','My Universe'],['chess','♟️','Grand Chess'],['sudoku','🧩','Sudoku'],['scientists','🔭','Meet Scientists']]],
+const SIDE=[['Play',[['home','🏠','Home'],['chess','♟️','Grand Chess'],['sudoku','🧩','Sudoku']]],
+ ['Learn',[['learn','📚','My skills'],['mathlab','🧮','Math Lab'],['lab','🔬','Science Lab'],['scientists','🔭','Meet Scientists']]],
+ ['Explore',[['universe','🏡','My Universe']]],
  ['My space',[['progress','📈','My progress'],['rewards','🏅','Badges & quests'],['board','🏆','Leaderboard'],['invite','💌','Invite friends'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
 function renderSide(){const sd=$('side'),act=TAB[CUR]||'home',lv=Math.floor((S.xp||0)/100)+1,uLock=!quizGateDone(),had=document.activeElement&&sd.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.r:null;
  sd.innerHTML=`<div class="side-head"><div class="side-brand"><span aria-hidden="true">🐸</span> LearnQuest</div><button class="iconbtn side-x" onclick="closeSide()" aria-label="Close menu">✕</button></div>
- <div class="side-me"><span class="sav" aria-hidden="true">${S.av}</span><div><b>${S.name}</b><br><small>${gname(S.grade)} · Level ${lv}</small></div></div>
+ <div class="side-me"><span class="sav" aria-hidden="true">${avImgHTML(S.av,'av-side','port')}</span><div><b>${S.name}</b><br><small>${gname(S.grade)} · Level ${lv}</small></div></div>
  <nav aria-label="Main menu">${SIDE.map(g=>`<p class="side-h">${g[0]}</p>${g[1].map(i=>`<button class="side-i" data-r="${i[0]}"${i[0]==act?' aria-current="page"':''}><span aria-hidden="true">${i[1]}</span>${i[2]}${i[0]=='rewards'?`<em>${Object.keys(S.badges||{}).length}</em>`:''}${i[0]=='universe'&&uLock?`<span class="side-lock" title="Play 1 quiz to unlock" aria-label="Locked until 1 quiz is played">🔒</span>`:''}</button>`).join('')}`).join('')}</nav>
  <button class="side-i side-out" onclick="logout()"><span aria-hidden="true">🚪</span>Log out</button>`;
  if(had){const b=sd.querySelector(`[data-r="${had}"]`);if(b)b.focus()}}
@@ -1640,9 +1738,8 @@ function openSide(){$('side').classList.add('open');$('scrim').hidden=false;cons
 function closeSide(silent){$('side').classList.remove('open');$('scrim').hidden=true;const h=$('hb');if(h){h.setAttribute('aria-expanded','false');if(!silent&&h.focus)h.focus()}}
 function afterRender(){const on=!!P.cur&&!app.querySelector('.nc');$('side').hidden=!on;$('top').hidden=!on;document.body.classList.toggle('hasnav',on);if(!on)closeSide(true);
  if(on){const d=history.state&&history.state.d>0,sy=SYNC.s;
-  $('top').innerHTML=`<div class="topin"><button class="iconbtn hb" id="hb" aria-label="Open menu" aria-controls="side" aria-expanded="false" onclick="openSide()">☰ Menu</button>${d?'<button class="iconbtn" onclick="back()" aria-label="Go back">← Back</button>':''}<button class="who" onclick="nav('me')" aria-label="Open my profile and settings"><span style="font-size:1.5rem">${S.av}</span><b>${S.name}</b><span class="pill">Lv ${Math.floor((S.xp||0)/100)+1}</span><span class="pill coin">🪙 ${S.coins||0}</span><span class="bar" style="flex:1;min-width:40px"><i style="width:${(S.xp||0)%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span></button>${CLOUD?`<span id="sync" class="sync ${sy}" role="status">${sy=='ok'?'☁️ Saved':sy=='busy'?'☁️ Saving…':sy=='err'?'⚠️ Not saved':''}</span>`:''}<button class="iconbtn out" onclick="logout()">Log out</button></div>`;
+  $('top').innerHTML=`<div class="topin"><button class="iconbtn hb" id="hb" aria-label="Open menu" aria-controls="side" aria-expanded="false" onclick="openSide()">☰ Menu</button>${d?'<button class="iconbtn" onclick="back()" aria-label="Go back">← Back</button>':''}<button class="who" onclick="nav('me')" aria-label="Open my profile and settings">${avImgHTML(S.av,'av-top','port')}<b>${S.name}</b><span class="pill">Lv ${Math.floor((S.xp||0)/100)+1}</span><span class="pill coin">🪙 ${S.coins||0}</span><span class="bar" style="flex:1;min-width:40px"><i style="width:${(S.xp||0)%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span></button>${CLOUD?`<span id="sync" class="sync ${sy}" role="status">${sy=='ok'?'☁️ Saved':sy=='busy'?'☁️ Saving…':sy=='err'?'⚠️ Not saved':''}</span>`:''}<button class="iconbtn out" onclick="logout()">Log out</button></div>`;
   renderSide()}
- if(/^(universe|uwalk|uedit|ushop|uview)$/.test(CUR)&&quizGateDone()&&app.children.length>2)vMount();
  const h=app.querySelector('h1,h2'),t=h?h.textContent:'';if(t&&t!==lastH){lastH=t;scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}}
 /* ----- pause / resume ----- */
 function savePaused(){if(!G||!G.queue||G.i>=G.queue.length)return;
@@ -1659,7 +1756,7 @@ function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)retur
   n=S.day&&S.day.d==ymd(0)?S.day.n:0,pz=S.paused&&Array.isArray(S.paused.queue)?S.paused:null,got=BADGES.filter(b=>S.badges&&S.badges[b.k]),uOpen=quizGateDone();
  const main=pz?`<section class="card resume" aria-labelledby="rh"><p class="eyebrow">Paused game</p><h2 id="rh" style="font-size:1.3rem">${MODE[pz.mode]||'Mission'}${pz.topic?' · '+T[pz.topic].n:''}</h2><p>Question ${pz.i+1} of ${pz.queue.length} · ${pz.right} right so far</p><div class="bar" style="margin:8px 0 14px"><i style="width:${pz.i/pz.queue.length*100}%"></i></div><div class="row"><button class="btn alt" onclick="resumeGame()">▶ Resume game</button><button class="btn ghost" onclick="discardPaused()">Start a new game</button></div></section>`
   :`<button class="cta" onclick="start('${S.placed?'practice':'place'}')"><span class="big" style="font-size:2.6rem">▶</span><span><b style="font-size:1.4rem">Start playing</b><br>${S.placed?`A mission picked for you · focus: ${T[nx].e} ${T[nx].n}`:`Begin with the Explorer Quest (${ks.length*2} quick questions)`}</span></button>`;
- app.innerHTML=`<section class="card pcard" aria-label="My scores"><div class="pav-big" aria-hidden="true">${S.av}</div><div class="pinfo"><h1>Hi ${S.name}!</h1><p class="sub">${gname(S.grade)} · Level ${lv}</p>
+ app.innerHTML=`<section class="card pcard" aria-label="My scores"><div class="pav-big" aria-hidden="true">${avImgHTML(S.av,'av-hero','wave')}</div><div class="pinfo"><h1>Hi ${S.name}!</h1><p class="sub">${gname(S.grade)} · Level ${lv}</p>
   <div class="bar" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xp%100}"><i style="width:${xp%100}%"></i></div><small>${100-xp%100} XP to Level ${lv+1}</small></div>
   <div class="stats"><div class="stat"><b>⭐ ${fmt(xp)}</b><small>points</small></div><div class="stat"><b>🪙 ${fmt(S.coins||0)}</b><small>coins</small></div><div class="stat"><b>🔥 ${streakNow()}</b><small>day streak</small></div><div class="stat"><b>🏅 ${got.length}/${BADGES.length}</b><small>badges</small></div></div></section>
  ${main}
@@ -1862,7 +1959,7 @@ function report(id){const p=P.list[id]||S,ks=GT[p.grade==null?5:p.grade],ac=k=>{
  }).join('');
  const notStarted=LABS.filter(L=>!labEntry(p,L.id)).map(L=>L.title);
  app.innerHTML=`<div class="row between noprint"><button class="btn ghost" onclick="back()">← Back</button><button class="btn" onclick="print()">🖨️ Print</button></div>
- <div class="card"><h2>${p.av} ${p.name}: progress report</h2><p>${gname(p.grade)} · Level ${Math.floor((p.xp||0)/100)+1} · ${p.xp||0} XP · 🪙 ${p.coins||0} coins · ${new Date().toLocaleDateString()}</p>
+ <div class="card"><h2 style="display:flex;align-items:center;gap:8px">${avImgHTML(p.av,'av-report','port')}<span>${p.name}: progress report</span></h2><p>${gname(p.grade)} · Level ${Math.floor((p.xp||0)/100)+1} · ${p.xp||0} XP · 🪙 ${p.coins||0} coins · ${new Date().toLocaleDateString()}</p>
  <p>Games played: ${g.length} · Average score: ${avg}% · Sudoku solved: ${h.filter(x=>x.m=='sudoku').length} · Chess games: ${h.filter(x=>x.m=='chess').length} (${h.filter(x=>x.m=='chess'&&x.res=='win').length} wins) · Scientists read: ${Object.keys(p.read||{}).length}/${SCN.length} · Science labs: ${labN}/${LABS.length} · Math modules: ${mathDoneCount(p)}/${MATH_LABS.length}</p></div>
  <div class="card" style="overflow-x:auto"><h3>Skill map</h3><table class="rt"><tr><th>Topic</th><th>Level</th><th>Recent accuracy</th><th>Status</th></tr>${ks.map(k=>`<tr><td>${T[k].e} ${T[k].n}</td><td>${p.st[k].lvl}/5</td><td>${ac(k)===null?'-':ac(k)+'%'}</td><td>${st(k)}</td></tr>`).join('')}</table></div>
  <div class="card" style="overflow-x:auto"><h3>🔬 Science Lab progress</h3>

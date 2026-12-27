@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="ppBg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#f7dfb3"/>
+      <stop offset="65%" stop-color="#d5ad7c"/>
+      <stop offset="100%" stop-color="#9e7450"/>
+    </radialGradient>
+    <radialGradient id="ppFurW" cx="44%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="72%" stop-color="#f0e8dc"/>
+      <stop offset="100%" stop-color="#d7cbba"/>
+    </radialGradient>
+    <radialGradient id="ppFurB" cx="38%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#444341"/>
+      <stop offset="60%" stop-color="#292826"/>
+      <stop offset="100%" stop-color="#191816"/>
+    </radialGradient>
+    <linearGradient id="ppScarf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d26a50"/>
+      <stop offset="100%" stop-color="#9f412d"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#ppBg)"/>
+  <!-- warm bokeh lights -->
+  <circle cx="42" cy="48" r="18" fill="#fff4d4" opacity=".32"/>
+  <circle cx="218" cy="60" r="24" fill="#fff4d4" opacity=".26"/>
+  <circle cx="198" cy="182" r="14" fill="#ffe0a0" opacity=".25"/>
+  <!-- shoulders & green cardigan -->
+  <ellipse cx="128" cy="248" rx="92" ry="52" fill="#4f6d4c" stroke="#283827" stroke-width="3.5"/>
+  <!-- warm rust scarf -->
+  <path d="M58 198 Q128 232 198 198 Q206 218 196 232 Q128 258 60 232 Q50 218 58 198 Z" fill="url(#ppScarf)" stroke="#5a261a" stroke-width="3"/>
+  <!-- giant panda round ears -->
+  <circle cx="72" cy="74" r="30" fill="url(#ppFurB)" stroke="#1b1a18" stroke-width="3"/>
+  <circle cx="184" cy="74" r="30" fill="url(#ppFurB)" stroke="#1b1a18" stroke-width="3"/>
+  <!-- giant panda head -->
+  <path d="M46 132 Q42 74 88 56 Q128 42 168 56 Q214 74 210 132 Q210 186 166 202 Q128 214 90 202 Q46 186 46 132 Z" fill="url(#ppFurW)" stroke="#2c2926" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- iconic black eye patches -->
+  <ellipse cx="94" cy="130" rx="26" ry="22" transform="rotate(-18 94 130)" fill="url(#ppFurB)"/>
+  <ellipse cx="162" cy="130" rx="26" ry="22" transform="rotate(18 162 130)" fill="url(#ppFurB)"/>
+  <!-- warm sparkling eyes -->
+  <circle cx="98" cy="129" r="11.5" fill="#171513"/>
+  <circle cx="158" cy="129" r="11.5" fill="#171513"/>
+  <circle cx="98" cy="129" r="9.4" fill="#3a2a22"/>
+  <circle cx="158" cy="129" r="9.4" fill="#3a2a22"/>
+  <circle cx="98" cy="129" r="6.4" fill="#14110f"/>
+  <circle cx="158" cy="129" r="6.4" fill="#14110f"/>
+  <circle cx="102" cy="124.5" r="3.8" fill="#fffdf6"/>
+  <circle cx="162" cy="124.5" r="3.8" fill="#fffdf6"/>
+  <circle cx="94.5" cy="133.5" r="1.6" fill="#ffe6b2"/>
+  <circle cx="154.5" cy="133.5" r="1.6" fill="#ffe6b2"/>
+  <!-- rosy cheeks -->
+  <ellipse cx="68" cy="160" rx="12" ry="7" fill="#efa399" opacity=".55"/>
+  <ellipse cx="188" cy="160" rx="12" ry="7" fill="#efa399" opacity=".55"/>
+  <!-- cute nose & smile -->
+  <path d="M115 154 Q128 145 141 154 Q139 166 128 169 Q117 166 115 154 Z" fill="#232120"/>
+  <ellipse cx="123" cy="153" rx="4.5" ry="2.2" fill="#6b6866" opacity=".65"/>
+  <path d="M128 169 L128 178 M110 180 Q119 189 128 178 Q137 189 146 180" fill="none" stroke="#2b2623" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

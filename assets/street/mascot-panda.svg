@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <radialGradient id="pdFurW" cx="42%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="70%" stop-color="#f2ebe0"/>
+      <stop offset="100%" stop-color="#dbd0c1"/>
+    </radialGradient>
+    <radialGradient id="pdFurB" cx="38%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#454442"/>
+      <stop offset="55%" stop-color="#2c2b29"/>
+      <stop offset="100%" stop-color="#1c1b19"/>
+    </radialGradient>
+    <linearGradient id="pdSweater" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6c8d67"/>
+      <stop offset="55%" stop-color="#4f6d4c"/>
+      <stop offset="100%" stop-color="#3a5239"/>
+    </linearGradient>
+    <linearGradient id="pdScarf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d26a50"/>
+      <stop offset="100%" stop-color="#a2432f"/>
+    </linearGradient>
+    <radialGradient id="pdShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(30,24,18,.28)"/>
+      <stop offset="100%" stop-color="rgba(30,24,18,0)"/>
+    </radialGradient>
+  </defs>
+  <!-- soft ground shadow -->
+  <ellipse cx="150" cy="382" rx="76" ry="12" fill="url(#pdShadow)"/>
+
+  <!-- back legs & cozy rounded paws -->
+  <g stroke="#1b1a18" stroke-width="3.2" stroke-linejoin="round">
+    <path d="M104 316 Q98 352 100 368 Q104 382 128 380 Q146 378 144 358 L142 316 Z" fill="url(#pdFurB)"/>
+    <path d="M158 316 L156 358 Q154 378 172 380 Q196 382 200 368 Q202 352 196 316 Z" fill="url(#pdFurB)"/>
+    <ellipse cx="118" cy="370" rx="18" ry="10" fill="#232220"/>
+    <ellipse cx="182" cy="370" rx="18" ry="10" fill="#232220"/>
+  </g>
+  <!-- cute toe pads -->
+  <g fill="#5b4d46" opacity=".55">
+    <circle cx="110" cy="368" r="3.4"/><circle cx="118" cy="365" r="3.6"/><circle cx="126" cy="368" r="3.4"/>
+    <circle cx="174" cy="368" r="3.4"/><circle cx="182" cy="365" r="3.6"/><circle cx="190" cy="368" r="3.4"/>
+  </g>
+
+  <!-- fluffy round tail peeking on right -->
+  <circle cx="204" cy="306" r="16" fill="url(#pdFurW)" stroke="#2c2926" stroke-width="2.6"/>
+
+  <!-- torso & cream belly peeking beneath knit cardigan -->
+  <ellipse cx="150" cy="274" rx="68" ry="70" fill="url(#pdFurW)" stroke="#2c2926" stroke-width="3.2"/>
+
+  <!-- waving raised left arm (viewer left) -->
+  <g transform="rotate(-14 78 214)">
+    <path d="M104 226 Q66 202 52 162 Q46 144 64 136 Q82 128 92 150 Q104 176 116 208 Z" fill="url(#pdFurB)" stroke="#1b1a18" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- sweater sleeve cuff -->
+    <path d="M84 198 Q100 184 118 202 L106 232 Q88 222 84 198 Z" fill="url(#pdSweater)" stroke="#283827" stroke-width="2.8" stroke-linejoin="round"/>
+    <!-- paw pads waving hello -->
+    <ellipse cx="68" cy="152" rx="13" ry="11" fill="#8f6b64"/>
+    <circle cx="58" cy="138" r="4.8" fill="#8f6b64"/>
+    <circle cx="69" cy="134" r="5" fill="#8f6b64"/>
+    <circle cx="80" cy="139" r="4.6" fill="#8f6b64"/>
+  </g>
+
+  <!-- lowered relaxed right arm -->
+  <path d="M198 224 Q228 248 232 288 Q234 308 214 312 Q196 314 192 292 Q188 264 180 238 Z" fill="url(#pdFurB)" stroke="#1b1a18" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- cozy forest-green knit cardigan sweater -->
+  <path d="M96 218 Q150 202 204 218 Q218 262 214 322 Q184 334 150 334 Q116 334 86 322 Q82 262 96 218 Z" fill="url(#pdSweater)" stroke="#283827" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- sweater sleeve over right arm -->
+  <path d="M192 214 Q216 230 226 266 L196 276 Q190 250 182 230 Z" fill="url(#pdSweater)" stroke="#283827" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- cozy knit cardigan rib & buttons -->
+  <path d="M150 220 L150 334" stroke="#283827" stroke-width="2.6"/>
+  <path d="M92 312 Q150 324 208 312" fill="none" stroke="#364b35" stroke-width="5" opacity=".75"/>
+  <circle cx="141" cy="248" r="4.6" fill="#e6cfa4" stroke="#5b4628" stroke-width="1.6"/>
+  <circle cx="141" cy="276" r="4.6" fill="#e6cfa4" stroke="#5b4628" stroke-width="1.6"/>
+  <circle cx="141" cy="304" r="4.6" fill="#e6cfa4" stroke="#5b4628" stroke-width="1.6"/>
+  <!-- subtle cable-knit texture -->
+  <g stroke="#8fb086" stroke-width="1.8" fill="none" opacity=".52" stroke-linecap="round">
+    <path d="M112 246 q4 6 0 12 q-4 6 0 12 q4 6 0 12 q-4 6 0 12"/>
+    <path d="M188 246 q-4 6 0 12 q4 6 0 12 q-4 6 0 12 q4 6 0 12"/>
+    <path d="M166 254 q-4 6 0 12 q4 6 0 12 q-4 6 0 12"/>
+  </g>
+  <!-- cute small pockets -->
+  <path d="M100 286 L128 286 Q128 308 114 308 Q100 308 100 286 Z" fill="#466244" stroke="#283827" stroke-width="2"/>
+  <path d="M172 286 L200 286 Q200 308 186 308 Q172 308 172 286 Z" fill="#466244" stroke="#283827" stroke-width="2"/>
+
+  <!-- warm rust-red striped knit scarf -->
+  <g stroke="#5a261a" stroke-width="2.8" stroke-linejoin="round">
+    <path d="M176 206 Q192 240 198 280 L172 288 Q166 250 156 218 Z" fill="url(#pdScarf)"/>
+    <path d="M96 196 Q150 226 204 196 Q210 214 202 226 Q150 248 98 226 Q90 214 96 196 Z" fill="url(#pdScarf)"/>
+  </g>
+  <g stroke="#f2dfb8" stroke-width="3.2" opacity=".78">
+    <path d="M165 244 L192 238"/><path d="M171 268 L196 262"/>
+  </g>
+  <!-- scarf fringe -->
+  <path d="M176 286 l-2 10 M184 284 l-1 11 M192 282 l1 10" stroke="#913926" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- adorable round black panda ears -->
+  <g stroke="#1b1a18" stroke-width="3.2">
+    <circle cx="96" cy="82" r="28" fill="url(#pdFurB)"/>
+    <circle cx="204" cy="82" r="28" fill="url(#pdFurB)"/>
+    <ellipse cx="98" cy="84" rx="12" ry="11" fill="#4a4643" stroke="none" opacity=".6"/>
+    <ellipse cx="202" cy="84" rx="12" ry="11" fill="#4a4643" stroke="none" opacity=".6"/>
+  </g>
+
+  <!-- plush round giant panda head -->
+  <path d="M72 138 Q68 84 110 66 Q150 52 190 66 Q232 84 228 138 Q228 188 186 204 Q150 216 114 204 Q72 188 72 138 Z" fill="url(#pdFurW)" stroke="#2c2926" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- fluffy cheek fur tufts -->
+  <path d="M72 152 Q62 158 70 166 Q64 172 76 176" fill="none" stroke="#2c2926" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M228 152 Q238 158 230 166 Q236 172 224 176" fill="none" stroke="#2c2926" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- iconic black giant panda eye patches -->
+  <ellipse cx="118" cy="136" rx="24" ry="20" transform="rotate(-18 118 136)" fill="url(#pdFurB)"/>
+  <ellipse cx="182" cy="136" rx="24" ry="20" transform="rotate(18 182 136)" fill="url(#pdFurB)"/>
+
+  <!-- warm sparkling storybook eyes -->
+  <circle cx="122" cy="135" r="10.5" fill="#171513"/>
+  <circle cx="178" cy="135" r="10.5" fill="#171513"/>
+  <circle cx="122" cy="135" r="8.8" fill="#3a2a22"/>
+  <circle cx="178" cy="135" r="8.8" fill="#3a2a22"/>
+  <circle cx="122" cy="135" r="6" fill="#14110f"/>
+  <circle cx="178" cy="135" r="6" fill="#14110f"/>
+  <circle cx="125.5" cy="131" r="3.4" fill="#fffdf6"/>
+  <circle cx="181.5" cy="131" r="3.4" fill="#fffdf6"/>
+  <circle cx="119" cy="139" r="1.4" fill="#ffe6b2"/>
+  <circle cx="175" cy="139" r="1.4" fill="#ffe6b2"/>
+
+  <!-- soft rosy cheeks -->
+  <ellipse cx="94" cy="162" rx="11" ry="6.5" fill="#efa399" opacity=".56"/>
+  <ellipse cx="206" cy="162" rx="11" ry="6.5" fill="#efa399" opacity=".56"/>
+
+  <!-- cute velvety nose & happy gentle smile -->
+  <path d="M138 158 Q150 150 162 158 Q160 169 150 172 Q140 169 138 158 Z" fill="#232120"/>
+  <ellipse cx="146" cy="157" rx="4.2" ry="2.2" fill="#6b6866" opacity=".65"/>
+  <path d="M150 172 L150 180 M133 181 Q142 190 150 180 Q158 190 167 181" fill="none" stroke="#2b2623" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

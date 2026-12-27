@@ -350,7 +350,7 @@
       const dots = [0, 1, 2, 3].map(i => `<span class="fl-dot${i < FL.pin.length ? ' on' : ''}"></span>`).join('');
       return `<div class="fl-box">
         <div class="fl-greet">
-          <span class="fl-av" aria-hidden="true">${m.av || '🐘'}</span>
+          <span class="fl-av" aria-hidden="true">${typeof avImgHTML === 'function' ? avImgHTML(m.av || '🐘', 'av-fl', 'port') : (m.av || '🐘')}</span>
           <div>
             <p class="fl-tag">✓ Face recognized</p>
             <h3>Hi, ${String(m.name || 'Friend').replace(/[<>&"'`]/g, '')}!</h3>
@@ -539,7 +539,7 @@
     return `<div class="card fl-prof">
       <h3>📸 Face Login</h3>
       <p>${self
-        ? `<b>✅ Set up on this device</b> for ${self.av || '🙂'} ${String(self.name || '').replace(/[<>&"'`]/g, '')} with a 4-digit PIN.`
+        ? `<b>✅ Set up on this device</b> for ${typeof avImgHTML === 'function' ? avImgHTML(self.av || '🙂', 'av-inline', 'port') : (self.av || '🙂')} ${String(self.name || '').replace(/[<>&"'`]/g, '')} with a 4-digit PIN.`
         : 'Log in quickly with your face and a secret 4-digit PIN.'}</p>
       <p><small>🔒 Your face stays privately on this device. Nothing is uploaded, and your password is encrypted with your 4-digit PIN.</small></p>
       <div class="row" style="margin-top:12px">
