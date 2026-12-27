@@ -52,30 +52,52 @@ revoke all on function public.leaderboard(smallint) from public, anon;
 grant execute on function public.leaderboard(smallint) to authenticated;
 notify pgrst, 'reload schema';
 
--- ===== My Universe: let kids visit each other's houses (read-only) =====
--- Only the house data is shared. Nothing else from a profile is exposed.
+-- ===== My Universe: Cozy Main Street shared neighborhood (read-only) =====
+-- Every visible player has a house on the same street. Only house display data is exposed.
+drop function if exists public.list_homes();
 create or replace function public.list_homes()
-returns table (id uuid, nickname text, avatar text, grade smallint, title text, items int)
-language sql stable security definer set search_path = public as $$
-  select p.id, p.nickname, p.avatar, p.grade,
-         coalesce(p.progress->'home'->>'name','') as title,
-         coalesce(jsonb_array_length(p.progress->'home'->'placed'),0)::int as items
+returns table (
+  id uuid,
+  nickname text,
+  avatar text,
+  grade smallint,
+  xp int,
+  title text,
+  items int,
+  street jsonb,
+  is_me boolean
+)
+language sql stable security definer set search_path = '' as $$
+  select
+    p.id,
+    p.nickname,
+    p.avatar,
+    p.grade,
+    p.xp,
+    coalesce(p.progress->'home'->>'name', '') as title,
+    coalesce(jsonb_array_length(p.progress->'home'->'placed'), 0)::int as items,
+    coalesce(p.progress->'home'->'street', '{}'::jsonb) as street,
+    (p.id = (select auth.uid())) as is_me
   from public.profiles p
-  where p.id <> auth.uid()
-    and p.progress ? 'home'
-    and coalesce((p.progress->'home'->>'pub')::boolean, true)
-    and coalesce(jsonb_array_length(p.progress->'home'->'placed'),0) > 0
-  order by p.updated_at desc
-  limit 40;
+  where (select auth.uid()) is not null
+    and (p.id = (select auth.uid()) or coalesce((p.progress->'home'->>'pub')::boolean, true))
+  order by (p.id = (select auth.uid())) desc, p.xp desc, p.nickname asc
+  limit 100;
 $$;
 create or replace function public.get_home(p_id uuid)
 returns jsonb
-language sql stable security definer set search_path = public as $$
-  select jsonb_build_object('nickname', p.nickname, 'avatar', p.avatar, 'home', p.progress->'home')
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'nickname', p.nickname,
+    'avatar', p.avatar,
+    'grade', p.grade,
+    'xp', p.xp,
+    'home', coalesce(p.progress->'home', '{}'::jsonb)
+  )
   from public.profiles p
-  where p.id = p_id
-    and p.progress ? 'home'
-    and coalesce((p.progress->'home'->>'pub')::boolean, true);
+  where (select auth.uid()) is not null
+    and p.id = p_id
+    and (p.id = (select auth.uid()) or coalesce((p.progress->'home'->>'pub')::boolean, true));
 $$;
 revoke all on function public.list_homes() from public, anon;
 revoke all on function public.get_home(uuid) from public, anon;

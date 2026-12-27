@@ -1,0 +1,651 @@
+{
+  "version": 3,
+  "generator": "Nano Banana 3",
+  "style": "Warm hand-painted gouache and watercolor storybook illustration with soft dark-brown ink linework, warm candlelit amber interiors, and unified twilight atmosphere.",
+  "totalFiles": 30,
+  "totalBytes": 2298048,
+  "totalMB": 2.19,
+  "storefrontLayoutAnchors": {
+    "canvasWidth": 560,
+    "canvasHeight": 740,
+    "baselineY": 724,
+    "signboard": {
+      "x": 117,
+      "y": 402,
+      "width": 326,
+      "height": 46
+    },
+    "windowCameo": {
+      "cx": 220,
+      "cy": 598,
+      "radius": 44
+    },
+    "streetNumberPlaque": {
+      "x": 368,
+      "y": 523,
+      "width": 64,
+      "height": 22
+    },
+    "outsideWavingShopkeeper": {
+      "x": 400,
+      "y": 530,
+      "width": 164,
+      "height": 218,
+      "feetBaselineY": 741
+    },
+    "holidayProps": {
+      "christmasTree": {
+        "x": 20,
+        "y": 512,
+        "width": 148,
+        "height": 218
+      },
+      "menorahOutside": {
+        "x": 168,
+        "y": 572,
+        "width": 116,
+        "height": 116
+      },
+      "menorahWindow": {
+        "x": 236,
+        "y": 604,
+        "width": 84,
+        "height": 84
+      },
+      "wreath": {
+        "x": 368,
+        "y": 564,
+        "width": 60,
+        "height": 60
+      }
+    }
+  },
+  "assets": [
+    {
+      "file": "bg-holiday.webp",
+      "category": "backdrop",
+      "key": "holiday",
+      "width": 1600,
+      "height": 900,
+      "alpha": false,
+      "bytes": 248992
+    },
+    {
+      "file": "bg-rainy.webp",
+      "category": "backdrop",
+      "key": "rainy",
+      "width": 1600,
+      "height": 900,
+      "alpha": false,
+      "bytes": 252552
+    },
+    {
+      "file": "bg-autumn.webp",
+      "category": "backdrop",
+      "key": "autumn",
+      "width": 1600,
+      "height": 900,
+      "alpha": false,
+      "bytes": 249114
+    },
+    {
+      "file": "bg-spring.webp",
+      "category": "backdrop",
+      "key": "spring",
+      "width": 1600,
+      "height": 900,
+      "alpha": false,
+      "bytes": 250290
+    },
+    {
+      "file": "shop-bookshop.webp",
+      "category": "storefront",
+      "key": "bookshop",
+      "width": 560,
+      "height": 740,
+      "alpha": true,
+      "bytes": 104008
+    },
+    {
+      "file": "shop-bakery.webp",
+      "category": "storefront",
+      "key": "bakery",
+      "width": 560,
+      "height": 740,
+      "alpha": true,
+      "bytes": 102924
+    },
+    {
+      "file": "shop-records.webp",
+      "category": "storefront",
+      "key": "records",
+      "width": 560,
+      "height": 740,
+      "alpha": true,
+      "bytes": 97972
+    },
+    {
+      "file": "shop-catcafe.webp",
+      "category": "storefront",
+      "key": "catcafe",
+      "width": 560,
+      "height": 740,
+      "alpha": true,
+      "bytes": 99398
+    },
+    {
+      "file": "shop-ramen.webp",
+      "category": "storefront",
+      "key": "ramen",
+      "width": 560,
+      "height": 740,
+      "alpha": true,
+      "bytes": 108820
+    },
+    {
+      "file": "shop-florist.webp",
+      "category": "storefront",
+      "key": "florist",
+      "width": 560,
+      "height": 740,
+      "alpha": true,
+      "bytes": 116374
+    },
+    {
+      "file": "shop-cafe.webp",
+      "category": "storefront",
+      "key": "cafe",
+      "width": 560,
+      "height": 740,
+      "alpha": true,
+      "bytes": 102694
+    },
+    {
+      "file": "shop-toymaker.webp",
+      "category": "storefront",
+      "key": "toymaker",
+      "width": 560,
+      "height": 740,
+      "alpha": true,
+      "bytes": 110152
+    },
+    {
+      "file": "char-tabby.webp",
+      "category": "portrait",
+      "key": "tabby",
+      "width": 256,
+      "height": 256,
+      "alpha": false,
+      "bytes": 20564
+    },
+    {
+      "file": "char-corgi.webp",
+      "category": "portrait",
+      "key": "corgi",
+      "width": 256,
+      "height": 256,
+      "alpha": false,
+      "bytes": 21252
+    },
+    {
+      "file": "char-owl.webp",
+      "category": "portrait",
+      "key": "owl",
+      "width": 256,
+      "height": 256,
+      "alpha": false,
+      "bytes": 21262
+    },
+    {
+      "file": "char-fox.webp",
+      "category": "portrait",
+      "key": "fox",
+      "width": 256,
+      "height": 256,
+      "alpha": false,
+      "bytes": 21196
+    },
+    {
+      "file": "char-panda.webp",
+      "category": "portrait",
+      "key": "panda",
+      "width": 256,
+      "height": 256,
+      "alpha": false,
+      "bytes": 20466
+    },
+    {
+      "file": "shopkeeper-owl.webp",
+      "category": "shopkeeper-waving",
+      "key": "owl",
+      "width": 300,
+      "height": 400,
+      "alpha": true,
+      "bytes": 36876
+    },
+    {
+      "file": "shopkeeper-corgi.webp",
+      "category": "shopkeeper-waving",
+      "key": "corgi",
+      "width": 300,
+      "height": 400,
+      "alpha": true,
+      "bytes": 30386
+    },
+    {
+      "file": "shopkeeper-tabby.webp",
+      "category": "shopkeeper-waving",
+      "key": "tabby",
+      "width": 300,
+      "height": 400,
+      "alpha": true,
+      "bytes": 36718
+    },
+    {
+      "file": "shopkeeper-fox.webp",
+      "category": "shopkeeper-waving",
+      "key": "fox",
+      "width": 300,
+      "height": 400,
+      "alpha": true,
+      "bytes": 33338
+    },
+    {
+      "file": "shopkeeper-panda.webp",
+      "category": "shopkeeper-waving",
+      "key": "panda",
+      "width": 300,
+      "height": 400,
+      "alpha": true,
+      "bytes": 36822
+    },
+    {
+      "file": "char-bunny.webp",
+      "category": "portrait",
+      "key": "bunny",
+      "width": 256,
+      "height": 256,
+      "alpha": false,
+      "bytes": 28150
+    },
+    {
+      "file": "shopkeeper-bunny.webp",
+      "category": "shopkeeper-waving",
+      "key": "bunny",
+      "width": 300,
+      "height": 400,
+      "alpha": true,
+      "bytes": 36100
+    },
+    {
+      "file": "prop-tree.webp",
+      "category": "holiday-prop",
+      "key": "christmas_tree",
+      "width": 240,
+      "height": 330,
+      "alpha": true,
+      "bytes": 25236
+    },
+    {
+      "file": "prop-menorah.webp",
+      "category": "holiday-prop",
+      "key": "menorah",
+      "width": 220,
+      "height": 250,
+      "alpha": true,
+      "bytes": 24318
+    },
+    {
+      "file": "prop-wreath.webp",
+      "category": "holiday-prop",
+      "key": "wreath",
+      "width": 200,
+      "height": 200,
+      "alpha": true,
+      "bytes": 23806
+    },
+    {
+      "file": "acc-santa-hat.webp",
+      "category": "character-accessory",
+      "key": "santa_hat",
+      "width": 220,
+      "height": 160,
+      "alpha": true,
+      "bytes": 10468
+    },
+    {
+      "file": "acc-hanukkah-scarf.webp",
+      "category": "character-accessory",
+      "key": "hanukkah_scarf",
+      "width": 220,
+      "height": 220,
+      "alpha": true,
+      "bytes": 16344
+    },
+    {
+      "file": "acc-antlers.webp",
+      "category": "character-accessory",
+      "key": "reindeer_antlers",
+      "width": 220,
+      "height": 160,
+      "alpha": true,
+      "bytes": 11456
+    }
+  ],
+  "perShopSignAnchors": {
+    "bookshop": {
+      "x": 117,
+      "y": 402,
+      "width": 326,
+      "height": 46
+    },
+    "bakery": {
+      "x": 117,
+      "y": 402,
+      "width": 326,
+      "height": 46
+    },
+    "cafe": {
+      "x": 117,
+      "y": 402,
+      "width": 326,
+      "height": 46
+    },
+    "catcafe": {
+      "x": 117,
+      "y": 402,
+      "width": 326,
+      "height": 46
+    },
+    "florist": {
+      "x": 117,
+      "y": 402,
+      "width": 326,
+      "height": 46
+    },
+    "records": {
+      "x": 117,
+      "y": 402,
+      "width": 325,
+      "height": 46
+    },
+    "ramen": {
+      "x": 117,
+      "y": 402,
+      "width": 325,
+      "height": 46
+    },
+    "toymaker": {
+      "x": 117,
+      "y": 402,
+      "width": 325,
+      "height": 46
+    }
+  },
+  "shopkeeperAccessoryAnchors": {
+    "owl": {
+      "waving": {
+        "santa_hat": {
+          "x": 117,
+          "y": -2,
+          "width": 122,
+          "height": 89
+        },
+        "hanukkah_scarf": {
+          "x": 94,
+          "y": 130,
+          "width": 148,
+          "height": 134
+        },
+        "reindeer_antlers": {
+          "x": 107,
+          "y": -18,
+          "width": 118,
+          "height": 86
+        }
+      },
+      "portrait": {
+        "santa_hat": {
+          "x": 74,
+          "y": 20,
+          "width": 136,
+          "height": 99
+        },
+        "hanukkah_scarf": {
+          "x": 48,
+          "y": 154,
+          "width": 164,
+          "height": 128
+        },
+        "reindeer_antlers": {
+          "x": 64,
+          "y": 6,
+          "width": 128,
+          "height": 93
+        }
+      }
+    },
+    "corgi": {
+      "waving": {
+        "santa_hat": {
+          "x": 122,
+          "y": 11,
+          "width": 114,
+          "height": 83
+        },
+        "hanukkah_scarf": {
+          "x": 94,
+          "y": 156,
+          "width": 128,
+          "height": 114
+        },
+        "reindeer_antlers": {
+          "x": 107,
+          "y": -4,
+          "width": 118,
+          "height": 86
+        }
+      },
+      "portrait": {
+        "santa_hat": {
+          "x": 76,
+          "y": 22,
+          "width": 132,
+          "height": 96
+        },
+        "hanukkah_scarf": {
+          "x": 48,
+          "y": 160,
+          "width": 164,
+          "height": 128
+        },
+        "reindeer_antlers": {
+          "x": 64,
+          "y": 10,
+          "width": 128,
+          "height": 93
+        }
+      }
+    },
+    "tabby": {
+      "waving": {
+        "santa_hat": {
+          "x": 116,
+          "y": 12,
+          "width": 114,
+          "height": 83
+        },
+        "hanukkah_scarf": {
+          "x": 92,
+          "y": 134,
+          "width": 156,
+          "height": 140
+        },
+        "reindeer_antlers": {
+          "x": 101,
+          "y": -4,
+          "width": 118,
+          "height": 86
+        }
+      },
+      "portrait": {
+        "santa_hat": {
+          "x": 74,
+          "y": 24,
+          "width": 134,
+          "height": 97
+        },
+        "hanukkah_scarf": {
+          "x": 48,
+          "y": 156,
+          "width": 164,
+          "height": 128
+        },
+        "reindeer_antlers": {
+          "x": 62,
+          "y": 14,
+          "width": 128,
+          "height": 93
+        }
+      }
+    },
+    "fox": {
+      "waving": {
+        "santa_hat": {
+          "x": 111,
+          "y": 16,
+          "width": 110,
+          "height": 80
+        },
+        "hanukkah_scarf": {
+          "x": 84,
+          "y": 138,
+          "width": 140,
+          "height": 128
+        },
+        "reindeer_antlers": {
+          "x": 96,
+          "y": 2,
+          "width": 116,
+          "height": 84
+        }
+      },
+      "portrait": {
+        "santa_hat": {
+          "x": 74,
+          "y": 21,
+          "width": 138,
+          "height": 100
+        },
+        "hanukkah_scarf": {
+          "x": 50,
+          "y": 160,
+          "width": 162,
+          "height": 126
+        },
+        "reindeer_antlers": {
+          "x": 64,
+          "y": 6,
+          "width": 128,
+          "height": 93
+        }
+      }
+    },
+    "panda": {
+      "waving": {
+        "santa_hat": {
+          "x": 113,
+          "y": 10,
+          "width": 116,
+          "height": 84
+        },
+        "hanukkah_scarf": {
+          "x": 76,
+          "y": 134,
+          "width": 158,
+          "height": 138
+        },
+        "reindeer_antlers": {
+          "x": 99,
+          "y": -10,
+          "width": 118,
+          "height": 86
+        }
+      },
+      "portrait": {
+        "santa_hat": {
+          "x": 74,
+          "y": 18,
+          "width": 136,
+          "height": 99
+        },
+        "hanukkah_scarf": {
+          "x": 52,
+          "y": 158,
+          "width": 154,
+          "height": 120
+        },
+        "reindeer_antlers": {
+          "x": 64,
+          "y": 8,
+          "width": 128,
+          "height": 93
+        }
+      }
+    },
+    "bunny": {
+      "waving": {
+        "santa_hat": {
+          "x": 120,
+          "y": 4,
+          "width": 114,
+          "height": 83
+        },
+        "hanukkah_scarf": {
+          "x": 88,
+          "y": 130,
+          "width": 142,
+          "height": 124
+        },
+        "reindeer_antlers": {
+          "x": 108,
+          "y": -16,
+          "width": 116,
+          "height": 84
+        }
+      },
+      "portrait": {
+        "santa_hat": {
+          "x": 79,
+          "y": 32,
+          "width": 126,
+          "height": 92
+        },
+        "hanukkah_scarf": {
+          "x": 50,
+          "y": 162,
+          "width": 158,
+          "height": 122
+        },
+        "reindeer_antlers": {
+          "x": 66,
+          "y": 18,
+          "width": 124,
+          "height": 90
+        }
+      }
+    }
+  },
+  "shopkeeperAccessoryCoordinateSpace": {
+    "waving": {
+      "width": 300,
+      "height": 400
+    },
+    "portrait": {
+      "width": 256,
+      "height": 256
+    },
+    "origin": "top-left",
+    "note": "Coordinates are top-left x/y/width/height in each sprite's native pixel canvas (convert to percentages as x/300, y/400 for waving or x/256, y/256 for portrait). Keep overflow visible on the sprite container so negative y extends cleanly above the top edge; do not re-center acc-santa-hat.webp's bounding box (its pom-pom extends right of center)."
+  }
+}
