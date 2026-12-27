@@ -1774,9 +1774,9 @@ async function grown(){if(!await pinGate()){back();return}const sy=+localStorage
  <label class="sw"><input type="checkbox" role="switch" ${HM().pub?'checked':''} onchange="uPub(this.checked)"> Let friends visit this player's house</label></div>
  <div class="card"><h3>Privacy</h3><p>Nickname, buddy, grade and scores are stored in your Supabase project and protected by login. Use a nickname instead of a full name. If a child is under 13, a parent should create the account.</p></div>`}
 /* ---------- side navigation, home, pause/resume, moss garden, leaderboard ---------- */
-const SIDE=[['Play',[['home','🏠','Home'],['chess','♟️','Grand Chess'],['sudoku','🧩','Sudoku']]],
- ['Learn',[['learn','📚','My skills'],['lab','🔬','Science Lab'],['scientists','🔭','Meet Scientists']]],
- ['Explore',[['universe','🏡','My Universe']]],
+const SIDE=[['Play and Earn',[['home','🏠','Home'],['chess','♟️','Grand Chess'],['sudoku','🧩','Sudoku']]],
+ ['Learn and Earn',[['learn','📚','My skills'],['lab','🔬','Science Lab'],['scientists','🔭','Meet Scientists']]],
+ ['Explore and Spend',[['universe','🏡','My Universe']]],
  ['My space',[['bank','🏦','My Bank'],['progress','📈','My progress'],['rewards','🏅','Badges & quests'],['board','🏆','Leaderboard'],['invite','💌','Invite friends'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
 function renderSide(){const sd=$('side'),act=TAB[CUR]||'home',lv=Math.floor((S.xp||0)/100)+1,uLock=!quizGateDone(),had=document.activeElement&&sd.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.r:null;
  sd.innerHTML=`<div class="side-head"><div class="side-brand"><span aria-hidden="true">🐸</span> LearnQuest</div><button class="iconbtn side-x" onclick="closeSide()" aria-label="Close menu">✕</button></div>
