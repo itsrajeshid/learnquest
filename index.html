@@ -1439,7 +1439,7 @@ function finish(){G.active=false;S.paused=null;const n=G.queue.length,pct=G.righ
  ${got.length?`<p>🏅 New badge: ${got.map(b=>b.ic+' '+b.t).join(', ')}</p>`:''}</div>
  ${strong.length?`<div class="card"><h3>💪 Your superpowers</h3><p>${strong.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:''}
  ${weak.length?`<div class="card"><h3>🌱 Let's grow these next</h3><p>${weak.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:'<div class="card"><h3>🌟 Wow, no weak spots right now!</h3></div>'}
- <div class="row center"><button class="btn" onclick="start('practice')">Play again</button><button class="btn alt" onclick="nav('learn')">My skills</button><button class="btn teal" onclick="nav('progress')">📈 Progress</button><button class="btn ghost" onclick="nav('home')">Home</button></div>`}
+ <div class="row center"><button class="btn" onclick="start('practice')">Play again</button><button class="btn alt" onclick="nav('learn')">My skills</button><button class="btn teal" onclick="nav('bank')">🏦 My Bank</button><button class="btn ghost" onclick="nav('home')">Home</button></div>`}
 
 /* ---------- screens ---------- */
 /* ---------- onboarding + home ---------- */
@@ -1468,7 +1468,6 @@ function fun(){app.innerHTML=`<h2>🎲 Fun Zone</h2><div class="sg">
 <button class="scard" onclick="nav('sudoku')"><span class="big">🧩</span><b>Sudoku</b><small>Puzzles with numbers or pictures</small></button>
 <button class="scard" onclick="nav('chess')"><span class="big">♟️</span><b>Grand Chess</b><small>Play &amp; get move-by-move coaching</small></button>
 <button class="scard" onclick="nav('scientists')"><span class="big">🔭</span><b>Meet Scientists</b><small>${SCN.filter(x=>rd()[x.n]).length} of ${SCN.length} read</small></button>
-<button class="scard" onclick="nav('rewards')"><span class="big">🏅</span><b>Badges & Quests</b><small>${Object.keys(S.badges||{}).length} badges · 🪙 ${S.coins||0}</small></button>
 <button class="scard" onclick="nav('bank')"><span class="big">🏦</span><b>My Bank</b><small>Coins, spending &amp; savings goal</small></button>
 </div>`}
 function learn(){skills();app.querySelector('h2').textContent='📚 Learn';app.insertAdjacentHTML('afterbegin','<div class="row center"><button class="btn" onclick="start(\'practice\')">▶ Mission for me</button><button class="btn teal" onclick="start(\'place\')">🗺️ Explorer Quest</button></div>')}
@@ -1740,8 +1739,8 @@ function frogSfx(ev){
 }
 
 const U_ROUTES=/^(universe|uwalk|uedit|ushop|uvisit|uview)$/;
-const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),chess:()=>chess(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>home(),bank:()=>myBank(),rewards:()=>rewards(),board:()=>board(),invite:()=>inviteFriends(),universe:()=>universe(),uwalk:()=>uWalk(),uedit:()=>uEdit(),ushop:c=>uShop(c),uvisit:()=>uVisit(),uview:id=>uView(id)};
-const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',lab:'lab',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',chess:'chess',bank:'bank',rewards:'rewards',board:'board',invite:'invite',progress:'progress',report:'progress',me:'me',setup:'me',grown:'grown',universe:'universe',uwalk:'universe',uedit:'universe',ushop:'universe',uvisit:'universe',uview:'universe'};
+const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>home(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),chess:()=>chess(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>home(),bank:()=>myBank(),rewards:()=>home(),board:()=>board(),invite:()=>inviteFriends(),universe:()=>universe(),uwalk:()=>uWalk(),uedit:()=>uEdit(),ushop:c=>uShop(c),uvisit:()=>uVisit(),uview:id=>uView(id)};
+const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',lab:'lab',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',chess:'chess',bank:'bank',board:'board',invite:'invite',report:'grown',me:'me',setup:'me',grown:'grown',universe:'universe',uwalk:'universe',uedit:'universe',ushop:'universe',uvisit:'universe',uview:'universe'};
 function nav(n,...a){const d=(history.state?.d||0)+1;history.pushState({n,a,d},'','#'+n+(a.length?'/'+a.join('/'):''));draw({n,a})}
 function draw(s){if(typeof faceStopCam==='function')faceStopCam();if(G&&G.active&&G.queue&&G.i<G.queue.length){savePaused();toast('Game paused. Resume it from Home.')}if(typeof vStop==='function'&&!/^(universe|uwalk|uedit|ushop|uview)$/.test(s.n))vStop();if(typeof uStop==='function'&&!/^(uwalk|uedit|uview)$/.test(s.n))uStop();CUR=s.n;if(U_ROUTES.test(s.n)&&!quizGateDone()){uLockedScreen();return}(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
 function back(){history.state&&history.state.d>0?history.back():nav('home')}
@@ -1774,14 +1773,14 @@ async function grown(){if(!await pinGate()){back();return}const sy=+localStorage
  <label class="sw"><input type="checkbox" role="switch" ${HM().pub?'checked':''} onchange="uPub(this.checked)"> Let friends visit this player's house</label></div>
  <div class="card"><h3>Privacy</h3><p>Nickname, buddy, grade and scores are stored in your Supabase project and protected by login. Use a nickname instead of a full name. If a child is under 13, a parent should create the account.</p></div>`}
 /* ---------- side navigation, home, pause/resume, moss garden, leaderboard ---------- */
-const SIDE=[['Play',[['home','🏠','Home'],['chess','♟️','Grand Chess'],['sudoku','🧩','Sudoku']]],
- ['Learn',[['learn','📚','My skills'],['lab','🔬','Science Lab'],['scientists','🔭','Meet Scientists']]],
- ['Explore',[['universe','🏡','My Universe']]],
- ['My space',[['bank','🏦','My Bank'],['progress','📈','My progress'],['rewards','🏅','Badges & quests'],['board','🏆','Leaderboard'],['invite','💌','Invite friends'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
+const SIDE=[['Play and Earn',[['home','🏠','Home'],['chess','♟️','Grand Chess'],['sudoku','🧩','Sudoku']]],
+ ['Learn and Earn',[['learn','📚','My skills'],['lab','🔬','Science Lab'],['scientists','🔭','Meet Scientists']]],
+ ['Explore and Spend',[['universe','🏡','My Universe']]],
+ ['My space',[['board','🏆','Leaderboard'],['bank','🏦','My Bank'],['invite','💌','Invite friends'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
 function renderSide(){const sd=$('side'),act=TAB[CUR]||'home',lv=Math.floor((S.xp||0)/100)+1,uLock=!quizGateDone(),had=document.activeElement&&sd.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.r:null;
  sd.innerHTML=`<div class="side-head"><div class="side-brand"><span aria-hidden="true">🐸</span> LearnQuest</div><button class="iconbtn side-x" onclick="closeSide()" aria-label="Close menu">✕</button></div>
  <div class="side-me"><span class="sav" aria-hidden="true">${avImgHTML(S.av,'av-side','port')}</span><div><b>${S.name}</b><br><small>${gname(S.grade)} · Level ${lv}</small></div></div>
- <nav aria-label="Main menu">${SIDE.map(g=>`<p class="side-h">${g[0]}</p>${g[1].map(i=>`<button class="side-i" data-r="${i[0]}"${i[0]==act?' aria-current="page"':''}><span aria-hidden="true">${i[1]}</span>${i[2]}${i[0]=='rewards'?`<em>${Object.keys(S.badges||{}).length}</em>`:''}${i[0]=='universe'&&uLock?`<span class="side-lock" title="Play 1 quiz to unlock" aria-label="Locked until 1 quiz is played">🔒</span>`:''}</button>`).join('')}`).join('')}</nav>
+ <nav aria-label="Main menu">${SIDE.map(g=>`<p class="side-h">${g[0]}</p>${g[1].map(i=>`<button class="side-i" data-r="${i[0]}"${i[0]==act?' aria-current="page"':''}><span aria-hidden="true">${i[1]}</span>${i[2]}${i[0]=='universe'&&uLock?`<span class="side-lock" title="Play 1 quiz to unlock" aria-label="Locked until 1 quiz is played">🔒</span>`:''}</button>`).join('')}`).join('')}</nav>
  <button class="side-i side-out" onclick="logout()"><span aria-hidden="true">🚪</span>Log out</button>`;
  if(had){const b=sd.querySelector(`[data-r="${had}"]`);if(b)b.focus()}}
 function openSide(){$('side').classList.add('open');$('scrim').hidden=false;const h=$('hb');if(h)h.setAttribute('aria-expanded','true');const f=$('side').querySelector('.side-i');if(f)f.focus()}
@@ -1813,10 +1812,10 @@ function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)retur
  <div class="two"><section class="card" aria-labelledby="sh"><h3 id="sh">💪 My strengths</h3>${strong.length?`<div class="tagrow">${strong.map(k=>`<span class="tag strong">${T[k].e} ${T[k].n}</span>`).join('')}</div>`:'<p><small>Play a few missions and your strengths will show up here.</small></p>'}</section>
  <section class="card" aria-labelledby="wh"><h3 id="wh">🌱 Let's improve</h3>${weak.length?weak.slice(0,4).map(k=>`<div class="row between" style="margin:6px 0"><span class="tag weak">${T[k].e} ${T[k].n}</span><button class="iconbtn" onclick="start('practice','${k}')">Practice</button></div>`).join(''):'<p><small>No weak spots right now. Great work!</small></p>'}</section></div>
  <section class="card goal" aria-label="Daily goal"><div class="ring" style="--p:${Math.min(100,n*10)}" role="img" aria-label="${n} of 10 questions today"><b>${Math.min(n,10)}/10</b></div><div style="flex:1"><b>Today's goal</b><br><small>${n>=10?'🎉 Goal reached!':'Answer 10 questions'}</small>
-  ${getDaily().quests.slice(0,2).map(q=>`<div class="mini-q ${q.have>=q.need?'done':''}">${q.have>=q.need?'✅':'🎯'} ${q.t} <small>${Math.min(q.have,q.need)}/${q.need}</small></div>`).join('')}</div><button class="iconbtn" onclick="nav('rewards')">Quests</button></section>
+  ${getDaily().quests.slice(0,2).map(q=>`<div class="mini-q ${q.have>=q.need?'done':''}">${q.have>=q.need?'✅':'🎯'} ${q.t} <small>${Math.min(q.have,q.need)}/${q.need}</small></div>`).join('')}</div></section>
  <section class="card" aria-labelledby="uh"><div class="row between"><h3 id="uh">${uOpen?'🏡':'🔒'} My Universe</h3>${uOpen?`<button class="iconbtn" onclick="nav('universe')">Open</button>`:`<button class="iconbtn" onclick="start('${S.placed?'practice':'place'}')">Play 1 quiz to unlock</button>`}</div><p><small>${uOpen?`Unlocked for this login! Visit Cozy Main Street and decorate your house. You have 🪙 ${fmt(S.coins||0)}.`:`Complete <b>1 quiz mission</b> this login to unlock My Universe (0/1 done · resets each login). You have 🪙 ${fmt(S.coins||0)}.`}</small></p></section>
  <section class="card inv-home-card" aria-labelledby="invh"><div><h3 id="invh">💌 Invite friends</h3><p><small>Send an email invite so your friends can join Cozy Main Street, learn, and play together!</small></p></div><button class="btn alt" onclick="nav('invite')">Invite a friend</button></section>
- <section class="card" aria-labelledby="bh"><div class="row between"><h3 id="bh">🏅 My badges</h3><button class="iconbtn" onclick="nav('rewards')">View all</button></div>${got.length?`<div class="tagrow">${got.slice(0,8).map(b=>`<span class="bdg" title="${b.t}"><span aria-hidden="true">${b.ic}</span> ${b.t}</span>`).join('')}</div>`:'<p><small>Answer 10 questions to earn your first badge.</small></p>'}</section>`}
+ <section class="card" aria-labelledby="bh"><h3 id="bh">🏅 My badges</h3>${got.length?`<div class="tagrow">${got.slice(0,8).map(b=>`<span class="bdg" title="${b.t}"><span aria-hidden="true">${b.ic}</span> ${b.t}</span>`).join('')}</div>`:'<p><small>Answer 10 questions to earn your first badge.</small></p>'}</section>`}
 /* ----- moss sprite rainy bamboo garden ----- */
 const MOSS_BG_SVG='<svg class="moss-bg" viewBox="0 0 640 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
  +'<defs>'
