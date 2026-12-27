@@ -208,29 +208,34 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);co
 .bal{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.crate{background:#c9975b;border:2px solid #7a5428;border-radius:6px;padding:6px 14px;font-weight:700;color:#141413}.wt{background:var(--blue);border:2px solid #141413;border-radius:8px;padding:4px 12px;font-weight:700;color:#141413}.big2{font-size:1.5rem}.fulc{font-size:1.8rem}
 .sqgrid{display:grid;grid-template-columns:repeat(var(--k),44px);gap:0;border:3px solid #7a5428}.sqgrid i{display:block;width:44px;height:44px;border:2px solid #c9975b;background:var(--card)}
 .pvt{border-collapse:collapse;margin:6px auto}.pvt th,.pvt td{border:1px solid var(--line);padding:4px 10px;text-align:center}.pvt td{font-size:1.4rem}
-@media(prefers-reduced-motion:reduce){*,.pond::before,.spot.pad,.frog-svg,.pupil{animation:none!important;transition:none!important}}
-html.rm .pond::before,html.rm .spot.pad,html.rm .frog-svg,html.rm .pupil{animation:none}
-/* frog pond */
-.pond{--fw:42px;margin:12px 0 6px;padding:12px 10px 10px;border-radius:20px;position:relative;overflow:hidden;background:linear-gradient(180deg,#9bdcf0 0%,#58b2d2 55%,#2f89b0 100%);border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 -14px 24px rgba(10,60,90,.25)}
-.pond::before{content:"";position:absolute;inset:-10% -10%;background:radial-gradient(ellipse 70px 8px at 18% 30%,rgba(255,255,255,.4),transparent 70%),radial-gradient(ellipse 100px 10px at 62% 62%,rgba(255,255,255,.3),transparent 70%),radial-gradient(ellipse 80px 8px at 86% 24%,rgba(255,255,255,.34),transparent 70%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
-@keyframes drift{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
-.pond-label{position:relative;text-align:center;font-size:.8rem;font-weight:700;color:#06384a;margin-bottom:4px}
-.pads{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:3px;min-height:76px}
-.spot{position:relative;flex:1;min-width:0;height:76px;display:flex;align-items:flex-end;justify-content:center}.spot.shore{flex:0 0 46px}
-.grass{font-size:1.6rem;line-height:1;margin-bottom:6px}
-.spot.pad{animation:padBob 4.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.55s)}@keyframes padBob{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
-.leaf{position:relative;width:min(100%,48px);height:24px;margin-bottom:4px;border-radius:50%;background:radial-gradient(ellipse at 38% 32%,#a6e68a,#43a047 72%);border:1px solid #2e7d32;box-shadow:0 3px 0 #2b6e30,0 7px 8px rgba(0,40,60,.28)}
-.leaf::after{content:"";position:absolute;inset:3px 10px 9px;border-radius:50%;background:radial-gradient(ellipse at 40% 30%,rgba(255,255,255,.45),transparent 65%)}
-.pad.done .leaf{background:radial-gradient(ellipse at 38% 32%,#c4f0a8,#5bb85f 72%)}
-.pad.done .leaf::before{content:"";position:absolute;left:50%;top:-8px;width:12px;height:12px;margin-left:-6px;border-radius:50% 50% 50% 50%/70% 70% 40% 40%;background:radial-gradient(circle at 50% 70%,#ffe0ec,#ff7fae);box-shadow:-6px 3px 0 -2px #ff9ec0,6px 3px 0 -2px #ff9ec0;z-index:1}
-.pad.goal .leaf{background:radial-gradient(ellipse at 38% 32%,#fff0a0,#d4a017 72%);border-color:#a67c00;box-shadow:0 3px 0 #8a6a00,0 7px 8px rgba(0,40,60,.28)}
-.leaf .flag{position:absolute;top:-24px;right:2px;font-size:1.1rem;font-weight:400}
-.frog{position:absolute;left:50%;bottom:16px;width:var(--fw);margin-left:calc(var(--fw)/-2);z-index:3;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,30,40,.3))}
-.spot.shore .frog{bottom:6px}
-.frog-svg{display:block;width:100%;height:auto;transform-origin:50% 100%;animation:breathe2 3.2s ease-in-out infinite}@keyframes breathe2{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
-.pupil{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-.ripple{position:absolute;bottom:2px;left:50%;width:22px;height:8px;margin-left:-11px;border-radius:50%;border:2px solid rgba(255,255,255,.85);animation:ripple 1s ease-out forwards;pointer-events:none}@keyframes ripple{to{transform:scale(3.4,2.4);opacity:0}}
-.frog-msg{position:relative;text-align:center;font-size:.85rem;font-weight:600;color:#06384a;margin-top:2px;min-height:1.2em}
+@media(prefers-reduced-motion:reduce){*,.pond::before,.moss-rain,.lantern-glow,.spot.pad,.frog-svg,.pupil{animation:none!important;transition:none!important}}
+html.rm .pond::before,html.rm .moss-rain,html.rm .lantern-glow,html.rm .spot.pad,html.rm .frog-svg,html.rm .pupil{animation:none}
+/* moss sprite rainy bamboo garden */
+.pond{--fw:52px;margin:12px 0 6px;padding:12px 12px 10px;border-radius:20px;position:relative;overflow:hidden;background:radial-gradient(ellipse 180px 140px at 8% 58%,rgba(255,204,112,.34),transparent 68%),radial-gradient(ellipse 210px 150px at 93% 56%,rgba(255,204,112,.42),transparent 70%),linear-gradient(180deg,#2b493c 0%,#3a614e 48%,#2b4c42 74%,#1d3633 100%);border:1.5px solid rgba(255,232,175,.28);box-shadow:inset 0 18px 28px rgba(15,32,26,.34),inset 0 -16px 26px rgba(10,26,28,.45),0 6px 18px rgba(18,36,28,.16)}
+.pond::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 90px 10px at 20% 82%,rgba(255,235,190,.16),transparent 70%),radial-gradient(ellipse 110px 11px at 56% 86%,rgba(190,235,215,.15),transparent 70%),radial-gradient(ellipse 95px 10px at 84% 83%,rgba(255,220,145,.22),transparent 70%);animation:drift 12s ease-in-out infinite alternate;pointer-events:none;z-index:1}
+@keyframes drift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.moss-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.moss-rain{position:absolute;inset:-24% -10% -10%;pointer-events:none;z-index:4;background-image:linear-gradient(106deg,transparent 48%,rgba(222,244,238,.44) 49.4%,rgba(222,244,238,.12) 50.6%,transparent 52%),linear-gradient(106deg,transparent 47%,rgba(255,238,195,.32) 48.6%,rgba(255,238,195,.08) 50%,transparent 52%),linear-gradient(106deg,transparent 48%,rgba(205,238,232,.36) 49.3%,transparent 51.2%);background-size:74px 68px,118px 92px,56px 58px;background-position:0 0,34px 18px,12px 42px;animation:mossRain 1.55s linear infinite;opacity:.85}
+@keyframes mossRain{from{transform:translate(0,-68px)}to{transform:translate(-19px,0)}}
+.lantern-glow{transform-box:fill-box;transform-origin:center;animation:lanternPulse 3.6s ease-in-out infinite alternate}
+@keyframes lanternPulse{from{opacity:.76;transform:scale(.96)}to{opacity:1;transform:scale(1.06)}}
+.pond-label{position:relative;z-index:5;text-align:center;font-size:.82rem;font-weight:700;color:#fbf3db;text-shadow:0 1px 4px rgba(8,22,18,.78);margin-bottom:2px;letter-spacing:.01em}
+.pads{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:5px;min-height:94px;padding:0 6px}
+.spot{position:relative;flex:1;min-width:0;height:94px;display:flex;align-items:flex-end;justify-content:center}.spot.shore{flex:0 0 50px}
+.grass{position:relative;font-size:1.35rem;line-height:1;margin-bottom:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.spot.pad{animation:stoneSettle 4.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.6s)}@keyframes stoneSettle{0%,100%{transform:translateY(0)}50%{transform:translateY(1px)}}
+.leaf{position:relative;width:min(100%,52px);height:21px;margin-bottom:6px;border-radius:46% 54% 48% 52% / 58% 52% 48% 42%;background:radial-gradient(ellipse at 36% 28%,#a9a497 0%,#78756a 56%,#4e5047 100%);border:1.5px solid #3c4638;box-shadow:inset 0 2px 3px rgba(255,244,210,.28),inset 0 -3px 0 rgba(52,82,46,.62),0 4px 0 #26382f,0 9px 12px rgba(6,18,16,.44)}
+.leaf::after{content:"";position:absolute;left:16%;right:20%;top:3px;height:6px;border-radius:50%;background:radial-gradient(ellipse at 42% 40%,rgba(235,248,242,.5),transparent 72%)}
+.pad.done .leaf{background:radial-gradient(ellipse at 38% 28%,#c3bca6 0%,#8d8a78 55%,#5b634b 100%);border-color:#68864c;box-shadow:inset 0 2px 4px rgba(255,226,150,.38),inset 0 -3px 0 rgba(76,120,58,.7),0 4px 0 #283f2c,0 9px 12px rgba(6,18,16,.44)}
+.pad.done .leaf::before{content:"";position:absolute;left:12%;top:-5px;width:9px;height:7px;border-radius:80% 20% 70% 30%;background:linear-gradient(135deg,#c9ef8b,#6aa847);box-shadow:7px 2px 0 -1px #ffe08a;z-index:1}
+.pad.goal .leaf{background:radial-gradient(ellipse at 42% 28%,#fae3a2 0%,#be9d62 56%,#6b6344 100%);border-color:#f2c96b;box-shadow:inset 0 2px 5px rgba(255,248,214,.65),inset 0 -3px 0 rgba(102,92,42,.6),0 4px 0 #3f3b24,0 0 16px rgba(255,204,102,.52)}
+.leaf .flag{position:absolute;top:-22px;right:-2px;font-size:1.05rem;font-weight:400;filter:drop-shadow(0 0 6px rgba(255,196,82,.85))}
+.frog{position:absolute;left:50%;bottom:18px;width:var(--fw);margin-left:calc(var(--fw)/-2);z-index:3;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(8,22,18,.48)) drop-shadow(0 0 8px rgba(255,214,126,.25))}
+.spot.shore .frog{bottom:10px}
+.frog-svg{display:block;width:100%;height:auto;transform-origin:50% 94%;animation:mossBounce 2.8s ease-in-out infinite}@keyframes mossBounce{0%,100%{transform:translateY(0) scale(1,1) rotate(-1deg)}50%{transform:translateY(-3px) scale(1.03,.97) rotate(1.5deg)}}
+.pupil{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.ripple{position:absolute;bottom:4px;left:50%;width:24px;height:8px;margin-left:-12px;border-radius:50%;border:2px solid rgba(255,232,175,.82);animation:ripple 1s ease-out forwards;pointer-events:none}@keyframes ripple{to{transform:scale(3.6,2.3);opacity:0}}
+.frog-msg{position:relative;z-index:5;text-align:center;font-size:.85rem;font-weight:600;color:#f6ebd0;text-shadow:0 1px 4px rgba(8,22,18,.82);margin-top:3px;min-height:1.2em}
 .clips{font-size:1.4rem;line-height:1.7;text-align:left}
 /* My Universe */
 .uhub{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}
@@ -522,6 +527,21 @@ html.rm .pond::before,html.rm .spot.pad,html.rm .frog-svg,html.rm .pupil{animati
 .cms-opt-row{display:flex;flex-wrap:wrap;gap:6px}
 .cms-pill-btn{font:inherit;font-size:.8rem;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 .cms-pill-btn.on{border-color:var(--acc);background:var(--acc);color:#141413}
+.cms-door-modal{max-width:680px;padding:18px}
+.cms-door-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:620px){.cms-door-grid{grid-template-columns:1fr}.cms-door-preview{max-height:290px}}
+.cms-door-preview{position:relative;border-radius:16px;overflow:hidden;border:2px solid rgba(90,62,40,.35);background-size:cover;background-position:bottom center;padding:22px 14px 10px;display:flex;align-items:flex-end;justify-content:center;min-height:310px;box-shadow:inset 0 0 24px rgba(10,12,18,.28)}
+.cms-door-lot{position:relative;z-index:3;width:210px;max-width:100%}
+.cms-door-info{min-width:0}
+.cms-door-info .eyebrow{padding-right:42px;line-height:1.35;margin-bottom:4px}
+.cms-theme-note{margin:6px 0 0;color:var(--mute)}
+.cms-uhouse-prev{width:240px;max-width:100%;margin:0 auto}
+.cms-host-note{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.cms-host-note img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #d7b157;flex:none}
+.cms-elev-pv{display:flex;align-items:center;justify-content:center;height:142px;background:var(--soft);border-radius:12px;padding:6px}
+.cms-elev-pv img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(20,16,12,.22))}
+.isowrap.is-exp{background:#0b0f17;border-color:rgba(245,217,138,.36);box-shadow:0 20px 44px rgba(8,10,18,.42)}
+.exp-svg{display:block;width:100%;height:auto}
 html.rm .cms-wave-img,html.rm .cms-cloud{animation:none!important}
 @media (prefers-reduced-motion:reduce){.cms-wave-img,.cms-cloud{animation:none}}
 </style>
@@ -1205,8 +1225,8 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   const pond=app.querySelector('.pond');
   if(pond){pond.outerHTML=frogPathHTML();frogHop()}
   let msg=delta>0?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':`<p class="big">${S.av} ${PR[R(0,PR.length-1)]}</p>`;
-  if(frogEv==='catch')msg+=`<p>🐸 <b>Catch-up hop!</b> Streak bonus — the frog jumped extra!</p>`;
-  else if(frogEv==='jump')msg+=`<p>🐸 Splash! The frog hopped forward.</p>`;
+  if(frogEv==='catch')msg+=`<p>🌿 <b>Catch-up hop!</b> Streak bonus — your moss sprite leaped extra!</p>`;
+  else if(frogEv==='jump')msg+=`<p>🌿 Plip! Your moss sprite hopped forward.</p>`;
   $('fb').innerHTML=msg;
   if(frogEv)frogSfx(frogEv); else beep(1);
   if(delta>0)beep(2);
@@ -1218,7 +1238,7 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   if(G.tries==0){delta=record(q.t,0);frogOnWrong();frogSfx('stay');const s=G.stat[q.t]=G.stat[q.t]||0;G.stat[q.t]++;save()}
   G.tries++;beep(0);
   const adapt=delta<0?'<p><small>We\'ll ease the next ones a bit so you can rebuild confidence.</small></p>':'';
-  const frogTip='<p>🐸 The frog waits on its leaf. Get the next ones right — a streak can help it catch up!</p>';
+  const frogTip='<p>🌿 Your moss sprite waits under its leaf umbrella. Get the next ones right — a streak helps it catch up!</p>';
   // refresh pond message
   const pond=app.querySelector('.pond');if(pond){G._frogAnim=false;pond.outerHTML=frogPathHTML();frogOops()}
   $('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}${adapt}${frogTip}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;
@@ -1236,7 +1256,7 @@ function finish(){G.active=false;S.paused=null;const n=G.queue.length,pct=G.righ
  const ks=AV(),strong=ks.filter(k=>status(k)=='strong'),weak=ks.filter(k=>status(k)=='weak');
  app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${G.mode=='place'?'Your Skill Map is ready!':'Mission complete!'}</h2>
  <p>${G.right} of ${n} right on the first try</p>
- ${frogWin?'<p class="big">🐸🏁 The frog reached the other shore! · +15 coins</p>':`<p>🐸 The frog made it to leaf <b>${G.frog||0}</b> of ${n}. ${(G.frogCatch||0)?`Catch-up hops: ${G.frogCatch}. `:''}Play again to help it finish!</p>`}
+ ${frogWin?'<p class="big">🌿🏮 Your moss sprite reached the lantern shore! · +15 coins</p>':`<p>🌿 Your moss sprite reached stepping stone <b>${G.frog||0}</b> of ${n}. ${(G.frogCatch||0)?`Catch-up hops: ${G.frogCatch}. `:''}Play again to help it cross the garden!</p>`}
  <p><small>Adaptive practice aims for about 70–85% success — the best zone for learning.</small></p>
  <p class="coin">🪙 +${coinsEarned} coins · Total ${S.coins}</p>
  ${got.length?`<p>🏅 New badge: ${got.map(b=>b.ic+' '+b.t).join(', ')}</p>`:''}</div>
@@ -1616,14 +1636,125 @@ function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)retur
   ${getDaily().quests.slice(0,2).map(q=>`<div class="mini-q ${q.have>=q.need?'done':''}">${q.have>=q.need?'✅':'🎯'} ${q.t} <small>${Math.min(q.have,q.need)}/${q.need}</small></div>`).join('')}</div><button class="iconbtn" onclick="nav('rewards')">Quests</button></section>
  <section class="card" aria-labelledby="uh"><div class="row between"><h3 id="uh">🏡 My Universe</h3><button class="iconbtn" onclick="nav('universe')">Open</button></div><p><small>Spend your coins on toys, furniture and paint for your own house. You have 🪙 ${fmt(S.coins||0)}.</small></p></section>
  <section class="card" aria-labelledby="bh"><div class="row between"><h3 id="bh">🏅 My badges</h3><button class="iconbtn" onclick="nav('rewards')">View all</button></div>${got.length?`<div class="tagrow">${got.slice(0,8).map(b=>`<span class="bdg" title="${b.t}"><span aria-hidden="true">${b.ic}</span> ${b.t}</span>`).join('')}</div>`:'<p><small>Answer 10 questions to earn your first badge.</small></p>'}</section>`}
-/* ----- frog pond ----- */
-const FROG_SVG='<svg class="frog-svg" viewBox="0 0 64 54" aria-hidden="true"><ellipse cx="32" cy="49" rx="20" ry="3.5" fill="rgba(0,0,0,.18)"/><ellipse cx="13" cy="44" rx="8" ry="4.5" fill="#43a047"/><ellipse cx="51" cy="44" rx="8" ry="4.5" fill="#43a047"/><ellipse cx="32" cy="33" rx="23" ry="15" fill="#66bb6a" stroke="#2e7d32" stroke-width="1.5"/><ellipse cx="32" cy="39" rx="14" ry="8" fill="#c5e8a5"/><circle cx="19" cy="17" r="9" fill="#66bb6a" stroke="#2e7d32" stroke-width="1.5"/><circle cx="45" cy="17" r="9" fill="#66bb6a" stroke="#2e7d32" stroke-width="1.5"/><circle cx="19" cy="16" r="6" fill="#fff"/><circle cx="45" cy="16" r="6" fill="#fff"/><circle class="pupil" cx="20" cy="17" r="3.2" fill="#1b2a1b"/><circle class="pupil" cx="44" cy="17" r="3.2" fill="#1b2a1b"/><circle cx="21" cy="15.5" r="1.1" fill="#fff"/><circle cx="45" cy="15.5" r="1.1" fill="#fff"/><circle cx="12" cy="31" r="3" fill="#ff8a9b" opacity=".55"/><circle cx="52" cy="31" r="3" fill="#ff8a9b" opacity=".55"/><path d="M24 31q8 7 16 0" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round"/></svg>';
+/* ----- moss sprite rainy bamboo garden ----- */
+const MOSS_BG_SVG='<svg class="moss-bg" viewBox="0 0 640 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+ +'<defs>'
+ +'<radialGradient id="msLanL" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe7a3" stop-opacity=".85"/><stop offset="45%" stop-color="#f7b552" stop-opacity=".28"/><stop offset="100%" stop-color="#f7b552" stop-opacity="0"/></radialGradient>'
+ +'<radialGradient id="msLanR" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff0bd" stop-opacity=".92"/><stop offset="42%" stop-color="#f8be5a" stop-opacity=".34"/><stop offset="100%" stop-color="#f8be5a" stop-opacity="0"/></radialGradient>'
+ +'<linearGradient id="msStream" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a4a42" stop-opacity=".1"/><stop offset="100%" stop-color="#142927" stop-opacity=".82"/></linearGradient>'
+ +'</defs>'
+ /* soft misty foliage hills */
+ +'<path d="M0 92 Q110 52 240 84 T490 78 Q580 62 640 82 L640 150 L0 150 Z" fill="#223e33" opacity=".55"/>'
+ +'<path d="M0 104 Q160 76 320 96 T640 90 L640 150 L0 150 Z" fill="#1e3830" opacity=".62"/>'
+ /* back bamboo stalks */
+ +'<g stroke="#29483b" stroke-linecap="round" opacity=".55">'
+ +'<path d="M84 0 L80 120" stroke-width="6"/><path d="M77 34 L88 33 M77 72 L87 71" stroke-width="1.6" stroke="#4f7b62"/>'
+ +'<path d="M168 0 L176 116" stroke-width="5"/><path d="M167 42 L177 41 M170 80 L179 79" stroke-width="1.4" stroke="#4c755e"/>'
+ +'<path d="M472 0 L466 116" stroke-width="5.5"/><path d="M466 36 L475 35 M463 74 L473 73" stroke-width="1.5" stroke="#4d7860"/>'
+ +'<path d="M548 0 L558 122" stroke-width="6.5"/><path d="M546 30 L558 29 M550 68 L561 67" stroke-width="1.6" stroke="#538166"/>'
+ +'</g>'
+ /* foreground framing bamboo stalks + soft gouache leaves */
+ +'<g fill="none" stroke-linecap="round">'
+ +'<path d="M26 0 L34 118" stroke="#3c674f" stroke-width="10"/><path d="M25 0 L32 118" stroke="#6d9c75" stroke-width="2.6" opacity=".5"/>'
+ +'<path d="M21 36 L36 34 M24 76 L39 74" stroke="#99be8f" stroke-width="2" opacity=".65"/>'
+ +'<path d="M614 0 L604 120" stroke="#3c674f" stroke-width="10"/><path d="M611 0 L601 120" stroke="#8ab686" stroke-width="2.8" opacity=".55"/>'
+ +'<path d="M604 38 L618 39 M599 78 L614 79" stroke="#cbe0a8" stroke-width="2" opacity=".65"/>'
+ +'</g>'
+ /* bamboo leaf clusters */
+ +'<g fill="#4f805a" opacity=".78">'
+ +'<path d="M30 34 Q54 14 78 24 Q55 34 30 34 Z"/><path d="M32 36 Q60 36 74 48 Q48 45 32 36 Z"/><path d="M12 22 Q28 4 42 18 Q26 24 12 22 Z"/>'
+ +'<path d="M84 18 Q106 2 126 14 Q102 22 84 18 Z"/><path d="M170 28 Q192 14 214 24 Q190 32 170 28 Z"/>'
+ +'<path d="M608 36 Q582 14 556 26 Q584 36 608 36 Z"/><path d="M605 38 Q576 40 562 52 Q590 48 605 38 Z"/>'
+ +'<path d="M550 22 Q528 6 508 16 Q532 24 550 22 Z"/><path d="M468 24 Q448 10 426 20 Q450 28 468 24 Z"/>'
+ +'</g>'
+ +'<g fill="#8cb982" opacity=".46">'
+ +'<path d="M34 34 Q52 20 68 26 Q50 32 34 34 Z"/><path d="M604 36 Q584 22 566 28 Q586 34 604 36 Z"/>'
+ +'</g>'
+ /* shallow rainy stream */
+ +'<rect x="0" y="106" width="640" height="44" fill="url(#msStream)"/>'
+ +'<g stroke="#d5eee6" stroke-width="1.2" opacity=".28" fill="none">'
+ +'<ellipse cx="150" cy="128" rx="34" ry="4"/><ellipse cx="328" cy="134" rx="46" ry="4.5"/><ellipse cx="496" cy="126" rx="36" ry="4"/>'
+ +'</g>'
+ /* warm lantern glows */
+ +'<circle class="lantern-glow" cx="56" cy="84" r="52" fill="url(#msLanL)"/>'
+ +'<circle class="lantern-glow" cx="584" cy="80" r="60" fill="url(#msLanR)"/>'
+ /* left small stone garden lantern */
+ +'<g transform="translate(46,72)">'
+ +'<rect x="4" y="28" width="12" height="16" rx="2" fill="#5e6158"/>'
+ +'<rect x="3" y="11" width="14" height="15" rx="3" fill="#ffe6a1" stroke="#535046" stroke-width="1.8"/>'
+ +'<rect x="6" y="14" width="8" height="9" rx="2" fill="#fff7d6" opacity=".9"/>'
+ +'<path d="M-2 11 L10 2 L22 11 Z" fill="#51584d" stroke="#333930" stroke-width="1.2"/>'
+ +'</g>'
+ /* right warm lantern post */
+ +'<g transform="translate(573,66)">'
+ +'<rect x="5" y="30" width="12" height="22" rx="2" fill="#5a5d52"/>'
+ +'<rect x="3" y="11" width="16" height="17" rx="3.5" fill="#ffe8a8" stroke="#53493a" stroke-width="1.8"/>'
+ +'<rect x="6" y="14" width="10" height="11" rx="2" fill="#fff9e2" opacity=".95"/>'
+ +'<path d="M-3 12 L11 1 L25 12 Z" fill="#4f5448" stroke="#31352b" stroke-width="1.2"/>'
+ +'<circle cx="11" cy="0" r="2.2" fill="#706954"/>'
+ +'</g>'
+ /* warm golden stream reflections */
+ +'<ellipse cx="56" cy="126" rx="26" ry="5" fill="#ffd98a" opacity=".2"/>'
+ +'<ellipse cx="584" cy="126" rx="32" ry="6" fill="#ffdf94" opacity=".28"/>'
+ /* big glistening hand-painted raindrops */
+ +'<g fill="#dff5f0" opacity=".48">'
+ +'<path d="M128 24 q-4 7 0 11 q4-4 0-11z"/><path d="M236 46 q-3.5 6.5 0 10 q3.5-3.5 0-10z"/><path d="M372 20 q-4 7 0 11 q4-4 0-11z"/>'
+ +'<path d="M498 42 q-3.5 6.5 0 10 q3.5-3.5 0-10z"/><path d="M304 64 q-3 5.5 0 8.5 q3-3 0-8.5z"/><path d="M192 84 q-3 5.5 0 8.5 q3-3 0-8.5z"/>'
+ +'</g>'
+ +'</svg>';
+const FROG_SVG='<svg class="frog-svg" viewBox="0 0 84 96" aria-hidden="true">'
+ +'<defs>'
+ +'<radialGradient id="msBody" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#a8cf7b"/><stop offset="56%" stop-color="#6fa257"/><stop offset="100%" stop-color="#487342"/></radialGradient>'
+ +'<radialGradient id="msBelly" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#eef4ce"/><stop offset="100%" stop-color="#b8d696"/></radialGradient>'
+ +'<linearGradient id="msLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#87c268"/><stop offset="52%" stop-color="#4c8c4a"/><stop offset="100%" stop-color="#2f613b"/></linearGradient>'
+ +'<linearGradient id="msRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#d5f0a8" stop-opacity=".75"/><stop offset="100%" stop-color="#ffe094" stop-opacity=".65"/></linearGradient>'
+ +'</defs>'
+ /* soft ground shadow */
+ +'<ellipse cx="42" cy="91" rx="20" ry="3.8" fill="rgba(8,22,18,.34)"/>'
+ /* warm lantern rim halo */
+ +'<circle cx="42" cy="64" r="24" fill="#ffe094" opacity=".16"/>'
+ /* umbrella twig stem held behind sprite hand */
+ +'<path d="M54 64 Q56 44 43 24" fill="none" stroke="#6c5138" stroke-width="3" stroke-linecap="round"/>'
+ /* broad hand-painted leaf umbrella (tilted playfully) */
+ +'<g transform="rotate(-11 41 26)">'
+ +'<path d="M7 33 Q14 7 42 5 Q69 7 77 33 Q65 28 53 33 Q42 26 30 33 Q18 28 7 33 Z" fill="url(#msLeaf)" stroke="#2c4f31" stroke-width="1.8" stroke-linejoin="round"/>'
+ +'<path d="M12 29 Q24 10 42 8 Q59 10 72 28" fill="none" stroke="url(#msRim)" stroke-width="2" stroke-linecap="round"/>'
+ +'<path d="M42 7 Q42 19 41 28 M42 14 Q29 19 20 27 M42 14 Q55 19 64 27" fill="none" stroke="#bfe39a" stroke-width="1.2" opacity=".7" stroke-linecap="round"/>'
+ /* glistening raindrop beads on umbrella */
+ +'<circle cx="23" cy="18" r="2.2" fill="#e6f7f2" opacity=".88"/><circle cx="58" cy="16" r="1.8" fill="#fff1c4" opacity=".85"/>'
+ +'<path d="M11 33 q-2.2 4 0 6.5 q2.2-2.5 0-6.5z" fill="#dff5ee" opacity=".9"/>'
+ +'<path d="M72 34 q-2 3.8 0 6 q2-2.2 0-6z" fill="#ffe9ae" opacity=".9"/>'
+ +'</g>'
+ /* lively mid-jump tucked feet */
+ +'<ellipse cx="30" cy="83" rx="7.5" ry="4.5" transform="rotate(-18 30 83)" fill="#4c7341" stroke="#314e2e" stroke-width="1.4"/>'
+ +'<ellipse cx="53" cy="81" rx="7.5" ry="4.5" transform="rotate(24 53 81)" fill="#4c7341" stroke="#314e2e" stroke-width="1.4"/>'
+ /* fluffy scalloped moss body */
+ +'<path d="M19 64 Q15 55 21 48 Q26 41 34 40 Q42 36 50 40 Q59 42 63 50 Q69 57 65 67 Q66 77 56 81 Q43 87 28 81 Q16 76 19 64 Z" fill="url(#msBody)" stroke="#355733" stroke-width="1.9" stroke-linejoin="round"/>'
+ /* soft cream-sage belly patch */
+ +'<ellipse cx="42" cy="69" rx="14.5" ry="10.5" fill="url(#msBelly)" opacity=".92"/>'
+ /* soft gouache moss tufts on back & crown */
+ +'<path d="M24 51 Q28 45 33 48 M49 46 Q55 43 58 49" fill="none" stroke="#c3e596" stroke-width="2" stroke-linecap="round" opacity=".7"/>'
+ /* cute tiny sprout bud on top of head */
+ +'<path d="M40 40 Q38 33 34 32 Q38 30 41 35 Q45 30 49 32 Q44 35 42 40 Z" fill="#b7e278" stroke="#3a6332" stroke-width="1.1"/>'
+ /* expressive little round eyes (blink via .pupil) */
+ +'<circle cx="33" cy="56" r="4.8" fill="#1e2d22"/><circle cx="51" cy="56" r="4.8" fill="#1e2d22"/>'
+ +'<g class="pupil"><circle cx="34.5" cy="54.5" r="1.9" fill="#fffdf2"/><circle cx="52.5" cy="54.5" r="1.9" fill="#fffdf2"/><circle cx="31.5" cy="57.4" r=".9" fill="#ffe6a8"/><circle cx="49.5" cy="57.4" r=".9" fill="#ffe6a8"/></g>'
+ /* warm rosy cheeks & sweet smile */
+ +'<ellipse cx="26" cy="62" rx="4.2" ry="2.6" fill="#f3a18f" opacity=".62"/>'
+ +'<ellipse cx="57" cy="62" rx="4.2" ry="2.6" fill="#f3a18f" opacity=".62"/>'
+ +'<path d="M38 62 q4 4 8 0" fill="none" stroke="#2f4d2d" stroke-width="1.8" stroke-linecap="round"/>'
+ /* little arms — one holding umbrella stem, one lifted for jump balance */
+ +'<path d="M22 62 Q14 58 14 52" fill="none" stroke="#5c8e4b" stroke-width="5.5" stroke-linecap="round"/>'
+ +'<path d="M22 62 Q14 58 14 52" fill="none" stroke="#355733" stroke-width="1.4" stroke-linecap="round"/>'
+ +'<path d="M59 64 Q64 62 55 58" fill="none" stroke="#6aa056" stroke-width="5.5" stroke-linecap="round"/>'
+ +'<circle cx="55" cy="59" r="3.4" fill="#82b869" stroke="#355733" stroke-width="1.3"/>'
+ +'</svg>';
 const fShown=n=>Math.min(n,10),fPad=(pos,n)=>pos<=0?0:Math.max(1,Math.round(pos/n*fShown(n)));
 function frogPathHTML(){const n=G.frogN||G.queue.length,pos=Math.min(G.frog||0,n),sh=fShown(n),at=fPad(pos,n),fr=`<span class="frog" id="frogChar">${FROG_SVG}</span>`;
- const sp=[`<div class="spot shore" data-i="0"><span class="grass" aria-hidden="true">🌿</span>${at===0?fr:''}</div>`];
- for(let i=1;i<=sh;i++)sp.push(`<div class="spot pad ${i<at?'done':''} ${i===sh?'goal':''}" data-i="${i}" style="--i:${i}"><div class="leaf" aria-hidden="true">${i===sh?'<b class="flag">🏁</b>':''}</div>${i===at?fr:''}</div>`);
- const msg=pos>=n?'🎉 The frog made it across!':(G.frogStreak>=1?`🔥 Streak ${G.frogStreak}! Keep going to catch up!`:'Help the frog hop to the other side!');
- return `<div class="pond" style="--fw:${sh>8?34:42}px" role="img" aria-label="Frog on lily pad ${pos} of ${n}"><div class="pond-label">🐸 Lily-pad journey · ${pos}/${n}</div><div class="pads" id="frogPads">${sp.join('')}</div><div class="frog-msg" id="frogMsg">${msg}</div></div>`}
+ const sp=[`<div class="spot shore" data-i="0"><span class="grass" aria-hidden="true">🎋</span>${at===0?fr:''}</div>`];
+ for(let i=1;i<=sh;i++)sp.push(`<div class="spot pad ${i<at?'done':''} ${i===sh?'goal':''}" data-i="${i}" style="--i:${i}"><div class="leaf" aria-hidden="true">${i===sh?'<b class="flag">🏮</b>':''}</div>${i===at?fr:''}</div>`);
+ const msg=pos>=n?'🎉 Your moss sprite reached the glowing lantern shore!':(G.frogStreak>=1?`✨ Streak ${G.frogStreak}! Keep hopping across the rainy garden!`:'Guide your moss sprite across the stepping stones!');
+ return `<div class="pond" style="--fw:${sh>8?44:52}px" role="img" aria-label="Moss sprite on stepping stone ${pos} of ${n}">${MOSS_BG_SVG}<div class="moss-rain" aria-hidden="true"></div><div class="pond-label">🌿 Moss Sprite Path · ${pos}/${n}</div><div class="pads" id="frogPads">${sp.join('')}</div><div class="frog-msg" id="frogMsg">${msg}</div></div>`}
 function frogHop(){const f=$('frogChar');if(!f||!f.parentElement)return;const n=G.frogN||G.queue.length,a=fPad(G._frogFrom||0,n),b=fPad(G.frog||0,n),sp=app.querySelectorAll('.pads .spot'),to=sp[b],fr=sp[a];if(!to)return;
  const rp=document.createElement('i');rp.className='ripple';to.appendChild(rp);setTimeout(()=>rp.remove(),1100);
  const reduce=ST.rm||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);if(reduce||!f.animate)return;
