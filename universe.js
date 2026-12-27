@@ -194,14 +194,29 @@ function wouldCycle(h,childId,hostId){if(childId===hostId)return true;let cur=h.
 function uSyncChildrenRoom(h,host){for(const c of h.placed)if(c.on===host.i&&c.r!==host.r){c.r=host.r;uSyncChildrenRoom(h,c)}}
 function uUnstackChildren(h,hostId){const host=h.placed.find(q=>q.i===hostId);h.placed.forEach(c=>{if(c.on===hostId){delete c.on;if(host){c.x=host.x;c.y=Math.max(204,host.y)}}})}
 
-/* --- view preference & state --- */
-const getUView=()=>{try{return localStorage.getItem('lq_uview')==='2d'?'2d':'iso'}catch(e){return'iso'}};
+/* --- view preference & state (Exploded 3D default | Isometric | 2D View) --- */
+const getUView=()=>{try{const v=localStorage.getItem('lq_uview');return v==='2d'||v==='iso'||v==='exploded'?v:'exploded'}catch(e){return'exploded'}};
 const setUViewPref=v=>{try{localStorage.setItem('lq_uview',v)}catch(e){}};
 let UW=null,UA_cat='fuzzy';
 const uSc=()=>{const e=$('uview');const w=(e&&e.clientWidth)||(app&&app.clientWidth)||360;return Math.max(.6,Math.min(w/360,1.8))};
 function uStop(){if(UW)UW.on=false;if(typeof stStopWeather==='function')stStopWeather()}
-function uViewToggleHTML(){const v=(UW&&UW.view)||getUView();return `<div class="vseg" role="group" aria-label="Room view"><button type="button" aria-pressed="${v==='iso'}" onclick="uSetView('iso')">📐 Isometric</button><button type="button" aria-pressed="${v==='2d'}" onclick="uSetView('2d')">🖼️ 2D View</button></div>`}
-function uSetView(v){v=v==='2d'?'2d':'iso';setUViewPref(v);if(!UW)return;UW.view=v;if(UW.mode==='edit')uEditRender();else if(UW.inside)uWalkPage()}
+function uViewToggleHTML(){const v=(UW&&UW.view)||getUView();return `<div class="vseg" role="group" aria-label="Room view"><button type="button" aria-pressed="${v==='exploded'}" onclick="uSetView('exploded')">💥 Exploded 3D</button><button type="button" aria-pressed="${v==='iso'}" onclick="uSetView('iso')">📐 Isometric</button><button type="button" aria-pressed="${v==='2d'}" onclick="uSetView('2d')">🖼️ 2D View</button></div>`}
+function uSetView(v){v=v==='2d'?'2d':v==='iso'?'iso':'exploded';setUViewPref(v);if(!UW)return;UW.view=v;if(UW.mode==='edit')uEditRender();else if(UW.inside)uWalkPage()}
+function roomTheme(h,ri){
+ const R_=ROOMS[ri]||ROOMS[0],gar=R_.id==='garden';
+ const info=(typeof stGetThemeForHome==='function')?stGetThemeForHome(h,UW&&UW.id):null;
+ const t=info?info.theme:null;
+ const def=info?info.def:{n:'Classic House',e:'🏡',id:'cottage'};
+ const customW=h&&h.customPaint&&h.customPaint['w_'+R_.id];
+ const customF=h&&h.customPaint&&h.customPaint['f_'+R_.id];
+ const wid=gar?null:(h.walls[R_.id]||'w-cream');
+ const fid=h.floors[R_.id]||'f-wood';
+ const wall=gar?'#b8d9ec':(!customW&&t?(ri===1?t.wallBed:ri===2?t.wallPlay:t.wall):(PN[wid]||PN['w-cream']).c);
+ const floor=gar?'#86b56d':(!customF&&t?(ri===1?t.floorBed:ri===2?t.floorPlay:t.floor):(PN[fid]||PN['f-wood']).c);
+ const wallMat=gar?'OPEN SKY':(!customW&&t?def.n.toUpperCase().split(' ').slice(0,2).join(' ')+' PLASTER':((PN[wid]||PN['w-cream']).n.toUpperCase()));
+ const floorMat=gar?'GARDEN LAWN':(!customF&&t?(ri===1?'PALE BIRCH PLANKS':'HONEY OAK PLANKS'):((PN[fid]||PN['f-wood']).n.toUpperCase()));
+ return {wall,floor,wallMat,floorMat,wid:customW?wid:null,fid:customF?fid:'f-wood',trim:t?t.trim:'#fbfaf6',slabL:t?t.slabL:'#be986e',slabR:t?t.slabR:'#a47e54',bg0:gar?'#e2f1fa':(t?t.bg0:'#e5ecef'),bg1:gar?'#b9d8ea':(t?t.bg1:'#cad8e0'),accent:t?t.accent:'#c99e52',def,customW:!!customW,customF:!!customF};
+}
 
 /* --- hub --- */
 function universe(){if(typeof stRenderStreet==='function')return stRenderStreet();uStop();const h=HM();app.innerHTML='<h2>🏡 Cozy Main Street</h2><p>Loading neighborhood…</p>'}
@@ -529,16 +544,17 @@ function isoGeom(p,h){const it=IT[p.k],s=it.s*(p.z||1);
  const fe=it.flat?.44:0,u=isoClamp((p.x+s/2)/360,fe/2+.02,1-fe/2-.02),v=isoClamp((p.y+s-200)/100,fe/2+.02,1-fe/2-.02),[cx,cy]=isoP(u,v,0);
  return{s,kind:it.flat?'rug':'floor',u,v,z:0,cx,cy,w:s*.88,eu:fe,ev:fe}}
 function isoSVG(h,ri,sel,edit){h=HM(h);const R_=ROOMS[ri],gar=R_.id==='garden',W=ISO.WH,WT=ISO.WT,SL=ISO.SLAB;
- const uid='iso'+ri+'_'+(++HF_SEQ),wid=gar?null:(h.walls[R_.id]||'w-cream'),wall=gar?'#b8d9ec':(PN[wid]||PN['w-cream']).c,fid=h.floors[R_.id]||'f-wood',floor=gar?'#86b56d':(PN[fid]||PN['f-wood']).c;
- let g=`<defs>${isoWallPatDefs(uid)}<radialGradient id="${uid}bg" cx=".5" cy=".38" r=".72"><stop offset="0" stop-color="${gar?'#e2f1fa':'#e5ecef'}"/><stop offset="1" stop-color="${gar?'#b9d8ea':'#cad8e0'}"/></radialGradient><linearGradient id="${uid}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec7eb"/><stop offset=".75" stop-color="#d7eefb"/><stop offset="1" stop-color="#f7efe0"/></linearGradient><linearGradient id="${uid}beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff5cf" stop-opacity=".42"/><stop offset="1" stop-color="#fff5cf" stop-opacity="0"/></linearGradient><linearGradient id="${uid}ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d1f" stop-opacity=".14"/><stop offset="1" stop-color="#3a2d1f" stop-opacity="0"/></linearGradient></defs>`;
+ const rt=roomTheme(h,ri);
+ const uid='iso'+ri+'_'+(++HF_SEQ),wid=rt.wid,wall=rt.wall,fid=rt.fid,floor=rt.floor;
+ let g=`<defs>${isoWallPatDefs(uid)}<radialGradient id="${uid}bg" cx=".5" cy=".38" r=".72"><stop offset="0" stop-color="${rt.bg0}"/><stop offset="1" stop-color="${rt.bg1}"/></radialGradient><linearGradient id="${uid}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec7eb"/><stop offset=".75" stop-color="#d7eefb"/><stop offset="1" stop-color="#f7efe0"/></linearGradient><linearGradient id="${uid}beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff5cf" stop-opacity=".42"/><stop offset="1" stop-color="#fff5cf" stop-opacity="0"/></linearGradient><linearGradient id="${uid}ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d1f" stop-opacity=".14"/><stop offset="1" stop-color="#3a2d1f" stop-opacity="0"/></linearGradient></defs>`;
  g+=`<rect width="${ISO.W}" height="${ISO.H}" fill="url(#${uid}bg)"/>`;
  // soft floating drop shadow beneath slab
  const sh=[isoP(0,1,-SL-16),isoP(1,1,-SL-16),isoP(1,0,-SL-16),isoP(0,0,-SL-16)];
  g+=`<polygon points="${ptsS(sh)}" fill="rgba(42,58,68,.16)" transform="translate(0,14)"/>`;
- // thick cutaway floor slab base
+ // thick cutaway floor slab base (matched to outside Nano Banana house theme)
  const slabL=[isoP(-WT,1,0),isoP(1,1,0),isoP(1,1,-SL),isoP(-WT,1,-SL)];
  const slabR=[isoP(1,-WT,0),isoP(1,1,0),isoP(1,1,-SL),isoP(1,-WT,-SL)];
- g+=`<polygon points="${ptsS(slabL)}" fill="${gar?'#8c7456':'#be986e'}"/><polygon points="${ptsS(slabR)}" fill="${gar?'#755f46':'#a47e54'}"/>`;
+ g+=`<polygon points="${ptsS(slabL)}" fill="${gar?'#8c7456':rt.slabL}"/><polygon points="${ptsS(slabR)}" fill="${gar?'#755f46':rt.slabR}"/>`;
  // floor surface
  g+=`<polygon points="${ptsS([isoP(0,0,0),isoP(1,0,0),isoP(1,1,0),isoP(0,1,0)])}" fill="${floor}"/>${isoFloorLines(fid)}`;
  if(!gar){
@@ -597,7 +613,7 @@ function isoSVG(h,ri,sel,edit){h=HM(h);const R_=ROOMS[ri],gar=R_.id==='garden',W
   let ring='';if(isSel){if(q.kind==='shape'){const gg=fp(p),pp=[isoP(q.u-gg.eu/2-.015,q.v-gg.ev/2-.015,2),isoP(q.u+gg.eu/2+.015,q.v-gg.ev/2-.015,2),isoP(q.u+gg.eu/2+.015,q.v+gg.ev/2+.015,2),isoP(q.u-gg.eu/2-.015,q.v+gg.ev/2+.015,2)];ring=`<polygon points="${ptsS(pp)}" fill="none" stroke="#d97757" stroke-width="3.5" stroke-dasharray="7 5"/>`}else ring=`<circle cx="${q.cx}" cy="${q.cy-(q.kind==='floor'||q.kind==='stacked'?q.w/2:0)}" r="${q.w*.56}" fill="none" stroke="#d97757" stroke-width="3.5" stroke-dasharray="7 5"/>`}
   g+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins${p.on?', placed on top of another item':''}${q.kind==='shape'?', facing '+['front','right','back','left'][(p.rot||0)%4]:''}" style="cursor:${edit?'grab':'pointer'}">${body}${art}${ring}</g>`}
  // crisp corner room badge
- g+=`<rect x="16" y="14" width="${Math.max(122,R_.n.length*9.5+52)}" height="30" rx="15" fill="rgba(255,253,248,.94)" stroke="rgba(20,20,19,.08)" stroke-width="1"/><text x="30" y="34" font-size="14" font-weight="700" fill="#141413">${esc(R_.e)} ${esc(R_.n)}</text>`;
+ const btxt=`${R_.e} ${R_.n} · ${rt.def.e} ${rt.def.n}`;g+=`<rect x="16" y="14" width="${Math.max(180,btxt.length*7.4+32)}" height="30" rx="15" fill="rgba(255,253,248,.94)" stroke="${rt.accent}" stroke-width="1.4"/><text x="30" y="34" font-size="12.5" font-weight="700" fill="#141413">${esc(btxt)}</text>`;
  return `<svg viewBox="0 0 ${ISO.W} ${ISO.H}" role="img" aria-label="The ${esc(R_.n)} in isometric view. ${items.length} things in this room.">${g}</svg>`}
 
 function isoApply(p,sx,sy){const it=IT[p.k],s=it.s*(p.z||1);
@@ -607,9 +623,218 @@ function isoApply(p,sx,sy){const it=IT[p.k],s=it.s*(p.z||1);
  if(SHAPE_IDS.has(p.k)){const g=fp(p);eu=g.eu;ev=g.ev}else if(it.flat){eu=.44;ev=.44}
  u=isoClamp(u,eu/2+.02,1-eu/2-.02);v=isoClamp(v,ev/2+.02,1-ev/2-.02);p.x=Math.round(u*360-s/2);p.y=Math.round(200+v*100-s)}
 function isoSnap(p){const g=isoGeom(p,HM());if(g.kind==='shape'||g.kind==='floor'||g.kind==='rug'){const s=IT[p.k].s*(p.z||1);p.x=Math.round(g.u*360-s/2);p.y=Math.round(200+g.v*100-s)}}
-function isoRefresh(){const el=$('iso');if(!el||!UW)return;if(UW.mode!=='edit'&&!UW.inside)return;el.innerHTML=isoSVG(UW.h,UW.ri,UW.sel,UW.mode==='edit');if(UW.mode==='edit')isoBind(el);else el.onclick=isoTapWalk}
+
+/* --- 3D Exploded Room Architecture (concept: nanobanana-pro.me/showcases/3d-exploded-room-architecture) --- */
+function explodedRoomSVG(h,ri,sel,edit,owner){
+ h=HM(h);
+ const R_=ROOMS[ri],gar=R_.id==='garden',rt=roomTheme(h,ri);
+ const uid='exp'+ri+'_'+(++HF_SEQ);
+ const EX={W:760,H:560,X0:380,Y0:262,K:198,KY:99,WH:150,WT:0.048,SL:18};
+ const ep=(u,v,z)=>[EX.X0+(u-v)*EX.K,EX.Y0+(u+v)*EX.KY-z];
+ const P2=arr=>arr.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+ const VOID0=DARKEN(rt.accent,.64),VOID1='#0b0f17',WALL=rt.wall,FLOOR=rt.floor,TRIM=rt.trim,AC=rt.accent;
+ const DZ_FL=-62,DU_LW=-0.28,DV_RW=-0.28,DZ_CL=84,DZ_FURN=8,DZ_OBJ=24;
+
+ // Deep void backdrop tinted to house theme + subtle drafting dot grid
+ let s=`<defs>
+  <radialGradient id="${uid}void" cx=".5" cy=".46" r=".66">
+   <stop offset="0" stop-color="${VOID0}"/>
+   <stop offset=".55" stop-color="${DARKEN(rt.accent,.76)}"/>
+   <stop offset="1" stop-color="${VOID1}"/>
+  </radialGradient>
+  <pattern id="${uid}dot" width="28" height="28" patternUnits="userSpaceOnUse">
+   <circle cx="14" cy="14" r=".7" fill="rgba(255,244,220,.13)"/>
+  </pattern>
+  <linearGradient id="${uid}wsky" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#f7d894"/>
+   <stop offset=".55" stop-color="#ffefc4"/>
+   <stop offset="1" stop-color="#b8d9ec"/>
+  </linearGradient>
+  <linearGradient id="${uid}lcone" x1="0" y1="0" x2="1" y2=".5">
+   <stop offset="0" stop-color="#ffdf8a" stop-opacity=".46"/>
+   <stop offset=".6" stop-color="#ffdf8a" stop-opacity=".14"/>
+   <stop offset="1" stop-color="#ffdf8a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="${uid}rcone" x1="1" y1="0" x2="0" y2=".5">
+   <stop offset="0" stop-color="#ffdf8a" stop-opacity=".38"/>
+   <stop offset="1" stop-color="#ffdf8a" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="${uid}lampcone" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#ffe79e" stop-opacity=".52"/>
+   <stop offset=".7" stop-color="#ffe79e" stop-opacity=".12"/>
+   <stop offset="1" stop-color="#ffe79e" stop-opacity="0"/>
+  </linearGradient>
+ </defs>`;
+ s+=`<rect width="${EX.W}" height="${EX.H}" fill="url(#${uid}void)"/>`;
+ s+=`<rect width="${EX.W}" height="${EX.H}" fill="url(#${uid}dot)"/>`;
+ // Fine corner drafting crosshairs
+ [[24,24],[EX.W-24,24],[24,EX.H-24],[EX.W-24,EX.H-24]].forEach(([x,y])=>{
+  s+=`<path d="M${x-8} ${y}h16M${x} ${y-8}v16" stroke="rgba(245,220,165,.28)" stroke-width="1"/>`;
+ });
+
+ // Title block (top-left architectural plate)
+ const ownLabel=(owner||'MY').toUpperCase();
+ s+=`<g transform="translate(22,22)">
+  <rect x="0" y="0" width="6" height="44" rx="2" fill="${LIGHTEN(AC,.22)}"/>
+  <text x="16" y="19" font-size="19" font-weight="800" letter-spacing="1.6" fill="#fcf5e3">${esc(R_.n.toUpperCase())}</text>
+  <text x="16" y="37" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="rgba(252,240,210,.74)" font-family="ui-monospace,SFMono-Regular,monospace">${esc(rt.def.n.toUpperCase())} · ${esc(ownLabel)}'S RESIDENCE</text>
+ </g>`;
+
+ // 1) GHOST WIREFRAME OF ASSEMBLED ROOM (spatial clarity reference)
+ const wfLine=(a,b,op=.28)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="rgba(250,234,196,${op})" stroke-width="1" stroke-dasharray="4 4"/>`;
+ s+=wfLine(ep(0,0,0),ep(1,0,0))+wfLine(ep(1,0,0),ep(1,1,0))+wfLine(ep(1,1,0),ep(0,1,0))+wfLine(ep(0,1,0),ep(0,0,0));
+ if(!gar){
+  s+=wfLine(ep(0,0,EX.WH),ep(1,0,EX.WH))+wfLine(ep(1,0,EX.WH),ep(1,1,EX.WH))+wfLine(ep(1,1,EX.WH),ep(0,1,EX.WH))+wfLine(ep(0,1,EX.WH),ep(0,0,EX.WH));
+  s+=wfLine(ep(0,0,0),ep(0,0,EX.WH))+wfLine(ep(1,0,0),ep(1,0,EX.WH))+wfLine(ep(1,1,0),ep(1,1,EX.WH))+wfLine(ep(0,1,0),ep(0,1,EX.WH));
+ }
+
+ // 2) DROPPED FLOOR SLAB (floating in void with leader lines)
+ [[0,0],[1,0],[1,1],[0,1]].forEach(([u,v])=>{s+=wfLine(ep(u,v,0),ep(u,v,DZ_FL),.35)});
+ s+=`<polygon points="${P2([ep(0,1,DZ_FL-EX.SL-22),ep(1,1,DZ_FL-EX.SL-22),ep(1,0,DZ_FL-EX.SL-22),ep(0,0,DZ_FL-EX.SL-22)])}" fill="rgba(0,0,0,.42)"/>`;
+ s+=`<polygon points="${P2([ep(-EX.WT,1,DZ_FL),ep(1,1,DZ_FL),ep(1,1,DZ_FL-EX.SL),ep(-EX.WT,1,DZ_FL-EX.SL)])}" fill="${rt.slabL}"/>`;
+ s+=`<polygon points="${P2([ep(1,-EX.WT,DZ_FL),ep(1,1,DZ_FL),ep(1,1,DZ_FL-EX.SL),ep(1,-EX.WT,DZ_FL-EX.SL)])}" fill="${rt.slabR}"/>`;
+ s+=`<polygon points="${P2([ep(0,0,DZ_FL),ep(1,0,DZ_FL),ep(1,1,DZ_FL),ep(0,1,DZ_FL)])}" fill="${FLOOR}" stroke="${TRIM}" stroke-width=".8"/>`;
+ // Plank/tile grid on dropped floor
+ for(let k=1;k<8;k++){const a=ep(k/8,0,DZ_FL),b=ep(k/8,1,DZ_FL);s+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="rgba(60,40,20,.22)" stroke-width="1"/>`}
+ for(let j=1;j<4;j++){const a=ep(0,j/4,DZ_FL),b=ep(1,j/4,DZ_FL);s+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="rgba(60,40,20,.10)" stroke-width="1"/>`}
+
+ // 3) OUTWARD-SLID LEFT & RIGHT WALLS + WINDOW LIGHT CONES ACROSS THE EXPLODED VOID
+ if(!gar){
+  // Explosion leader lines for left & right walls
+  [[0,0],[0,EX.WH]].forEach(([_,z])=>{s+=wfLine(ep(0,0,z),ep(DU_LW,0,z),.38);s+=wfLine(ep(0,1,z),ep(DU_LW,1,z),.38);s+=wfLine(ep(1,0,z),ep(1,DV_RW,z),.38)});
+  // Left wall (slid out along -u)
+  const lw=[ep(DU_LW,0,0),ep(DU_LW,1,0),ep(DU_LW,1,EX.WH),ep(DU_LW,0,EX.WH)];
+  s+=`<polygon points="${P2([ep(DU_LW-EX.WT,1,0),ep(DU_LW,1,0),ep(DU_LW,1,EX.WH),ep(DU_LW-EX.WT,1,EX.WH)])}" fill="${DARKEN(WALL,.18)}"/>`;
+  s+=`<polygon points="${P2([ep(DU_LW-EX.WT,0,EX.WH),ep(DU_LW,0,EX.WH),ep(DU_LW,1,EX.WH),ep(DU_LW-EX.WT,1,EX.WH)])}" fill="${TRIM}"/>`;
+  s+=`<polygon points="${P2(lw)}" fill="${DARKEN(WALL,.06)}" stroke="${TRIM}" stroke-width=".6"/>`;
+  s+=`<polygon points="${P2([ep(DU_LW,0,0),ep(DU_LW,1,0),ep(DU_LW,1,9),ep(DU_LW,0,9)])}" fill="${TRIM}"/>`;
+  // Left glowing window + amber light cone crossing the void!
+  const lv0=.20,lv1=.56,lzb=EX.WH*.26,lzt=EX.WH*.78;
+  s+=`<polygon points="${P2([ep(DU_LW,lv0-.02,lzt+4),ep(DU_LW,lv1+.02,lzt+4),ep(DU_LW,lv1+.02,lzb-4),ep(DU_LW,lv0-.02,lzb-4)])}" fill="${TRIM}"/>`;
+  s+=`<polygon points="${P2([ep(DU_LW,lv0,lzt),ep(DU_LW,lv1,lzt),ep(DU_LW,lv1,lzb),ep(DU_LW,lv0,lzb)])}" fill="url(#${uid}wsky)"/>`;
+  s+=`<line x1="${ep(DU_LW,(lv0+lv1)/2,lzt)[0].toFixed(1)}" y1="${ep(DU_LW,(lv0+lv1)/2,lzt)[1].toFixed(1)}" x2="${ep(DU_LW,(lv0+lv1)/2,lzb)[0].toFixed(1)}" y2="${ep(DU_LW,(lv0+lv1)/2,lzb)[1].toFixed(1)}" stroke="${TRIM}" stroke-width="3.2"/>`;
+  s+=`<line x1="${ep(DU_LW,lv0,(lzt+lzb)/2)[0].toFixed(1)}" y1="${ep(DU_LW,lv0,(lzt+lzb)/2)[1].toFixed(1)}" x2="${ep(DU_LW,lv1,(lzt+lzb)/2)[0].toFixed(1)}" y2="${ep(DU_LW,lv1,(lzt+lzb)/2)[1].toFixed(1)}" stroke="${TRIM}" stroke-width="3.2"/>`;
+  // Light cone beaming across the exploded gap!
+  s+=`<polygon points="${P2([ep(DU_LW,lv0,lzt),ep(DU_LW,lv1,lzb),ep(.62,lv1+.16,DZ_FURN),ep(.62,lv0-.04,DZ_FURN+38)])}" fill="url(#${uid}lcone)" pointer-events="none"/>`;
+
+  // Right wall (slid out along -v)
+  const rw=[ep(0,DV_RW,0),ep(1,DV_RW,0),ep(1,DV_RW,EX.WH),ep(0,DV_RW,EX.WH)];
+  s+=`<polygon points="${P2([ep(1,DV_RW-EX.WT,0),ep(1,DV_RW,0),ep(1,DV_RW,EX.WH),ep(1,DV_RW-EX.WT,EX.WH)])}" fill="${DARKEN(WALL,.22)}"/>`;
+  s+=`<polygon points="${P2([ep(0,DV_RW-EX.WT,EX.WH),ep(1,DV_RW-EX.WT,EX.WH),ep(1,DV_RW,EX.WH),ep(0,DV_RW,EX.WH)])}" fill="${TRIM}"/>`;
+  s+=`<polygon points="${P2(rw)}" fill="${WALL}" stroke="${TRIM}" stroke-width=".6"/>`;
+  s+=`<polygon points="${P2([ep(0,DV_RW,0),ep(1,DV_RW,0),ep(1,DV_RW,9),ep(0,DV_RW,9)])}" fill="${TRIM}"/>`;
+  // Right glowing window + light cone crossing the void!
+  const ru0=.34,ru1=.68,rzb=EX.WH*.32,rzt=EX.WH*.78;
+  s+=`<polygon points="${P2([ep(ru0-.02,DV_RW,rzt+4),ep(ru1+.02,DV_RW,rzt+4),ep(ru1+.02,DV_RW,rzb-4),ep(ru0-.02,DV_RW,rzb-4)])}" fill="${TRIM}"/>`;
+  s+=`<polygon points="${P2([ep(ru0,DV_RW,rzt),ep(ru1,DV_RW,rzt),ep(ru1,DV_RW,rzb),ep(ru0,DV_RW,rzb)])}" fill="url(#${uid}wsky)"/>`;
+  s+=`<line x1="${ep((ru0+ru1)/2,DV_RW,rzt)[0].toFixed(1)}" y1="${ep((ru0+ru1)/2,DV_RW,rzt)[1].toFixed(1)}" x2="${ep((ru0+ru1)/2,DV_RW,rzb)[0].toFixed(1)}" y2="${ep((ru0+ru1)/2,DV_RW,rzb)[1].toFixed(1)}" stroke="${TRIM}" stroke-width="3.2"/>`;
+  s+=`<line x1="${ep(ru0,DV_RW,(rzt+rzb)/2)[0].toFixed(1)}" y1="${ep(ru0,DV_RW,(rzt+rzb)/2)[1].toFixed(1)}" x2="${ep(ru1,DV_RW,(rzt+rzb)/2)[0].toFixed(1)}" y2="${ep(ru1,DV_RW,(rzt+rzb)/2)[1].toFixed(1)}" stroke="${TRIM}" stroke-width="3.2"/>`;
+  s+=`<polygon points="${P2([ep(ru0,DV_RW,rzt),ep(ru1,DV_RW,rzb),ep(ru1+.12,.58,DZ_FURN),ep(ru0-.08,.56,DZ_FURN+32)])}" fill="url(#${uid}rcone)" pointer-events="none"/>`;
+ } else {
+  // Garden courtyard perimeter fence slid outward slightly
+  for(let k=0;k<6;k++){const u0=k/6+.02,u1=(k+1)/6-.02;s+=`<polygon points="${P2([ep(u0,DV_RW,0),ep(u1,DV_RW,0),ep(u1,DV_RW,42),ep(u0,DV_RW,42)])}" fill="#c99f72"/>`}
+  for(let k=0;k<6;k++){const v0=k/6+.02,v1=(k+1)/6-.02;s+=`<polygon points="${P2([ep(DU_LW,v0,0),ep(DU_LW,v1,0),ep(DU_LW,v1,42),ep(DU_LW,v0,42)])}" fill="#b3885c"/>`}
+ }
+
+ // 4) FLOATING FURNITURE + VERTICAL DROP GUIDES + ORBITING STACKED OBJECTS
+ const prevISO=Object.assign({},ISO);
+ Object.assign(ISO,{X0:EX.X0,Y0:EX.Y0-DZ_FURN,K:EX.K,KY:EX.KY,WH:EX.WH});
+ const items=h.placed.filter(p=>p.r===ri).map(p=>({p,g:isoGeom(p,h),root:stackRoot(h,p),sd:stackDepth(h,p)}));
+ const baseDepth=item=>{const rg=item.root===item.p?item.g:isoGeom(item.root,h);if(rg.kind==='rug')return -2;if(rg.kind==='left'||rg.kind==='right')return -1;return (rg.u||0)+(rg.v||0)};
+ items.sort((a,b)=>(baseDepth(a)-baseDepth(b))||(a.sd-b.sd)||((a.g.z||0)-(b.g.z||0)));
+ for(const{p,g:q}of items){
+  const it=IT[p.k],isSel=sel===p.i;
+  let art='',guides='';
+  if(q.kind==='rug'){
+   const hw=q.eu/2,hv=q.ev/2;
+   const rrect=(su,sv,z)=>[ep(q.u-hw*su,q.v-hv*sv,z),ep(q.u+hw*su,q.v-hv*sv,z),ep(q.u+hw*su,q.v+hv*sv,z),ep(q.u-hw*su,q.v+hv*sv,z)];
+   const md=[ep(q.u,q.v-hv*.36,DZ_FURN+1.5),ep(q.u+hw*.34,q.v,DZ_FURN+1.5),ep(q.u,q.v+hv*.36,DZ_FURN+1.5),ep(q.u-hw*.34,q.v,DZ_FURN+1.5)];
+   guides=wfLine(ep(q.u,q.v,DZ_FURN),ep(q.u,q.v,DZ_FL),.28);
+   art=`<polygon points="${P2(rrect(1,1,DZ_FURN))}" fill="#c46245" opacity=".95"/><polygon points="${P2(rrect(.84,.82,DZ_FURN+.8))}" fill="#faf4e8"/><polygon points="${P2(rrect(.66,.62,DZ_FURN+1.2))}" fill="${AC}"/><polygon points="${P2(md)}" fill="#e8c36a"/>`;
+  } else if(q.kind==='shape'){
+   const gg=fp(p);
+   // Faint footprint shadow on the dropped floor slab + vertical dashed drop-guide
+   const fprint=[ep(q.u-gg.eu/2,q.v-gg.ev/2,DZ_FL+1),ep(q.u+gg.eu/2,q.v-gg.ev/2,DZ_FL+1),ep(q.u+gg.eu/2,q.v+gg.ev/2,DZ_FL+1),ep(q.u-gg.eu/2,q.v+gg.ev/2,DZ_FL+1)];
+   guides=`<polygon points="${P2(fprint)}" fill="rgba(16,12,8,.28)" stroke="rgba(250,234,196,.22)" stroke-width=".8" stroke-dasharray="3 3"/>`+wfLine(ep(q.u,q.v,DZ_FL+1),ep(q.u,q.v,DZ_FURN),.34);
+   art=shapeSVG(p,gg,q.u,q.v);
+  } else if(q.kind==='stacked'){
+   // Orbiting slightly above its host surface!
+   const ox=q.cx,oy=q.cy-DZ_OBJ;
+   guides=wfLine([ox,q.cy],[ox,oy+4],.55)+`<circle cx="${ox.toFixed(1)}" cy="${q.cy.toFixed(1)}" r="2.2" fill="#f5d98a" opacity=".7"/>`;
+   art=it.a?FIG[it.a]().replace('<svg ',`<svg x="${ox-q.w/2}" y="${oy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${ox}" y="${oy-q.w*.46}" font-size="${q.w*.82}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`;
+  } else if(q.kind==='floor'){
+   const fpPt=ep(q.u,q.v,DZ_FL+1);
+   guides=wfLine(fpPt,[q.cx,q.cy],.32)+`<ellipse cx="${fpPt[0].toFixed(1)}" cy="${fpPt[1].toFixed(1)}" rx="${(q.w*.28).toFixed(1)}" ry="${(q.w*.09).toFixed(1)}" fill="rgba(16,12,8,.28)"/>`;
+   art=it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w*.48}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`;
+  } else {
+   // Wall decor floated outward alongside its exploded wall
+   const shift=q.kind==='left'?ep(DU_LW,q.v,q.h):ep(q.u,DV_RW,q.h);
+   const sk=q.kind==='left'?`translate(${shift[0].toFixed(1)},${shift[1].toFixed(1)}) skewY(-26.5) translate(${(-shift[0]).toFixed(1)},${(-shift[1]).toFixed(1)})`:`translate(${shift[0].toFixed(1)},${shift[1].toFixed(1)}) skewY(26.5) translate(${(-shift[0]).toFixed(1)},${(-shift[1]).toFixed(1)})`;
+   const x=shift[0]-q.w/2,y=shift[1]-q.w/2;
+   art=it.a?`<g transform="${sk}"><rect x="${x-4}" y="${y-4}" width="${q.w+8}" height="${q.w+8}" rx="4" fill="#fbfaf6" stroke="#d9cfc0" stroke-width="1.6"/>${FIG[it.a]().replace('<svg ',`<svg x="${x}" y="${y}" width="${q.w}" height="${q.w}" `)}</g>`:`<text x="${shift[0]}" y="${shift[1]}" font-size="${q.w*.76}" text-anchor="middle" dominant-baseline="middle" transform="${sk}">${esc(it.e||'')}</text>`;
+  }
+  let ring='';if(isSel){if(q.kind==='shape'){const gg=fp(p),pp=[ep(q.u-gg.eu/2-.018,q.v-gg.ev/2-.018,DZ_FURN+2),ep(q.u+gg.eu/2+.018,q.v-gg.ev/2-.018,DZ_FURN+2),ep(q.u+gg.eu/2+.018,q.v+gg.ev/2+.018,DZ_FURN+2),ep(q.u-gg.eu/2-.018,q.v+gg.ev/2+.018,DZ_FURN+2)];ring=`<polygon points="${P2(pp)}" fill="none" stroke="#f5c962" stroke-width="2.8" stroke-dasharray="6 4"/>`}else ring=`<circle cx="${q.cx}" cy="${q.cy-(q.kind==='stacked'?DZ_OBJ+q.w/2:q.kind==='floor'?q.w/2:0)}" r="${q.w*.58}" fill="none" stroke="#f5c962" stroke-width="2.8" stroke-dasharray="6 4"/>`}
+  s+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins" style="cursor:${edit?'grab':'pointer'}">${guides}${art}${ring}</g>`;
+ }
+ Object.assign(ISO,prevISO);
+
+ // 5) LIFTED ARCHITECTURAL CEILING PLANE + BEAMS + PENDANT LAMP CONE
+ if(!gar){
+  const CZ=EX.WH+DZ_CL;
+  const cc=[ep(0,0,CZ),ep(1,0,CZ),ep(1,1,CZ),ep(0,1,CZ)];
+  s+=`<polygon points="${P2(cc)}" fill="${LIGHTEN(TRIM,.05)}" fill-opacity=".22" stroke="rgba(250,234,196,.72)" stroke-width="1.3"/>`;
+  // Timber ceiling joists matching house theme
+  for(const u of [.25,.5,.75]){
+   const a=ep(u,0,CZ),b=ep(u,1,CZ);
+   s+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${AC}" stroke-width="3" opacity=".62"/>`;
+  }
+  // Vertical corner explosion ties
+  [[0,0],[1,0],[1,1],[0,1]].forEach(([u,v])=>{s+=wfLine(ep(u,v,EX.WH),ep(u,v,CZ),.32)});
+  // Hanging warm brass pendant lamp casting cone into empty void
+  const lpTop=ep(.5,.5,CZ),lpBulb=ep(.5,.5,CZ-28);
+  s+=`<line x1="${lpTop[0].toFixed(1)}" y1="${lpTop[1].toFixed(1)}" x2="${lpBulb[0].toFixed(1)}" y2="${lpBulb[1].toFixed(1)}" stroke="#e5be5e" stroke-width="2"/>`;
+  s+=`<polygon points="${P2([[lpBulb[0]-10,lpBulb[1]+3],[lpBulb[0]+10,lpBulb[1]+3],[lpBulb[0]+105,lpBulb[1]+190],[lpBulb[0]-105,lpBulb[1]+190]])}" fill="url(#${uid}lampcone)" pointer-events="none"/>`;
+  s+=`<path d="M${(lpBulb[0]-12).toFixed(1)} ${(lpBulb[1]+4).toFixed(1)} Q${lpBulb[0].toFixed(1)} ${(lpBulb[1]-10).toFixed(1)} ${(lpBulb[0]+12).toFixed(1)} ${(lpBulb[1]+4).toFixed(1)} Z" fill="#d9ad4e" stroke="#6d5022" stroke-width="1"/>`;
+  s+=`<circle cx="${lpBulb[0].toFixed(1)}" cy="${(lpBulb[1]+5).toFixed(1)}" r="4.5" fill="#fff4bd"/>`;
+ }
+
+ // 6) ARCHITECTURAL ELEMENT CALLOUT LABELS ONLY (positioned cleanly in outer dark void)
+ const callout=(px,py,lx,ly,title,mat,dim,align)=>{
+  const anchor=align==='end'?'end':'start',tx=align==='end'?lx-8:lx+8;
+  const sub=`${mat} · ${dim}`;
+  const estW=Math.max(title.length*7.2,sub.length*5.3)+16;
+  const bx=align==='end'?tx-estW+8:tx-8;
+  return `<g class="exp-lbl" pointer-events="none">
+   <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="#f5d98a"/>
+   <polyline points="${px.toFixed(1)},${py.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="rgba(245,217,138,.68)" stroke-width="1"/>
+   <rect x="${bx.toFixed(1)}" y="${(ly-14).toFixed(1)}" width="${estW.toFixed(1)}" height="28" rx="6" fill="rgba(11,15,23,.84)" stroke="rgba(245,217,138,.36)" stroke-width=".9"/>
+   <text x="${tx}" y="${ly-3}" font-size="9.5" font-weight="800" fill="#fcf5e3" text-anchor="${anchor}" letter-spacing=".8" font-family="ui-monospace,SFMono-Regular,monospace">${esc(title)}</text>
+   <text x="${tx}" y="${ly+9}" font-size="8.0" fill="rgba(245,220,165,.86)" text-anchor="${anchor}" font-family="ui-monospace,SFMono-Regular,monospace">${esc(sub)}</text>
+  </g>`;
+ };
+ if(!gar){
+  const ct=ep(.72,.12,EX.WH+DZ_CL);
+  s+=callout(ct[0],ct[1],562,62,'CEILING','TIMBER BEAMS','3.6m × 3.6m','start');
+  const lw=ep(DU_LW,.86,18);
+  const wLabel=rt.wallMat.replace(/\bPlaster\b/i,'Wall').replace(/\s+/g,' ').trim();
+  s+=callout(lw[0],lw[1],22,474,'LEFT WALL',wLabel.length>20?wLabel.split(' ').slice(0,2).join(' '):wLabel,'3.6m × 2.8m','start');
+  const rw=ep(.82,DV_RW,16);
+  s+=callout(rw[0],rw[1],738,392,'RIGHT WALL','WINDOW WALL','3.6m × 2.8m','end');
+ }
+ const fl=ep(.84,.88,DZ_FL-EX.SL/2);
+ const fLabel=rt.floorMat.replace(/\s+/g,' ').trim();
+ s+=callout(fl[0],fl[1],554,502,'FLOOR',fLabel.length>20?fLabel.split(' ').slice(0,2).join(' '):fLabel,'3.6m × 3.6m','start');
+
+ // Bottom-left subtle legend badge
+ s+=`<rect x="22" y="${EX.H-40}" width="218" height="24" rx="12" fill="rgba(16,20,28,.72)" stroke="rgba(245,217,138,.35)" stroke-width="1"/>
+  <text x="34" y="${EX.H-24}" font-size="9.5" font-weight="700" fill="#f5e7c2" font-family="ui-monospace,SFMono-Regular,monospace">EXPLODED 3D · ${items.length} OBJECTS</text>`;
+
+ return `<svg viewBox="0 0 ${EX.W} ${EX.H}" class="exp-svg" role="img" aria-label="Exploded 3D architectural view of ${esc(R_.n)} themed as ${esc(rt.def.n)}">${s}</svg>`;
+}
+
+function isoRefresh(){const el=$('iso');if(!el||!UW)return;if(UW.mode!=='edit'&&!UW.inside)return;const isExp=UW.view==='exploded';el.classList.toggle('is-exp',isExp);el.innerHTML=isExp?explodedRoomSVG(UW.h,UW.ri,UW.sel,UW.mode==='edit',UW.owner):isoSVG(UW.h,UW.ri,UW.sel,UW.mode==='edit');if(UW.mode==='edit')isoBind(el);else el.onclick=isoTapWalk}
 function isoBind(el){let drag=null;
- const pt=e=>{const svg=el.querySelector('svg');if(!svg)return[0,0];const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*ISO.W,(e.clientY-r.top)/r.height*ISO.H]};
+ const pt=e=>{const svg=el.querySelector('svg');if(!svg)return[0,0];const r=svg.getBoundingClientRect();if(UW&&UW.view==='exploded'){const sx=(e.clientX-r.left)/r.width*760,sy=(e.clientY-r.top)/r.height*560;return[(sx-380)*(ISO.K/198)+ISO.X0,(sy-254)*(ISO.KY/99)+ISO.Y0]}return[(e.clientX-r.left)/r.width*ISO.W,(e.clientY-r.top)/r.height*ISO.H]};
  el.onpointerdown=e=>{const g=e.target.closest&&e.target.closest('[data-i]');
   if(!g){if(UW.sel){UW.sel=null;isoRefresh();uSelBar()}return}
   const pid=g.dataset.i,p=UW.h.placed.find(q=>q.i===pid);if(!p)return;UW.sel=pid;drag={p,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}isoRefresh();uSelBar()};
@@ -625,22 +850,24 @@ function item2DPos(p,h){const it=IT[p.k];let s=Math.round(it.s*(p.z||1)),x=Math.
 function itemHTML(p,mode,h){const it=IT[p.k];if(!it)return'';const pos=item2DPos(p,h);
  return `<button class="it${UW&&UW.sel===p.i?' sel':''}" data-i="${esc(p.i)}" style="left:${pos.x}px;top:${pos.y}px;width:${pos.s}px;height:${pos.s}px;--s:${pos.s}px;z-index:${pos.zi}${p.f?';transform:scaleX(-1)':''}" aria-label="${esc(it.n)}, ${it.p} coins" onclick="uTap('${esc(p.i)}')"${mode==='edit'?` onpointerdown="uDown(event,'${esc(p.i)}')"`:''}>${artHTML(it)}</button>`}
 function roomHTML(ri,h,mode){const R_=ROOMS[ri],gar=R_.id==='garden',left=mode==='edit'?0:ri*360;
- const wall=gar?'linear-gradient(180deg,#8ac8f0,#d8effc)':wallBG(h.walls[R_.id]);
+ const rt2=roomTheme(h,ri);const wall=gar?'linear-gradient(180deg,#8ac8f0,#d8effc)':(rt2.customW?wallBG(h.walls[R_.id]):rt2.wall);
  const doorCol=(PN[h.door]||PN['d-brown']).c;
  const wins=gar?'<i class="sunb"></i><i class="cld c1"></i><i class="cld c2"></i>'
   :`<div class="rcrown"></div><div class="base"></div><div class="rwin" style="left:66px"><i class="rwin-cloud"></i><i class="rwin-cloud2"></i></div><div class="rwin-sill" style="left:60px"></div><div class="rsunbeam" style="left:49px"></div><div class="rwin" style="right:50px"><i class="rwin-cloud2" style="top:18px;right:12px"></i></div><div class="rwin-sill" style="right:44px"></div><div class="rsunbeam" style="right:33px"></div>`;
  const dway=ri>0?'<i class="dwy"></i>':`<i class="exitd" style="background:${doorCol}"></i>`;
- return `<div class="room r-${R_.id}" data-r="${ri}" style="left:${left}px;background:${wall}"><div class="floor" style="background:${floorBG(h.floors[R_.id])}"></div>${wins}${dway}<span class="rname" aria-hidden="true">${R_.e} ${R_.n}</span>${h.placed.filter(p=>p.r===ri).map(p=>itemHTML(p,mode,h)).join('')}</div>`}
+ return `<div class="room r-${R_.id}" data-r="${ri}" style="left:${left}px;background:${wall}"><div class="floor" style="background:${rt2.customF?floorBG(h.floors[R_.id]):rt2.floor}"></div>${wins}${dway}<span class="rname" aria-hidden="true">${R_.e} ${R_.n}</span>${h.placed.filter(p=>p.r===ri).map(p=>itemHTML(p,mode,h)).join('')}</div>`}
 
 /* --- shared helpers for navigation, walk, decorate, shop & visiting --- */
 function uRoomTabs(){return `<div class="uroombar" role="group" aria-label="Choose a room">${ROOMS.map((r,i)=>`<button class="btn ${i===UW.ri?'':'ghost'}" aria-pressed="${i===UW.ri}" onclick="uRoomTab(${i})">${r.e} ${r.n}</button>`).join('')}</div>`}
 function uRoomTab(i){if(!UW)return;UW.ri=Math.max(0,Math.min(3,i));UW.sel=null;if(UW.mode==='edit')uEditRender();else uWalkPage()}
 function uStageRefresh(){if(!UW)return;if(UW.view==='2d'){const st=$('ustage');if(st)st.innerHTML=roomHTML(UW.ri,UW.h,UW.mode==='edit'?'edit':'walk');return}if(UW.mode==='edit'||UW.inside)isoRefresh()}
 function uWorldRefresh(){uStageRefresh();if(UW&&UW.mode==='edit'&&$('utab'))uTabRender()}
-function uHouse(h,o){h=HM(h);UW={mode:o.mode,h,owner:o.owner,id:o.id||null,x:60,tx:null,dir:0,cam:0,ri:0,on:false,inside:false,sel:null,sc:1,view:getUView()};
- const nme=esc(hName(h,o.owner)),el=ELEV[h.elev]||ELEVATIONS[0];
- app.innerHTML=`<div class="row between"><h2>${o.mode==='visit'?'Visiting '+nme:nme}</h2><span class="tag">${esc(el.n)}</span></div><p class="lead">${o.mode==='visit'?`You are visiting ${esc(o.owner)}. Look around in isometric or 2D view. Only ${esc(o.owner)} can make changes here.`:'Explore your house in isometric or 2D view. Tap any item to inspect it.'}</p>
- <div class="card center"><div class="uprev big">${houseFront(h)}</div><p><b>${h.placed.length}</b> things inside · worth <b>🪙 ${fmt(hVal(h))}</b></p><div class="row center" style="margin-top:12px"><button class="btn alt" onclick="uEnter()">🚪 ${o.mode==='visit'?'Knock and walk in':'Enter house'}</button>${o.mode==='visit'?'':'<button class="btn ghost" onclick="nav(\'uedit\')">✏️ Decorate</button>'}</div></div>`}
+function uHouse(h,o){h=HM(h);UW={mode:o.mode,h,owner:o.owner,avatar:o.avatar||(o.mode==='visit'?'🦊':S.av),id:o.id||null,x:60,tx:null,dir:0,cam:0,ri:0,on:false,inside:false,sel:null,sc:1,view:getUView()};
+ const nme=esc(hName(h,o.owner)),info=typeof stGetThemeForHome==='function'?stGetThemeForHome(h,o.id):null;
+ const elName=info?`${info.def.e} ${info.def.n}`:(ELEV[h.elev]||ELEVATIONS[0]).n;
+ const visual=typeof stHouseVisualHTML==='function'?`<div class="cms-uhouse-prev">${stHouseVisualHTML({style:h.street&&h.street.style,seed:o.id||o.owner,name:o.owner,avatar:UW.avatar,decor:h.street&&h.street.decor,acc:h.street&&h.street.acc,pose:h.street&&h.street.pose})}</div>`:houseFront(h);
+ app.innerHTML=`<div class="row between"><h2>${o.mode==='visit'?'Visiting '+nme:nme}</h2><span class="tag">${esc(elName)}</span></div><p class="lead">${o.mode==='visit'?`You are visiting ${esc(o.owner)}. Step inside to explore the ${esc(info?info.def.n:'house')} in Exploded 3D, Isometric, or 2D view!`:'Explore your house in Exploded 3D, Isometric, or 2D view. Tap any item to inspect it.'}</p>
+ <div class="card center"><div class="uprev big">${visual}</div><p><b>${h.placed.length}</b> things inside · worth <b>🪙 ${fmt(hVal(h))}</b></p><div class="row center" style="margin-top:12px"><button class="btn alt" onclick="uEnter()">🚪 ${o.mode==='visit'?'Knock and walk in':'Enter house'}</button>${o.mode==='visit'?'':'<button class="btn ghost" onclick="nav(\'uedit\')">✏️ Decorate</button>'}</div></div>`}
 function uEnter(){if(!UW)return;UW.ri=UW.startRoom!=null?UW.startRoom:(UW.ri||0);UW.startRoom=null;UW.view=UW.view||getUView();uWalkPage()}
 const uTour=h=>`<section class="card"><h3>Everything in this house</h3><p><small>${h.placed.length} things · worth 🪙 ${fmt(hVal(h))}. Tap one to jump to it.</small></p><div class="tour">${h.placed.length?h.placed.slice().sort((a,b)=>a.r-b.r||a.x-b.x).map(p=>{const it=IT[p.k];return `<button class="tourit" onclick="uGo('${esc(p.i)}')"><span class="ti">${artHTML(it)}</span><span><b>${esc(it.n)}</b><br><small>${ROOMS[p.r].n} · 🪙 ${it.p}</small></span></button>`}).join(''):'<p><small>Nothing here yet.</small></p>'}</div></section>`;
 function uWalkPage(){if(!UW)return;const h=UW.h;UW.inside=true;UW.view=UW.view||getUView();const is2d=UW.view==='2d';
@@ -656,7 +883,7 @@ function uWalkPage(){if(!UW)return;const h=UW.h;UW.inside=true;UW.view=UW.view||
  app.innerHTML=`<div class="row between"><h2 style="font-size:1.35rem">${esc(hName(h,UW.owner))}</h2><span class="pill">${h.placed.length} things · 🪙 ${fmt(hVal(h))}</span></div>
  <div class="utool">${uRoomTabs()}${uViewToggleHTML()}</div>
  <div class="isowrap" id="iso"></div>
- <p class="ustage-cap">Tap anything to see its name and price, or use voice below to decorate and move around.</p>
+ <p class="ustage-cap">${UW.view==="exploded"?"Exploded 3D architectural view — themed to match the house outside. Tap any floating object to inspect it!":"Tap anything to see its name and price, or use voice below to decorate and move around."}</p>
  <div class="row center" style="margin-top:10px"><button class="btn ghost" onclick="uRoomTab((UW.ri+3)%4)">⏮ Prev room</button><button class="btn ghost" onclick="uRoomTab((UW.ri+1)%4)">Next room ⏭</button>${UW.mode==='visit'?'':'<button class="btn alt" onclick="nav(\'uedit\')">✏️ Decorate</button>'}</div>
  <div id="uinfocard" aria-live="polite"></div>${uTour(h)}
  <p class="center"><button class="btn ghost" onclick="uLeave()">🚪 Leave house</button></p>`;
@@ -688,7 +915,7 @@ function uEditRender(){const h=UW.h;UW.view=UW.view||getUView();const is2d=UW.vi
  <p class="lead">Drag items to move them, switch between Isometric and 2D view, stack items on beds or shelves, or use voice commands below.</p>
  <div class="utool">${uRoomTabs()}${uViewToggleHTML()}</div>
  ${is2d?`<div class="uview edit" id="uview"><div class="ustage single" id="ustage">${roomHTML(UW.ri,h,'edit')}</div></div>`:`<div class="isowrap" id="iso"></div>`}
- <p class="ustage-cap">${is2d?'2D View · drag items along the walls or floor.':'Isometric View · drag furniture or toys anywhere in the room.'}</p>
+ <p class="ustage-cap">${is2d?'2D View · drag items along the walls or floor.':UW.view==='exploded'?'Exploded 3D View · drag floating furniture to rearrange the room!':'Isometric View · drag furniture or toys anywhere in the room.'}</p>
  <div id="selbar" aria-live="polite" style="margin-top:10px"></div>
  <div class="row" role="tablist" aria-label="Decorate options" style="margin-top:12px">
   <button class="btn ${UW.tab==='stuff'?'':'ghost'}" role="tab" aria-selected="${UW.tab==='stuff'}" onclick="uTab('stuff')">🧰 My stuff</button>
@@ -710,10 +937,17 @@ function uTabRender(){const h=UW.h,el=$('utab');if(!el)return;
   el.innerHTML=`<h3>My stuff · ${owned.length} kinds</h3><p><small>Place boxed items into the ${ROOMS[UW.ri].n}, or select placed items to move, rotate, resize or stack them.</small></p>`+(boxed.length?`<h4 style="margin:10px 0 4px">In my box</h4><div class="invgrid">${boxed.map(card).join('')}</div>`:'')+(placed.length?`<h4 style="margin:12px 0 4px">In my rooms</h4><div class="invgrid">${placed.map(card).join('')}</div>`:'');return}
  if(UW.tab==='elev'){el.innerHTML=uElevGridHTML(h);return}
  const R_=ROOMS[UW.ri];const sw=(o,cur,fn)=>`<button class="swatch${cur===o.id?' on':''}" style="background:${o.bg.includes('(')?o.bg:o.c}" onclick="${fn}('${o.id}')" aria-label="${esc(o.n)}, ${pOwn(h,o.id)?'owned':o.p+' coins'}" aria-pressed="${cur===o.id}"><small>${pOwn(h,o.id)?(cur===o.id?'✓':''):'🪙 '+o.p}</small></button>`;
- el.innerHTML=`<h3>Paint & finishes</h3><p><small>Buy a color once and reuse it anytime for free.</small></p>${R_.id==='garden'?'<p><small>The garden sky stays sunny, and you can change the ground below.</small></p>':`<h4>Walls · ${R_.n}</h4><div class="swgrid">${PTYPES.wall.map(o=>sw(o,h.walls[R_.id],'uPaint')).join('')}</div>`}<h4>Floor · ${R_.n}</h4><div class="swgrid">${PTYPES.floor.map(o=>sw(o,h.floors[R_.id],'uPaint')).join('')}</div><h4>Roof (outside)</h4><div class="swgrid">${PTYPES.roof.map(o=>sw(o,h.roof,'uPaint')).join('')}</div><h4>Front door (outside)</h4><div class="swgrid">${PTYPES.door.map(o=>sw(o,h.door,'uPaint')).join('')}</div>`}
-function uElevGridHTML(h){const coins=S.coins||0;
- return `<h3>🏡 House looks (elevations)</h3><p><small>Pick a style for the outside of your house. Unlock new looks with coins — yours stay unlocked forever!</small></p><div class="elevgrid">${ELEVATIONS.map(e=>{const own=elevOwn(h,e.id),on=h.elev===e.id,can=coins>=e.p;
+ el.innerHTML=`<div class="row between"><h3>Paint & finishes</h3><button class="btn ghost" onclick="uResetRoomTheme()">✨ Match outside house theme</button></div><p><small>Buy a color once and reuse it anytime for free.</small></p>${R_.id==='garden'?'<p><small>The garden sky stays sunny, and you can change the ground below.</small></p>':`<h4>Walls · ${R_.n}</h4><div class="swgrid">${PTYPES.wall.map(o=>sw(o,h.walls[R_.id],'uPaint')).join('')}</div>`}<h4>Floor · ${R_.n}</h4><div class="swgrid">${PTYPES.floor.map(o=>sw(o,h.floors[R_.id],'uPaint')).join('')}</div><h4>Roof (outside)</h4><div class="swgrid">${PTYPES.roof.map(o=>sw(o,h.roof,'uPaint')).join('')}</div><h4>Front door (outside)</h4><div class="swgrid">${PTYPES.door.map(o=>sw(o,h.door,'uPaint')).join('')}</div>`}
+function uElevGridHTML(h){
+ if(typeof STREET_CORE!=='undefined'&&STREET_CORE&&Array.isArray(STREET_CORE.STYLES)){
+  const curId=STREET_CORE.resolveStyleId(h.street&&h.street.style,(USER&&USER.id)||P.cur||S.name);
+  return `<h3>🏡 House looks (Nano Banana residential styles)</h3><p><small>Pick your house style — both the outside on Cozy Main Street AND the theme of every room inside match automatically!</small></p><div class="elevgrid">${STREET_CORE.STYLES.map(s=>{const on=curId===s.id;
+   return `<article class="elevcard${on?' on':''}"><div class="epv cms-elev-pv"><img src="${STREET_CORE.ASSET_BASE}${s.file}" alt="${esc(s.n)}"></div><b>${s.e} ${esc(s.n)}</b><small>${esc(s.d)}</small><span class="price">${on?'✓ Active house':'Free style'}</span>${on?'<button class="btn ghost" disabled>Active look</button>':`<button class="btn alt" onclick="uPickStreetStyle('${s.id}')">Use this house</button>`}</article>`}).join('')}</div>`;
+ }
+ const coins=S.coins||0;
+ return `<h3>🏡 House looks (elevations)</h3><p><small>Pick a style for the outside of your house.</small></p><div class="elevgrid">${ELEVATIONS.map(e=>{const own=elevOwn(h,e.id),on=h.elev===e.id,can=coins>=e.p;
   return `<article class="elevcard${on?' on':''}"><div class="epv">${houseFront(h,e.id)}</div><b>${esc(e.n)}</b><small>${esc(e.d)}</small><span class="price">${own?(on?'✓ Using now':'Unlocked'):'🪙 '+e.p}</span>${on?'<button class="btn ghost" disabled>Active look</button>':own?`<button class="btn alt" onclick="uUseElev('${e.id}')">Use this look</button>`:`<button class="btn ${can?'alt':'ghost'}" onclick="uBuyElev('${e.id}')">${can?'Unlock · 🪙 '+e.p:'Need '+(e.p-coins)+' more'}</button>`}</article>`}).join('')}</div>`}
+function uPickStreetStyle(styleId){const h=HM();h.street=Object.assign({},h.street,{style:styleId});save();cloudSync();toast('House & interior theme updated!');if(UW&&UW.mode==='edit'){uEditRender()}else if(CUR==='ushop'){uShop(UA_cat)}else universe()}
 function uSyncCoins(){const c=S.coins||0,t=document.querySelector('#top .coin');if(t)t.textContent='🪙 '+c;const u=$('ucoins');if(u)u.textContent='🪙 '+fmt(c)}
 function uBuyElevNow(id){const h=HM(),e=ELEV[id];if(!e)return false;if(!elevOwn(h,id)){if((S.coins||0)<e.p)return false;S.coins-=e.p;h.elevs[id]=1;try{sfx('catch')}catch(x){}}h.elev=id;save();cloudSync();uSyncCoins();return true}
 function uUseElev(id){if(!uBuyElevNow(id))return;toast('Your house now looks like a '+ELEV[id].n+'!');if(CUR==='ushop')uShop(UA_cat);else if(UW&&UW.mode==='edit'&&$('utab'))uTabRender();else if(CUR==='universe')universe()}
@@ -770,7 +1004,8 @@ function uShop(cat){uStop();cat=cat||UA_cat||'fuzzy';UA_cat=cat;const h=HM(),coi
  :`<div class="shopgrid">${list.map(i=>{const own=uOwned(h,i.id),done=i.u&&own>0,can=coins>=i.p,wish=S.wish&&S.wish[i.id];return `<article class="shopit${done?' got':''}"><div class="sp">${artHTML(i)}</div><b>${esc(i.n)}</b><div class="price">🪙 ${i.p}${wish?' ❤️':''}</div><small>${own?`You own ${own}`:ctLabel(i.c)}</small>${done?'<button class="btn ghost" disabled>✓ In your collection</button>':`<button class="btn ${can?'alt':'ghost'}" aria-disabled="${!can}" onclick="uBuy('${i.id}')">${can?'Buy':'Need '+(i.p-coins)+' more'}</button>`}</article>`}).join('')}</div>`}`}
 function uBuyNow(id){const it=IT[id],h=HM();if(!it||(it.u&&uOwned(h,id))||(S.coins||0)<it.p)return false;S.coins-=it.p;h.owned[id]=uOwned(h,id)+1;save();cloudSync();uSyncCoins();try{sfx('catch')}catch(e){}return true}
 function uPaintNow(id,ri){const h=HM(),o=PN[id];if(!o)return false;if(!pOwn(h,id)){if((S.coins||0)<o.p)return false;S.coins-=o.p;h.paints[id]=1;try{sfx('catch')}catch(e){}}
- const rid=ROOMS[ri].id;if(o.t[0]==='w')h.walls[rid]=id;else if(o.t[0]==='f')h.floors[rid]=id;else if(o.t[0]==='r')h.roof=id;else h.door=id;save();cloudSync();uSyncCoins();uWorldRefresh();if(UW&&UW.mode==='edit'&&$('utab'))uTabRender();return true}
+ const rid=ROOMS[ri].id;h.customPaint=h.customPaint||{};if(o.t[0]==='w'){h.walls[rid]=id;h.customPaint['w_'+rid]=1}else if(o.t[0]==='f'){h.floors[rid]=id;h.customPaint['f_'+rid]=1}else if(o.t[0]==='r')h.roof=id;else h.door=id;save();cloudSync();uSyncCoins();uWorldRefresh();if(UW&&UW.mode==='edit'&&$('utab'))uTabRender();return true}
+function uResetRoomTheme(){if(!UW)return;const h=HM(),rid=ROOMS[UW.ri].id;if(h.customPaint){delete h.customPaint['w_'+rid];delete h.customPaint['f_'+rid]}save();cloudSync();uWorldRefresh();uTabRender();toast('Room now matches your outside house theme!')}
 async function uPaint(id){if(!UW||UW.mode!=='edit')return;const h=UW.h,o=PN[id];
  if(!pOwn(h,id)){if((S.coins||0)<o.p)return toast(`You need ${o.p-(S.coins||0)} more coins for ${o.n}.`);if(await ask('Buy this paint?',`${o.n} costs 🪙 ${o.p}. You will have ${(S.coins||0)-o.p} left.`,[['Buy it'],['Not now','ghost']])!==0)return}
  uPaintNow(id,UW.ri)}
@@ -782,13 +1017,14 @@ async function uBuy(id){const it=IT[id],h=HM();if(it.u&&uOwned(h,id))return toas
 /* --- visiting starter planets & friends --- */
 const NPCP=(k,r,x,f,extra)=>Object.assign({i:'n'+k+r+x,k,r,x,y:IT[k].k==='w'?54:256-IT[k].s,f:f||0,z:1,rot:0},extra||{});
 function npcHomes(){return[
- {id:'npc-luna',nickname:'Luna',avatar:'🦄',grade:2,home:{name:'Luna\u2019s Manor',elev:'castle',elevs:{cottage:1,castle:1},walls:{living:'w-blush',bed:'w-lavender',play:'w-stripes'},floors:{living:'f-light',bed:'f-carpP',play:'f-light'},roof:'r-pink',door:'d-pink',placed:[NPCP('rug',0,130),NPCP('sofa',0,160),NPCP('dresser',0,60),NPCP('books',0,260),NPCP('plant',0,300),NPCP('pr1',0,175,0,{on:'nsofa0160'}),NPCP('bed',1,100),NPCP('teddy',1,130,0,{on:'nbed1100'}),NPCP('dresser',1,260),NPCP('pic',1,170),NPCP('castle',2,90),NPCP('unicorn',2,210),NPCP('tree',3,40),NPCP('fountain',3,150),NPCP('tulip',3,250),NPCP('bunny',3,290)]}},
- {id:'npc-pip',nickname:'Pip',avatar:'🐲',grade:3,home:{name:'Pip\u2019s Modern Lab',elev:'modern',elevs:{cottage:1,modern:1},walls:{living:'w-sage',bed:'w-slate',play:'w-stars'},floors:{living:'f-wood',bed:'f-light',play:'f-carpB'},roof:'r-navy',door:'d-teal',placed:[NPCP('rug',0,130),NPCP('tv',0,60),NPCP('sofa',0,220,0,{rot:2}),NPCP('books',0,280),NPCP('pk1',0,285,0,{on:'nbooks0280'}),NPCP('bed',1,80),NPCP('desk',1,230),NPCP('scope',1,240,0,{on:'ndesk1230'}),NPCP('map',1,160),NPCP('console',2,70),NPCP('rocket',2,150),NPCP('pk4',2,230),NPCP('pine',3,36),NPCP('bike',3,140),NPCP('fire',3,230),NPCP('puppy',3,280)]}}]}
+ {id:'npc-luna',nickname:'Luna',avatar:'🦄',grade:2,home:{name:'Luna\u2019s Manor',elev:'castle',elevs:{cottage:1,castle:1},street:{style:'greenhouse',pose:'outside',decor:'auto',acc:'none'},walls:{living:'w-lavender',bed:'w-lavender',play:'w-sage'},floors:{living:'f-light',bed:'f-light',play:'f-light'},roof:'r-purple',door:'d-pink',placed:[NPCP('rug',0,130),NPCP('sofa',0,160),NPCP('dresser',0,60),NPCP('books',0,260),NPCP('plant',0,300),NPCP('pr1',0,175,0,{on:'nsofa0160'}),NPCP('bed',1,100),NPCP('teddy',1,130,0,{on:'nbed1100'}),NPCP('dresser',1,260),NPCP('pic',1,170),NPCP('castle',2,90),NPCP('unicorn',2,210),NPCP('tree',3,40),NPCP('fountain',3,150),NPCP('tulip',3,250),NPCP('bunny',3,290)]}},
+ {id:'npc-pip',nickname:'Pip',avatar:'🐲',grade:3,home:{name:'Pip\u2019s Cottage',elev:'modern',elevs:{cottage:1,modern:1},street:{style:'clocktower',pose:'outside',decor:'auto',acc:'none'},walls:{living:'w-teal',bed:'w-slate',play:'w-cream'},floors:{living:'f-wood',bed:'f-light',play:'f-wood'},roof:'r-green',door:'d-teal',placed:[NPCP('rug',0,130),NPCP('tv',0,60),NPCP('sofa',0,220,0,{rot:2}),NPCP('books',0,280),NPCP('pk1',0,285,0,{on:'nbooks0280'}),NPCP('bed',1,80),NPCP('desk',1,230),NPCP('scope',1,240,0,{on:'ndesk1230'}),NPCP('map',1,160),NPCP('console',2,70),NPCP('rocket',2,150),NPCP('pk4',2,230),NPCP('pine',3,36),NPCP('bike',3,140),NPCP('fire',3,230),NPCP('puppy',3,280)]}}]}
 async function uView(id){uStop();app.innerHTML='<h2>Visiting…</h2><p role="status">Opening the door…</p>';let o=null;
- if(String(id).startsWith('npc-')){const n=npcHomes().find(x=>x.id===id);if(n)o={owner:n.nickname,home:n.home}}
- else if(SB&&USER){try{const r=await SB.rpc('get_home',{p_id:id});if(!r.error&&r.data&&r.data.home)o={owner:String(r.data.nickname||'A friend').replace(/[<>&"'`]/g,''),home:r.data.home}}catch(e){}}
+ if(String(id).startsWith('npc-')){const n=npcHomes().find(x=>x.id===id);if(n)o={owner:n.nickname,avatar:n.avatar,home:n.home}}
+ else if(SB&&USER){try{const r=await SB.rpc('get_home',{p_id:id});if(!r.error&&r.data)o={owner:String(r.data.nickname||'A friend').replace(/[<>&"'`]/g,''),avatar:r.data.avatar||'🦊',home:r.data.home||{}}}catch(e){}}
+ else if(typeof P!=='undefined'&&P.list&&P.list[id]){const pl=P.list[id];o={owner:pl.name||'A friend',avatar:pl.av||'🦊',home:pl.home||{}}}
  if(!o){app.innerHTML='<h2>House not found</h2><div class="card center"><p>This house is private or could not be opened.</p><button class="btn" onclick="back()">← Back</button></div>';return}
- uHouse(JSON.parse(JSON.stringify(o.home)),{mode:'visit',owner:o.owner,id})}
+ uHouse(JSON.parse(JSON.stringify(o.home)),{mode:'visit',owner:o.owner,avatar:o.avatar,id})}
 function uWalk(){uHouse(HM(),{mode:'own',owner:S.name})}
 addEventListener('keydown',e=>{if(!UW||!UW.on||!UW.inside||UW.view!=='2d')return;if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;if(e.key==='ArrowLeft'||e.key==='a'){UW.dir=-1;UW.tx=null;e.preventDefault()}else if(e.key==='ArrowRight'||e.key==='d'){UW.dir=1;UW.tx=null;e.preventDefault()}});
 addEventListener('keyup',e=>{if(UW&&(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='a'||e.key==='d'))UW.dir=0});
@@ -861,7 +1097,7 @@ function vRun(raw){const low=String(raw||'').toLowerCase().trim();if(!low)return
  const elevId=vElev(t);
  if(/\b(house look|house looks|elevation|elevations|exterior|outside look|facade)\b/.test(t)||(elevId&&/\b(buy|unlock|use|switch|change|make|set|try|show|want|get)\b/.test(t))){
   if(vis)return 'You are visiting. You can only change your own house.';
-  if(!elevId){nav('uedit');setTimeout(()=>uTab('elev'),0);return 'Here are the house looks! Say the name of one, like "change house look to Modern Villa".'}
+  if(!elevId){nav('uedit');setTimeout(()=>uTab('elev'),0);return 'Here are the house looks! Say the name of one, like "change house look to Sage Storybook Cottage".'}
   const el=ELEV[elevId];if(elevOwn(h,elevId)){uBuyElevNow(elevId);if(CUR==='universe')universe();else if(UW&&UW.mode==='edit'&&$('utab'))uTabRender();return `Your house now looks like a ${el.n}!`}
   if((S.coins||0)<el.p)return `${el.n} costs ${el.p} coins, and you have ${S.coins||0}. You need ${el.p-(S.coins||0)} more.`;
   VC.pending={kind:'elev',id:elevId};return `${el.n} costs ${el.p} coins. You have ${S.coins}. Say yes to unlock it!`}
