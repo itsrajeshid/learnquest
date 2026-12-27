@@ -864,6 +864,7 @@
     if (typeof S !== 'undefined' && S) {
       S.xp = (S.xp || 0) + xp;
       S.coins = (S.coins || 0) + coins;
+      if (typeof bankLog === 'function' && coins > 0) bankLog(coins, 'chess', isWin ? `Won chess vs ${d.n}` : isDraw ? `Drew chess vs ${d.n}` : `Played chess vs ${d.n}`);
       (S.hist = S.hist || []).push({
         t: Date.now(),
         m: 'chess',

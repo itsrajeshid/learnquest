@@ -652,6 +652,57 @@ html[data-theme="dark"] .ps-add-btn.added{color:#8be4ab}
 .ps-sel-card{padding:12px 14px;border-radius:16px}
 .ps-sel-card .selc-grp{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .ps-sel-card .selc-lbl{display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:5px}
+/* My Bank module */
+.av-bank{width:56px;height:56px;border-width:2.5px}
+.bk-hero{background:linear-gradient(135deg,rgba(247,223,179,.36) 0%,var(--card) 58%,rgba(62,163,106,.10) 100%);border:1.5px solid rgba(215,177,87,.45)}
+.bk-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bk-hero-id{display:flex;align-items:center;gap:14px}
+.bk-bal{font-size:2.1rem;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.bk-bal small{font-size:1rem;font-weight:600;color:var(--mute)}
+.bk-save-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.82rem;font-weight:700}
+.bk-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.bk-kpis{grid-template-columns:1fr}}
+.bk-kpi{padding:12px;border-radius:14px;background:var(--soft);border:1px solid var(--line);text-align:center}
+.bk-kpi b{display:block;font-size:1.3rem;margin-bottom:2px}
+.bk-kpi small{color:var(--mute);font-size:.78rem;font-weight:600}
+.bk-kpi.in b{color:#2d8251}
+.bk-kpi.out b{color:#c25f3f}
+html[data-theme="dark"] .bk-kpi.in b{color:#7ee0a5}
+html[data-theme="dark"] .bk-kpi.out b{color:#f0a386}
+.bk-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:860px){.bk-grid{grid-template-columns:1fr}}
+.bk-mnav{display:inline-flex;align-items:center;gap:6px;font-size:.86rem}
+.bk-mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+@media(max-width:520px){.bk-mstats{grid-template-columns:repeat(2,1fr)}}
+.bk-ms{padding:7px 8px;border-radius:10px;background:var(--soft);text-align:center}
+.bk-ms small{display:block;font-size:.7rem;color:var(--mute)}
+.bk-ms b{font-size:.96rem}
+.bk-ms.in b{color:#2d8251}
+.bk-ms.out b{color:#c25f3f}
+html[data-theme="dark"] .bk-ms.in b{color:#7ee0a5}
+html[data-theme="dark"] .bk-ms.out b{color:#f0a386}
+.bk-chart{display:block;width:100%;height:auto}
+.bk-legend{display:flex;justify-content:center;gap:16px;font-size:.78rem;color:var(--mute);margin-top:4px}
+.bk-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.bk-goal-bar{height:16px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bk-goal-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e6b850,#3ea36a);transition:width .35s ease}
+.bk-cat-row{margin-bottom:10px}
+.bk-cat-top{display:flex;justify-content:space-between;gap:8px;font-size:.86rem;margin-bottom:4px}
+.bk-cat-top small{color:var(--mute);font-weight:500}
+.bk-cat-bar{height:9px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bk-cat-bar i{display:block;height:100%;border-radius:999px}
+.bk-tx-list{display:flex;flex-direction:column;gap:7px;max-height:380px;overflow-y:auto;padding-right:2px}
+.bk-tx{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.bk-tx-ic{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:1.05rem;flex:none}
+.bk-tx-meta{flex:1;min-width:0}
+.bk-tx-meta b{display:block;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-tx-meta small{color:var(--mute);font-size:.74rem}
+.bk-tx-amt{font-weight:800;font-size:.96rem;white-space:nowrap}
+.bk-tx-amt.pos{color:#2d8251}
+.bk-tx-amt.neg{color:#c25f3f}
+html[data-theme="dark"] .bk-tx-amt.pos{color:#7ee0a5}
+html[data-theme="dark"] .bk-tx-amt.neg{color:#f0a386}
+.bk-empty{color:var(--mute);font-size:.86rem;text-align:center;padding:12px 6px;margin:0}
 </style>
 </head>
 <body>
@@ -668,6 +719,7 @@ html[data-theme="dark"] .ps-add-btn.added{color:#8be4ab}
 <script src="face.js"></script>
 <script src="universe.js"></script>
 <script src="street.js"></script>
+<script src="bank.js"></script>
 <script>
 const T={kang:{n:'Math Kangaroo',e:'🦘'},add:{n:'Adding',e:'➕'},sub:{n:'Subtracting',e:'➖'},mul:{n:'Times Tables',e:'✖️'},frac:{n:'Fractions',e:'🍕'},pat:{n:'Patterns',e:'🔷'},word:{n:'Spelling',e:'🔤'},vow:{n:'Vowel Sounds',e:'🅰️'},dig:{n:'Digraphs',e:'🗣️'},sci:{n:'Science',e:'🔬'},geo:{n:'World & Maps',e:'🗺️'},nat:{n:'Nature & Space',e:'🌍'},scioly:{n:'Science Olympiad',e:'🏅'},moems:{n:'MOEMS Math',e:'🏆'},nlmc:{n:'Noetic Math',e:'🔢'},invent:{n:'Invention Convention',e:'💡'},explora:{n:'ExploraVision',e:'🚀'},rsm:{n:'Brain Puzzles',e:'🧠'},meas:{n:'Weights & Lengths',e:'⚖️'},gram:{n:'Grammar',e:'✏️'}};
 const AV_MAP={
@@ -833,11 +885,9 @@ const BADGES=[
 {k:'perfect',t:'Perfect Mission',d:'Get all questions right once',ic:'⭐',check:s=>(s.hist||[]).some(h=>h.r===h.n&&h.n>=5)},
 {k:'sci3',t:'Lab Explorer',d:'Finish 3 Science Lab lessons',ic:'🔬',check:s=>labDoneCount(s)>=3},
 {k:'sciAll',t:'Science Star',d:'Finish all Science Lab lessons',ic:'🌟',check:s=>labDoneCount(s)>=LABS.length},
-{k:'xp500',t:'Quest Hero',d:'Reach 500 XP',ic:'🦸',check:s=>(s.xp||0)>=500},
-{k:'math3',t:'Math Explorer',d:'Finish 3 Math Lab modules',ic:'🧮',check:s=>mathDoneCount(s)>=3},
-{k:'mathAll',t:'Math Champion',d:'Finish all Math Lab modules',ic:'📐',check:s=>mathDoneCount(s)>=MATH_LABS.length}
+{k:'xp500',t:'Quest Hero',d:'Reach 500 XP',ic:'🦸',check:s=>(s.xp||0)>=500}
 ];
-function grantBadge(k){if(S.badges[k])return false;const b=BADGES.find(x=>x.k===k);if(!b)return false;S.badges[k]=Date.now();S.coins=(S.coins||0)+15;S.xp=(S.xp||0)+25;return b}
+function grantBadge(k){if(S.badges[k])return false;const b=BADGES.find(x=>x.k===k);if(!b)return false;S.badges[k]=Date.now();S.coins=(S.coins||0)+15;if(typeof bankLog==='function')bankLog(15,'quest','Badge: '+b.t);S.xp=(S.xp||0)+25;return b}
 function checkBadges(){const got=[];for(const b of BADGES){if(!S.badges[b.k]&&b.check(S)){const g=grantBadge(b.k);if(g)got.push(g)}}return got}
 function dailyKey(){return ymd(0)}
 function getDaily(){
@@ -864,7 +914,7 @@ function bumpDaily(kind,topic,stars){
 function claimDaily(id){
   const d=getDaily();const q=d.quests.find(x=>x.id===id);
   if(!q||q.have<q.need||q.claimed)return;
-  q.claimed=true;S.coins=(S.coins||0)+q.reward;S.xp=(S.xp||0)+10;save();cloudSync();toast('+'+q.reward+' coins! 🪙');checkBadges();
+  q.claimed=true;S.coins=(S.coins||0)+q.reward;if(typeof bankLog==='function'&&q.reward>0)bankLog(q.reward,'quest',q.t||'Daily quest reward');S.xp=(S.xp||0)+10;save();cloudSync();toast('+'+q.reward+' coins! 🪙');checkBadges();
 }
 function rewardPop(title,body){
   const el=document.createElement('div');el.className='reward-pop';el.innerHTML=`<div class="inner"><div class="big">${title}</div><p>${body}</p></div>`;
@@ -997,7 +1047,7 @@ function rewards(){
   }).join('');
   app.innerHTML=`<h2>🏅 Badges & Quests</h2>
   <div class="card"><div class="row between"><b>Your coins</b><span class="pill coin">🪙 ${S.coins||0}</span></div>
-  <p><small>Earn coins by finishing missions, daily quests, Math Lab, and Science Lab. Level: ${Math.floor((S.xp||0)/100)+1} · XP ${S.xp||0}</small></p></div>
+  <p><small>Earn coins by finishing missions, daily quests, Grand Chess, and Science Lab. Level: ${Math.floor((S.xp||0)/100)+1} · XP ${S.xp||0}</small></p></div>
   <div class="card"><h3>Daily quests</h3>
   ${d.quests.map(q=>`<div class="daily-card ${q.have>=q.need?'done':''}">
     <span>${q.have>=q.need?'✅':'🎯'}</span>
@@ -1036,7 +1086,7 @@ function labPick(i){
   const L=G.lab,q=L.qs[G.qi],btns=document.querySelectorAll('.opt');
   const ok=btns[i].textContent===q.ans;
   btns.forEach(b=>b.disabled=true);
-  if(ok){btns[i].classList.add('good');G.right++;S.xp+=8;S.coins=(S.coins||0)+3;beep(1)}
+  if(ok){btns[i].classList.add('good');G.right++;S.xp+=8;S.coins=(S.coins||0)+3;if(typeof bankLog==='function')bankLog(3,'lab',(G.lab&&G.lab.title?G.lab.title:'Science Lab')+' question');beep(1)}
   else{btns[i].classList.add('no');const good=[...btns].find(b=>b.textContent===q.ans);if(good)good.classList.add('good');beep(0)}
   $('fb').innerHTML=ok?`<p class="big">${avImgHTML(S.av,'av-inline','port')} Nice thinking!</p>`:`<p>The answer is <b>${q.ans}</b>.</p>`;
   G.qi++;save();setTimeout(labQuiz, ok?900:1400);
@@ -1047,8 +1097,8 @@ function labDone(){
   const first=!(prev&&(prev===1||prev.done));
   const best=prev&&prev.best!=null?Math.max(prev.best,G.right):G.right;
   S.sciLab[L.id]={done:1,right:G.right,total:L.qs.length,best:best,at:Date.now(),topic:L.topic||''};
-  if(first){S.coins=(S.coins||0)+20;S.xp+=30;rewardPop('🔬 Lab complete!','+20 coins · +30 XP')}
-  else{S.coins=(S.coins||0)+5;S.xp+=8}
+  if(first){S.coins=(S.coins||0)+20;if(typeof bankLog==='function')bankLog(20,'lab',L.title+' completed');S.xp+=30;rewardPop('🔬 Lab complete!','+20 coins · +30 XP')}
+  else{S.coins=(S.coins||0)+5;if(typeof bankLog==='function')bankLog(5,'lab',L.title+' review');S.xp+=8}
   const got=checkBadges();save();cloudSync();
   const stars=G.right>=L.qs.length?3:G.right>=2?2:1;
   app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
@@ -1343,7 +1393,7 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   bump();let delta=0;let frogEv='';
   if(G.tries==0){delta=record(q.t,1);G.right++;S.xp+=10;frogEv=frogOnCorrect()}
   else S.xp+=3;
-  if(delta>0){S.coins=(S.coins||0)+12;S.xp+=15;checkBadges();rewardPop('⬆️ Level up!','Harder questions ahead · +12 coins')}
+  if(delta>0){S.coins=(S.coins||0)+12;if(typeof bankLog==='function')bankLog(12,'level',(T[q.t]&&T[q.t].n?T[q.t].n+' ':'')+'Level-up bonus');S.xp+=15;checkBadges();rewardPop('⬆️ Level up!','Harder questions ahead · +12 coins')}
   // Only jump forward when answered correctly
   G._frogSad=false;
   const pond=app.querySelector('.pond');
@@ -1371,7 +1421,7 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
 
 function finish(){G.active=false;S.paused=null;const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:1;
  const wasLocked=!quizGateDone();quizGateBump();
- const frogWin=(G.frog||0)>=n;const coinsEarned=st*8+G.right*2+(frogWin?15:0);S.xp+=st*5+(frogWin?10:0);S.coins=(S.coins||0)+coinsEarned;if(frogWin)sfx('win');
+ const frogWin=(G.frog||0)>=n;const coinsEarned=st*8+G.right*2+(frogWin?15:0);S.xp+=st*5+(frogWin?10:0);S.coins=(S.coins||0)+coinsEarned;if(typeof bankLog==='function'&&coinsEarned>0)bankLog(coinsEarned,'quiz',(MODE[G.mode]||'Quiz mission').replace(/^[^\w]+/,'')+(G.topic&&T[G.topic]?' · '+T[G.topic].n:''));if(frogWin)sfx('win');
  if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();
  if(st>=3)bumpDaily('stars',null,3);
  for(let i=0;i<G.right;i++)bumpDaily('ans',G.topic);
@@ -1414,14 +1464,14 @@ function finishSetup(){if(ob.g==null){toast('Pick your grade to continue.');retu
  history.replaceState({n:'home',a:[],d:history.state?.d||0},'','#home');CUR='home';home();
  if(first)ask('How to play 🎮','1. Answer questions to earn XP and level up.<br>2. If you miss one, a picture lesson helps you learn.<br>3. Questions get harder as you do well!',[["Let's play!"]])}
 function fun(){app.innerHTML=`<h2>🎲 Fun Zone</h2><div class="sg">
-<button class="scard" onclick="nav('mathlab')"><span class="big">🧮</span><b>Math Lab</b><small>Lessons & challenges</small></button>
 <button class="scard" onclick="nav('lab')"><span class="big">🔬</span><b>Science Lab</b><small>Real-world experiments</small></button>
 <button class="scard" onclick="nav('sudoku')"><span class="big">🧩</span><b>Sudoku</b><small>Puzzles with numbers or pictures</small></button>
 <button class="scard" onclick="nav('chess')"><span class="big">♟️</span><b>Grand Chess</b><small>Play &amp; get move-by-move coaching</small></button>
 <button class="scard" onclick="nav('scientists')"><span class="big">🔭</span><b>Meet Scientists</b><small>${SCN.filter(x=>rd()[x.n]).length} of ${SCN.length} read</small></button>
 <button class="scard" onclick="nav('rewards')"><span class="big">🏅</span><b>Badges & Quests</b><small>${Object.keys(S.badges||{}).length} badges · 🪙 ${S.coins||0}</small></button>
+<button class="scard" onclick="nav('bank')"><span class="big">🏦</span><b>My Bank</b><small>Coins, spending &amp; savings goal</small></button>
 </div>`}
-function learn(){skills();app.querySelector('h2').textContent='📚 Learn';app.insertAdjacentHTML('afterbegin','<div class="row center"><button class="btn" onclick="start(\'practice\')">▶ Mission for me</button><button class="btn teal" onclick="start(\'place\')">🗺️ Explorer Quest</button><button class="btn alt" onclick="nav(\'mathlab\')">🧮 Math Lab</button></div>')}
+function learn(){skills();app.querySelector('h2').textContent='📚 Learn';app.insertAdjacentHTML('afterbegin','<div class="row center"><button class="btn" onclick="start(\'practice\')">▶ Mission for me</button><button class="btn teal" onclick="start(\'place\')">🗺️ Explorer Quest</button></div>')}
 async function install(){DEF.prompt();await DEF.userChoice;DEF=null;me()}
 function skills(){const ks=weakest();
  app.innerHTML=`<div class="row between"><h2>My Skill Map</h2><span></span></div>
@@ -1690,8 +1740,8 @@ function frogSfx(ev){
 }
 
 const U_ROUTES=/^(universe|uwalk|uedit|ushop|uvisit|uview)$/;
-const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),chess:()=>chess(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>mathLab(),rewards:()=>rewards(),board:()=>board(),invite:()=>inviteFriends(),universe:()=>universe(),uwalk:()=>uWalk(),uedit:()=>uEdit(),ushop:c=>uShop(c),uvisit:()=>uVisit(),uview:id=>uView(id)};
-const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',mathlab:'mathlab',lab:'lab',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',chess:'chess',rewards:'rewards',board:'board',invite:'invite',progress:'progress',report:'progress',me:'me',setup:'me',grown:'grown',universe:'universe',uwalk:'universe',uedit:'universe',ushop:'universe',uvisit:'universe',uview:'universe'};
+const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),chess:()=>chess(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>home(),bank:()=>myBank(),rewards:()=>rewards(),board:()=>board(),invite:()=>inviteFriends(),universe:()=>universe(),uwalk:()=>uWalk(),uedit:()=>uEdit(),ushop:c=>uShop(c),uvisit:()=>uVisit(),uview:id=>uView(id)};
+const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',lab:'lab',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',chess:'chess',bank:'bank',rewards:'rewards',board:'board',invite:'invite',progress:'progress',report:'progress',me:'me',setup:'me',grown:'grown',universe:'universe',uwalk:'universe',uedit:'universe',ushop:'universe',uvisit:'universe',uview:'universe'};
 function nav(n,...a){const d=(history.state?.d||0)+1;history.pushState({n,a,d},'','#'+n+(a.length?'/'+a.join('/'):''));draw({n,a})}
 function draw(s){if(typeof faceStopCam==='function')faceStopCam();if(G&&G.active&&G.queue&&G.i<G.queue.length){savePaused();toast('Game paused. Resume it from Home.')}if(typeof vStop==='function'&&!/^(universe|uwalk|uedit|ushop|uview)$/.test(s.n))vStop();if(typeof uStop==='function'&&!/^(uwalk|uedit|uview)$/.test(s.n))uStop();CUR=s.n;if(U_ROUTES.test(s.n)&&!quizGateDone()){uLockedScreen();return}(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
 function back(){history.state&&history.state.d>0?history.back():nav('home')}
@@ -1725,9 +1775,9 @@ async function grown(){if(!await pinGate()){back();return}const sy=+localStorage
  <div class="card"><h3>Privacy</h3><p>Nickname, buddy, grade and scores are stored in your Supabase project and protected by login. Use a nickname instead of a full name. If a child is under 13, a parent should create the account.</p></div>`}
 /* ---------- side navigation, home, pause/resume, moss garden, leaderboard ---------- */
 const SIDE=[['Play',[['home','🏠','Home'],['chess','♟️','Grand Chess'],['sudoku','🧩','Sudoku']]],
- ['Learn',[['learn','📚','My skills'],['mathlab','🧮','Math Lab'],['lab','🔬','Science Lab'],['scientists','🔭','Meet Scientists']]],
+ ['Learn',[['learn','📚','My skills'],['lab','🔬','Science Lab'],['scientists','🔭','Meet Scientists']]],
  ['Explore',[['universe','🏡','My Universe']]],
- ['My space',[['progress','📈','My progress'],['rewards','🏅','Badges & quests'],['board','🏆','Leaderboard'],['invite','💌','Invite friends'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
+ ['My space',[['bank','🏦','My Bank'],['progress','📈','My progress'],['rewards','🏅','Badges & quests'],['board','🏆','Leaderboard'],['invite','💌','Invite friends'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
 function renderSide(){const sd=$('side'),act=TAB[CUR]||'home',lv=Math.floor((S.xp||0)/100)+1,uLock=!quizGateDone(),had=document.activeElement&&sd.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.r:null;
  sd.innerHTML=`<div class="side-head"><div class="side-brand"><span aria-hidden="true">🐸</span> LearnQuest</div><button class="iconbtn side-x" onclick="closeSide()" aria-label="Close menu">✕</button></div>
  <div class="side-me"><span class="sav" aria-hidden="true">${avImgHTML(S.av,'av-side','port')}</span><div><b>${S.name}</b><br><small>${gname(S.grade)} · Level ${lv}</small></div></div>
@@ -1738,7 +1788,7 @@ function openSide(){$('side').classList.add('open');$('scrim').hidden=false;cons
 function closeSide(silent){$('side').classList.remove('open');$('scrim').hidden=true;const h=$('hb');if(h){h.setAttribute('aria-expanded','false');if(!silent&&h.focus)h.focus()}}
 function afterRender(){const on=!!P.cur&&!app.querySelector('.nc');$('side').hidden=!on;$('top').hidden=!on;document.body.classList.toggle('hasnav',on);if(!on)closeSide(true);
  if(on){const d=history.state&&history.state.d>0,sy=SYNC.s;
-  $('top').innerHTML=`<div class="topin"><button class="iconbtn hb" id="hb" aria-label="Open menu" aria-controls="side" aria-expanded="false" onclick="openSide()">☰ Menu</button>${d?'<button class="iconbtn" onclick="back()" aria-label="Go back">← Back</button>':''}<button class="who" onclick="nav('me')" aria-label="Open my profile and settings">${avImgHTML(S.av,'av-top','port')}<b>${S.name}</b><span class="pill">Lv ${Math.floor((S.xp||0)/100)+1}</span><span class="pill coin">🪙 ${S.coins||0}</span><span class="bar" style="flex:1;min-width:40px"><i style="width:${(S.xp||0)%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span></button>${CLOUD?`<span id="sync" class="sync ${sy}" role="status">${sy=='ok'?'☁️ Saved':sy=='busy'?'☁️ Saving…':sy=='err'?'⚠️ Not saved':''}</span>`:''}<button class="iconbtn out" onclick="logout()">Log out</button></div>`;
+  $('top').innerHTML=`<div class="topin"><button class="iconbtn hb" id="hb" aria-label="Open menu" aria-controls="side" aria-expanded="false" onclick="openSide()">☰ Menu</button>${d?'<button class="iconbtn" onclick="back()" aria-label="Go back">← Back</button>':''}<button class="who" onclick="nav('me')" aria-label="Open my profile and settings">${avImgHTML(S.av,'av-top','port')}<b>${S.name}</b><span class="pill">Lv ${Math.floor((S.xp||0)/100)+1}</span><span class="bar" style="flex:1;min-width:40px"><i style="width:${(S.xp||0)%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span></button><button type="button" class="pill coin" style="border:0;cursor:pointer;font-family:inherit" onclick="nav('bank')" aria-label="Open My Bank, ${S.coins||0} coins" title="Open My Bank">🪙 ${S.coins||0}</button>${CLOUD?`<span id="sync" class="sync ${sy}" role="status">${sy=='ok'?'☁️ Saved':sy=='busy'?'☁️ Saving…':sy=='err'?'⚠️ Not saved':''}</span>`:''}<button class="iconbtn out" onclick="logout()">Log out</button></div>`;
   renderSide()}
  const h=app.querySelector('h1,h2'),t=h?h.textContent:'';if(t&&t!==lastH){lastH=t;scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}}
 /* ----- pause / resume ----- */
@@ -1758,7 +1808,7 @@ function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)retur
   :`<button class="cta" onclick="start('${S.placed?'practice':'place'}')"><span class="big" style="font-size:2.6rem">▶</span><span><b style="font-size:1.4rem">Start playing</b><br>${S.placed?`A mission picked for you · focus: ${T[nx].e} ${T[nx].n}`:`Begin with the Explorer Quest (${ks.length*2} quick questions)`}</span></button>`;
  app.innerHTML=`<section class="card pcard" aria-label="My scores"><div class="pav-big" aria-hidden="true">${avImgHTML(S.av,'av-hero','wave')}</div><div class="pinfo"><h1>Hi ${S.name}!</h1><p class="sub">${gname(S.grade)} · Level ${lv}</p>
   <div class="bar" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xp%100}"><i style="width:${xp%100}%"></i></div><small>${100-xp%100} XP to Level ${lv+1}</small></div>
-  <div class="stats"><div class="stat"><b>⭐ ${fmt(xp)}</b><small>points</small></div><div class="stat"><b>🪙 ${fmt(S.coins||0)}</b><small>coins</small></div><div class="stat"><b>🔥 ${streakNow()}</b><small>day streak</small></div><div class="stat"><b>🏅 ${got.length}/${BADGES.length}</b><small>badges</small></div></div></section>
+  <div class="stats"><div class="stat"><b>⭐ ${fmt(xp)}</b><small>points</small></div><div class="stat" role="button" tabindex="0" style="cursor:pointer" onclick="nav('bank')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nav('bank')}" title="Open My Bank"><b>🪙 ${fmt(S.coins||0)}</b><small>coins · bank</small></div><div class="stat"><b>🔥 ${streakNow()}</b><small>day streak</small></div><div class="stat"><b>🏅 ${got.length}/${BADGES.length}</b><small>badges</small></div></div></section>
  ${main}
  <div class="two"><section class="card" aria-labelledby="sh"><h3 id="sh">💪 My strengths</h3>${strong.length?`<div class="tagrow">${strong.map(k=>`<span class="tag strong">${T[k].e} ${T[k].n}</span>`).join('')}</div>`:'<p><small>Play a few missions and your strengths will show up here.</small></p>'}</section>
  <section class="card" aria-labelledby="wh"><h3 id="wh">🌱 Let's improve</h3>${weak.length?weak.slice(0,4).map(k=>`<div class="row between" style="margin:6px 0"><span class="tag weak">${T[k].e} ${T[k].n}</span><button class="iconbtn" onclick="start('practice','${k}')">Practice</button></div>`).join(''):'<p><small>No weak spots right now. Great work!</small></p>'}</section></div>
@@ -1960,29 +2010,18 @@ function report(id){const p=P.list[id]||S,ks=GT[p.grade==null?5:p.grade],ac=k=>{
  const notStarted=LABS.filter(L=>!labEntry(p,L.id)).map(L=>L.title);
  app.innerHTML=`<div class="row between noprint"><button class="btn ghost" onclick="back()">← Back</button><button class="btn" onclick="print()">🖨️ Print</button></div>
  <div class="card"><h2 style="display:flex;align-items:center;gap:8px">${avImgHTML(p.av,'av-report','port')}<span>${p.name}: progress report</span></h2><p>${gname(p.grade)} · Level ${Math.floor((p.xp||0)/100)+1} · ${p.xp||0} XP · 🪙 ${p.coins||0} coins · ${new Date().toLocaleDateString()}</p>
- <p>Games played: ${g.length} · Average score: ${avg}% · Sudoku solved: ${h.filter(x=>x.m=='sudoku').length} · Chess games: ${h.filter(x=>x.m=='chess').length} (${h.filter(x=>x.m=='chess'&&x.res=='win').length} wins) · Scientists read: ${Object.keys(p.read||{}).length}/${SCN.length} · Science labs: ${labN}/${LABS.length} · Math modules: ${mathDoneCount(p)}/${MATH_LABS.length}</p></div>
+ <p>Games played: ${g.length} · Average score: ${avg}% · Sudoku solved: ${h.filter(x=>x.m=='sudoku').length} · Chess games: ${h.filter(x=>x.m=='chess').length} (${h.filter(x=>x.m=='chess'&&x.res=='win').length} wins) · Scientists read: ${Object.keys(p.read||{}).length}/${SCN.length} · Science labs: ${labN}/${LABS.length}</p></div>
  <div class="card" style="overflow-x:auto"><h3>Skill map</h3><table class="rt"><tr><th>Topic</th><th>Level</th><th>Recent accuracy</th><th>Status</th></tr>${ks.map(k=>`<tr><td>${T[k].e} ${T[k].n}</td><td>${p.st[k].lvl}/5</td><td>${ac(k)===null?'-':ac(k)+'%'}</td><td>${st(k)}</td></tr>`).join('')}</table></div>
  <div class="card" style="overflow-x:auto"><h3>🔬 Science Lab progress</h3>
  <p><small>Each lab teaches a real-world idea, then checks understanding with 3 challenge questions. Best score is kept.</small></p>
  <table class="rt"><tr><th>Lab</th><th>Topic</th><th>Status</th><th>Best score</th><th>Last done</th></tr>${labRows}</table>
  ${notStarted.length?`<p style="margin-top:12px"><b>Not started yet:</b> ${notStarted.join(', ')}</p>`:`<p style="margin-top:12px">🌟 All Science Lab lessons completed!</p>`}
  </div>
- <div class="card" style="overflow-x:auto"><h3>🧮 Math Lab progress</h3>
- <p><small>Concept lessons with challenge questions. Best score is kept.</small></p>
- <table class="rt"><tr><th>Module</th><th>Topic</th><th>Status</th><th>Best score</th><th>Last done</th></tr>
- ${MATH_LABS.map(L=>{const e=mathEntry(p,L.id);if(!e)return `<tr><td>${L.icon} ${L.title}</td><td>${L.topic||'—'}</td><td>Not started</td><td>—</td><td>—</td></tr>`;
- const score=e.best!=null?`${e.best}/${e.total}`:'Completed';const when=e.at?new Date(e.at).toLocaleDateString():'—';
- const stars=e.best!=null?(e.best>=e.total?'⭐⭐⭐':e.best>=2?'⭐⭐':'⭐'):'✅';
- return `<tr><td>${L.icon} ${L.title}</td><td>${L.topic||'—'}</td><td>Completed</td><td>${score} ${stars}</td><td>${when}</td></tr>`;}).join('')}
- </table>
- <p style="margin-top:10px">Math modules completed: <b>${mathDoneCount(p)}/${MATH_LABS.length}</b></p>
- </div>
  <div class="card"><h3>Focus next</h3><p><b>Skills:</b> ${ks.filter(k=>st(k)=='Needs practice').map(k=>T[k].n).join(', ')||'No weak skill spots right now.'}</p>
- <p><b>Science labs:</b> ${notStarted.length?notStarted.slice(0,4).join(', ')+(notStarted.length>4?'…':''):'All science labs done!'}</p>
- <p><b>Math modules:</b> ${MATH_LABS.filter(L=>!mathEntry(p,L.id)).map(L=>L.title).slice(0,4).join(', ')||'All math modules done!'}</p></div>
+ <p><b>Science labs:</b> ${notStarted.length?notStarted.slice(0,4).join(', ')+(notStarted.length>4?'…':''):'All science labs done!'}</p></div>
  <p class="noprint center"><small>Grown-ups: this report is designed for printing or sharing at conferences.</small></p>`}
 async function reset(){if(await ask('Reset progress?','This erases all of '+S.name+'’s scores and levels on this device.',[['Yes, reset','alt'],['Keep my progress','ghost']])!==0)return;
- const bak=JSON.stringify(S),f=fresh(S.grade||0);Object.assign(S,{xp:0,coins:0,placed:false,st:f.st,hist:[],read:{},streak:0,day:null,badges:{},daily:{},sciLab:{},mathLab:{},recentQs:{},home:null,wish:{}});save();cloudSync();home();
+ const bak=JSON.stringify(S),f=fresh(S.grade||0);Object.assign(S,{xp:0,coins:0,bank:null,placed:false,st:f.st,hist:[],read:{},streak:0,day:null,badges:{},daily:{},sciLab:{},mathLab:{},recentQs:{},home:null,wish:{}});save();cloudSync();home();
  toast('Progress reset.','Undo',()=>{Object.assign(S,JSON.parse(bak));save();cloudSync();home()})}
 
 /* ---------- My Universe per-login quiz gate ---------- */
