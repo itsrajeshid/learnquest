@@ -190,7 +190,7 @@
   /* ---------- Player-Avatar-Matched Waving Mascots ---------- */
   const HOSTS = [
     { id: 'fox',      av: '🦊', n: 'Fox',      wave: 'shopkeeper-fox.webp',   port: 'char-fox.webp',      hasAcc: true  },
-    { id: 'panda',    av: '🐼', n: 'Panda',    wave: 'shopkeeper-panda.webp', port: 'char-panda.webp',    hasAcc: true  },
+    { id: 'panda',    av: '🐼', n: 'Panda',    wave: 'mascot-panda.svg',      port: 'char-panda.svg',    hasAcc: false },
     { id: 'elephant', av: '🐘', n: 'Elephant', wave: 'mascot-elephant.webp',  port: 'char-elephant.webp', hasAcc: false },
     { id: 'unicorn',  av: '🦄', n: 'Unicorn',  wave: 'mascot-unicorn.webp',   port: 'char-unicorn.webp',  hasAcc: false },
     { id: 'frog',     av: '🐸', n: 'Frog',     wave: 'mascot-frog.webp',      port: 'char-frog.webp',     hasAcc: false },
@@ -454,7 +454,7 @@
         seasonId, decor: nb.street.decor, acc: nb.street.acc, pose: nb.street.pose, plaque: numStr
       })}
       <div class="cms-lot-cap">
-        <span class="cms-lot-av" aria-hidden="true">${_esc(nb.avatar || '🙂')}</span>
+        <span class="cms-lot-av" aria-hidden="true">${typeof avImgHTML === 'function' ? avImgHTML(nb.avatar, 'av-chip', 'port') : _esc(nb.avatar || '🙂')}</span>
         <span class="cms-lot-nm">${_esc(displayName)}${nb.isMe ? ' <em>(You)</em>' : ''}</span>
         ${totalTreats || soc.bells ? `<span class="cms-lot-stat" title="Bells and treats">${soc.bells ? '🔔' + soc.bells : ''}${totalTreats ? ' 🍪' + totalTreats : ''}</span>` : ''}
       </div>
@@ -721,7 +721,7 @@
     const bgFilter = `${phase.bgFilter} ${summerTint}`.trim();
     const sunHTML = phase.showSun ? `<div class="cms-sun" style="left:${phase.sunX}%;top:${phase.sunY}%" aria-hidden="true"></div>` : '';
     const cloudsHTML = phase.showClouds ? `<div class="cms-clouds" aria-hidden="true"><span class="cms-cloud c1"></span><span class="cms-cloud c2"></span><span class="cms-cloud c3"></span></div>` : '';
-    const neighborChips = nbs.map(nb => `<button type="button" class="cms-chip${nb.isMe ? ' me' : ''}" onclick="stJumpTo('${_esc(nb.id)}')" aria-label="Jump to ${_esc(nb.nickname)}'s house">${_esc(nb.avatar || '🙂')} ${_esc(nb.nickname)}</button>`).join('');
+    const neighborChips = nbs.map(nb => `<button type="button" class="cms-chip${nb.isMe ? ' me' : ''}" onclick="stJumpTo('${_esc(nb.id)}')" aria-label="Jump to ${_esc(nb.nickname)}'s house">${typeof avImgHTML === 'function' ? avImgHTML(nb.avatar, 'av-chip', 'port') : _esc(nb.avatar || '🙂')} ${_esc(nb.nickname)}</button>`).join('');
 
     appEl.innerHTML = `<div class="cms-head">
       <div>
@@ -921,7 +921,7 @@
           </div>
           <div class="cms-door-info">
             <p class="eyebrow" style="margin:0">${nb.isMe ? 'Your House' : 'Neighbor House'} · ${stDef.e} ${_esc(stDef.n)}</p>
-            <h3 style="margin:2px 0 4px">${_esc(nb.avatar || '🙂')} ${_esc(nb.nickname)}${nb.isMe ? ' (You)' : ''}</h3>
+            <h3 style="margin:2px 0 4px;display:flex;align-items:center;gap:8px">${typeof avImgHTML === 'function' ? avImgHTML(nb.avatar, 'av-modal', 'port') : _esc(nb.avatar || '🙂')}<span>${_esc(nb.nickname)}${nb.isMe ? ' (You)' : ''}</span></h3>
             <p style="margin:0"><small>${nb.grade == null ? '' : (typeof gname === 'function' ? gname(nb.grade) : 'Grade ' + nb.grade) + ' · '}⭐ ${nb.xp || 0} XP · 🧸 ${nb.items || 0} items</small></p>
             <p class="cms-theme-note"><small>🎨 Inside theme matches <b>${_esc(stDef.n)}</b></small></p>
             <div class="cms-m-stats">

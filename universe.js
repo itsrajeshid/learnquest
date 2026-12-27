@@ -849,7 +849,7 @@ function uWalkPage(){if(!UW)return;const h=UW.h;UW.inside=true;UW.view=UW.view||
  if(is2d){UW.x=UW.ri*360+180;UW.tx=null;UW.cam=UW.ri*360;
   app.innerHTML=`<div class="row between"><h2 style="font-size:1.35rem">${esc(hName(h,UW.owner))}</h2><span class="pill" id="uroom">${ROOMS[UW.ri].e} ${ROOMS[UW.ri].n}</span></div>
   <div class="utool">${uRoomTabs()}${uViewToggleHTML()}</div>
-  <div class="uview" id="uview" role="group" aria-label="House in 2D view. Use arrows or walk buttons to move around."><div class="ustage" id="ustage" onclick="uStageTap(event)">${ROOMS.map((r,i)=>roomHTML(i,h,'walk')).join('')}<div class="me" id="uavatar" aria-hidden="true"><span>${S.av}</span></div></div></div>
+  <div class="uview" id="uview" role="group" aria-label="House in 2D view. Use arrows or walk buttons to move around."><div class="ustage" id="ustage" onclick="uStageTap(event)">${ROOMS.map((r,i)=>roomHTML(i,h,'walk')).join('')}<div class="me" id="uavatar" aria-hidden="true"><span>${typeof avImgHTML==='function'?avImgHTML(S.av,'av-walk','wave'):S.av}</span></div></div></div>
   <div class="walkpad" aria-label="Walk controls"><button class="btn ghost wbtn" aria-label="Walk left" onpointerdown="uDir(-1)" onpointerup="uDir(0)" onpointerleave="uDir(0)" onpointercancel="uDir(0)">◀</button><div class="wmid"><button class="btn ghost" onclick="uRoomTab((UW.ri+3)%4)">⏮ Prev room</button><button class="btn ghost" onclick="uRoomTab((UW.ri+1)%4)">Next room ⏭</button></div><button class="btn ghost wbtn" aria-label="Walk right" onpointerdown="uDir(1)" onpointerup="uDir(0)" onpointerleave="uDir(0)" onpointercancel="uDir(0)">▶</button></div>
   <div id="uinfocard" aria-live="polite"></div>${uTour(h)}
   <p class="row center">${UW.mode==='visit'?'':'<button class="btn alt" onclick="nav(\'uedit\')">✏️ Decorate</button>'}<button class="btn ghost" onclick="uLeave()">🚪 Leave house</button></p>`;
@@ -858,7 +858,7 @@ function uWalkPage(){if(!UW)return;const h=UW.h;UW.inside=true;UW.view=UW.view||
  app.innerHTML=`<div class="row between"><h2 style="font-size:1.35rem">${esc(hName(h,UW.owner))}</h2><span class="pill">${h.placed.length} things · 🪙 ${fmt(hVal(h))}</span></div>
  <div class="utool">${uRoomTabs()}${uViewToggleHTML()}</div>
  <div class="isowrap" id="iso"></div>
- <p class="ustage-cap">${UW.view==="exploded"?"Cozy 3D view of how this room is decorated — matched to the house outside. Tap any item to inspect it!":"Tap anything to see its name and price, or use voice below to decorate and move around."}</p>
+ <p class="ustage-cap">${UW.view==="exploded"?"Cozy 3D view of how this room is decorated — matched to the house outside. Tap any item to inspect it!":"Tap any item in the room to inspect it, or tap Decorate to rearrange."}</p>
  <div class="row center" style="margin-top:10px"><button class="btn ghost" onclick="uRoomTab((UW.ri+3)%4)">⏮ Prev room</button><button class="btn ghost" onclick="uRoomTab((UW.ri+1)%4)">Next room ⏭</button>${UW.mode==='visit'?'':'<button class="btn alt" onclick="nav(\'uedit\')">✏️ Decorate</button>'}</div>
  <div id="uinfocard" aria-live="polite"></div>${uTour(h)}
  <p class="center"><button class="btn ghost" onclick="uLeave()">🚪 Leave house</button></p>`;
@@ -883,39 +883,126 @@ function uTap(i){if(!UW)return;const p=UW.h.placed.find(q=>q.i===i);if(!p)return
  UW.tx=p.r*360+p.x+(IT[p.k].s*(p.z||1))/2;UW.dir=0;uInfo(p)}
 function uWish(k,pi){S.wish=S.wish||{};if(S.wish[k])delete S.wish[k];else S.wish[k]=1;save();cloudSync();const p=UW.h.placed.find(q=>q.i===pi);if(p)uInfo(p);toast(S.wish[k]?'Added to your wish list ❤️':'Removed from your wish list')}
 
-/* --- decorate mode (own house only, Isometric or 2D + Paint + House Looks) --- */
-function uEdit(){uStop();const h=HM();UW={mode:'edit',h,owner:S.name,ri:(UW&&UW.mode==='edit'&&UW.ri)||0,sel:null,tab:(UW&&UW.mode==='edit'&&UW.tab)||'stuff',sc:1,view:getUView()};uEditRender()}
+/* --- PlaySpace-inspired Room Decorating Studio (split canvas + guided panel) --- */
+const PS_PALETTES=[
+ {id:'sage',   n:'Sage Meadow',  w:'w-sage',     f:'f-wood',  sw:['#d5e0cc','#d7b488','#788c5d']},
+ {id:'sea',    n:'Sea Breeze',   w:'w-sky',      f:'f-light', sw:['#cfe6f5','#e8d2b0','#6a9bcc']},
+ {id:'berry',  n:'Berry Blush',  w:'w-blush',    f:'f-carpP', sw:['#f4dce0','#dcaab4','#c97c8e']},
+ {id:'sun',    n:'Sunbeam',      w:'w-lemon',    f:'f-wood',  sw:['#f7eec4','#d7b488','#d9a03b']},
+ {id:'lav',    n:'Lavender Mist',w:'w-lavender', f:'f-carpB', sw:['#e4dcf2','#8eaec9','#8871b2']},
+ {id:'cozy',   n:'Warm Clay',    w:'w-peach',    f:'f-stone', sw:['#f6dac4','#bdb5a8','#c46d4e']}
+];
+const PS_TEMPLATES=[
+ {id:'reading',ic:'📚',n:'Cozy Reading Nook',d:'Warm sage room with sofa, bookshelf, rug & lamp',w:'w-sage',f:'f-wood',
+  items:[['rug',130,248,1.15,0],['books',22,190,1.0,1],['sofa',148,196,1.0,0],['lamp',278,205,1.0,0],['plant',286,252,1.0,0]]},
+ {id:'study',  ic:'🎨',n:'Creative Study Loft',d:'Bright sky room with desk, chair, globe & bookshelf',w:'w-sky',f:'f-light',
+  items:[['rug',128,246,1.1,0],['desk',126,192,1.0,0],['chair',126,226,0.95,2],['books',24,192,1.0,1],['globe',136,178,0.9,0,'desk']]},
+ {id:'sleep',  ic:'🌙',n:'Starlight Bedroom',d:'Dreamy lavender bedroom with bed, rug & cozy lamp',w:'w-lavender',f:'f-carpB',
+  items:[['rug',128,248,1.12,0],['bed',116,196,1.05,0],['table',256,210,0.95,0],['lamp',262,194,0.95,0,'table']]},
+ {id:'play',   ic:'🧸',n:'Sunny Playroom',d:'Cheerful lemon room with sofa, table & garden plants',w:'w-lemon',f:'f-wood',
+  items:[['rug',128,248,1.2,0],['sofa',140,196,1.0,0],['table',210,248,0.95,0],['plant',282,202,1.0,0]]}
+];
+let PS_FILT='all';
+function uApplyPalette(id){
+ const pal=PS_PALETTES.find(p=>p.id===id);if(!pal||!UW)return;
+ const h=UW.h,rid=ROOMS[UW.ri].id;
+ h.customPaint=h.customPaint||{};
+ if(rid!=='garden'){h.walls[rid]=pal.w;h.customPaint['w_'+rid]=1;h.paints[pal.w]=1}
+ h.floors[rid]=pal.f;h.customPaint['f_'+rid]=1;h.paints[pal.f]=1;
+ save();cloudSync();uStageRefresh();uTabRender();toast(`🎨 Applied ${pal.n} palette!`)
+}
+function uApplyTemplate(id){
+ const tpl=PS_TEMPLATES.find(t=>t.id===id);if(!tpl||!UW)return;
+ const h=UW.h,ri=UW.ri,rid=ROOMS[ri].id;
+ h.customPaint=h.customPaint||{};
+ if(rid!=='garden'){h.walls[rid]=tpl.w;h.customPaint['w_'+rid]=1}
+ h.floors[rid]=tpl.f;h.customPaint['f_'+rid]=1;
+ // Clear this room's existing placement back to box, then place owned template items cleanly
+ h.placed=h.placed.filter(p=>p.r!==ri);
+ const placedByKind={};
+ for(const [k,x,y,z,rot,hostKind] of tpl.items){
+  if(!IT[k]||uLeft(h,k)<=0)continue;
+  const rec={i:'p'+(h.seq++),k,r:ri,x,y,f:0,z:z||1,rot:rot||0};
+  if(hostKind&&placedByKind[hostKind])rec.on=placedByKind[hostKind];
+  h.placed.push(rec);placedByKind[k]=rec.i;
+ }
+ UW.sel=null;save();cloudSync();try{sfx('hop')}catch(e){}
+ uStageRefresh();uSelBar();uTabRender();
+ toast(`✨ ${tpl.n} arranged! Drag anything to make it yours.`)
+}
+function uSetShelfFilt(f){PS_FILT=f;uTabRender()}
+function uEdit(){uStop();const h=HM();UW={mode:'edit',h,owner:S.name,ri:(UW&&UW.mode==='edit'&&UW.ri)||0,sel:null,tab:(UW&&UW.mode==='edit'&&UW.tab)||'palette',sc:1,view:getUView()};uEditRender()}
 function uEditRender(){const h=UW.h;UW.view=UW.view||getUView();const is2d=UW.view==='2d';
- app.innerHTML=`<div class="row between"><h2>✏️ Decorate my house</h2><span class="pill coin" id="ucoins">🪙 ${fmt(S.coins||0)}</span></div>
- <p class="lead">Drag items to move them, switch between Isometric and 2D view, stack items on beds or shelves, or use voice commands below.</p>
- <div class="utool">${uRoomTabs()}${uViewToggleHTML()}</div>
- ${is2d?`<div class="uview edit" id="uview"><div class="ustage single" id="ustage">${roomHTML(UW.ri,h,'edit')}</div></div>`:`<div class="isowrap" id="iso"></div>`}
- <p class="ustage-cap">${is2d?'2D View · drag items along the walls or floor.':UW.view==='exploded'?'3D Room View · drag furniture or toys anywhere in the room!':'Isometric View · drag furniture or toys anywhere in the room.'}</p>
- <div id="selbar" aria-live="polite" style="margin-top:10px"></div>
- <div class="row" role="tablist" aria-label="Decorate options" style="margin-top:12px">
-  <button class="btn ${UW.tab==='stuff'?'':'ghost'}" role="tab" aria-selected="${UW.tab==='stuff'}" onclick="uTab('stuff')">🧰 My stuff</button>
-  <button class="btn ${UW.tab==='paint'?'':'ghost'}" role="tab" aria-selected="${UW.tab==='paint'}" onclick="uTab('paint')">🎨 Paint</button>
-  <button class="btn ${UW.tab==='elev'?'':'ghost'}" role="tab" aria-selected="${UW.tab==='elev'}" onclick="uTab('elev')">🏡 House look</button>
-  <button class="btn ghost" onclick="nav('ushop')">🛍️ Shop</button>
-  <button class="btn alt" onclick="nav('uwalk')">🚪 Enter house</button>
+ const roomPills=ROOMS.map((r,i)=>`<button type="button" class="ps-rpill" aria-pressed="${UW.ri===i}" onclick="uRoomTab(${i})">${r.e} ${r.n}</button>`).join('');
+ app.innerHTML=`<div class="ps-head">
+  <div><h2>✏️ Room Studio</h2><small style="color:var(--mute)">Pick a palette, add items from your shelf, or drag furniture right inside your room!</small></div>
+  <div class="ps-head-acts"><span class="pill coin" id="ucoins">🪙 ${fmt(S.coins||0)}</span><button class="btn ghost" onclick="nav('ushop')">🛍️ Shop</button><button class="btn alt" onclick="nav('uwalk')">🚪 Enter house</button></div>
  </div>
- <div id="utab" style="margin-top:12px"></div>`;
+ <div class="ps-studio">
+  <div class="ps-canvas">
+   <div class="ps-toolbar"><div class="ps-room-pills" role="group" aria-label="Choose room">${roomPills}</div>${uViewToggleHTML()}</div>
+   <div class="ps-stage-wrap">
+    ${is2d?`<div class="uview edit" id="uview"><div class="ustage single" id="ustage">${roomHTML(UW.ri,h,'edit')}</div></div>`:`<div class="isowrap" id="iso"></div>`}
+    <p class="ps-stage-cap"><span>${is2d?'2D View · drag items along the walls or floor.':UW.view==='exploded'?'3D Room View · tap or drag any item in your room.':'Isometric View · drag furniture or toys anywhere.'}</span><b>${h.placed.filter(p=>p.r===UW.ri).length} in room</b></p>
+   </div>
+   <div id="selbar" aria-live="polite"></div>
+  </div>
+  <aside class="ps-panel" aria-label="Room designer controls">
+   <div class="ps-steps" role="tablist" aria-label="Design steps">
+    <button type="button" class="ps-step" role="tab" aria-selected="${UW.tab==='palette'||UW.tab==='paint'}" onclick="uTab('palette')"><b>🎨</b>1 · Theme</button>
+    <button type="button" class="ps-step" role="tab" aria-selected="${UW.tab==='stuff'}" onclick="uTab('stuff')"><b>🧸</b>2 · Shelf</button>
+    <button type="button" class="ps-step" role="tab" aria-selected="${UW.tab==='templates'}" onclick="uTab('templates')"><b>✨</b>3 · Starters</button>
+    <button type="button" class="ps-step" role="tab" aria-selected="${UW.tab==='elev'}" onclick="uTab('elev')"><b>🏡</b>4 · House</button>
+   </div>
+   <div id="utab"></div>
+  </aside>
+ </div>`;
  if(is2d){UW.sc=uSc();const v=$('uview');v.style.height=(300*UW.sc)+'px';$('ustage').style.transform=`scale(${UW.sc})`;v.style.maxWidth=(360*UW.sc)+'px'}else isoRefresh();
  uSelBar();uTabRender()}
-function uTab(t){UW.tab=t;uTabRender();document.querySelectorAll('[role=tab]').forEach(b=>{const txt=b.textContent,on=(t==='stuff'&&txt.includes('My stuff'))||(t==='paint'&&txt.includes('Paint'))||(t==='elev'&&txt.includes('House look'));b.classList.toggle('ghost',!on);b.setAttribute('aria-selected',on)})}
+function uTab(t){UW.tab=t;uTabRender();document.querySelectorAll('.ps-step[role=tab]').forEach(b=>{const txt=b.textContent,on=((t==='palette'||t==='paint')&&txt.includes('Theme'))||(t==='stuff'&&txt.includes('Shelf'))||(t==='templates'&&txt.includes('Starters'))||(t==='elev'&&txt.includes('House'));b.setAttribute('aria-selected',on)})}
 function uTabRender(){const h=UW.h,el=$('utab');if(!el)return;
  const uc=$('ucoins');if(uc)uc.textContent='🪙 '+fmt(S.coins||0);
- if(UW.tab==='stuff'){const owned=ITEMS.filter(i=>uOwned(h,i.id)>0);if(!owned.length){el.innerHTML='<div class="card center"><p>You do not own anything yet.</p><button class="btn" onclick="nav(\'ushop\')">🛍️ Go to the shop</button></div>';return}
-  const card=i=>{const left=uLeft(h,i.id),where=h.placed.filter(p=>p.k===i.id).map(p=>ROOMS[p.r].n);
-   return `<div class="invit"><span class="ti">${artHTML(i)}</span><small><b>${esc(i.n.split(' (')[0])}</b></small><em>${where.length?'In: '+esc(where.join(', ')):'In my box'}</em><div class="row center" style="gap:4px">${left>0?`<button class="iconbtn" onclick="uPlace('${i.id}')" aria-label="Place ${esc(i.n)}">Place</button>`:''}${where.length?`<button class="iconbtn" onclick="uSelectKind('${i.id}')" aria-label="Select ${esc(i.n)}">Select</button>`:''}</div></div>`};
-  const placed=owned.filter(i=>uPlaced(h,i.id)>0),boxed=owned.filter(i=>uPlaced(h,i.id)===0);
-  el.innerHTML=`<h3>My stuff · ${owned.length} kinds</h3><p><small>Place boxed items into the ${ROOMS[UW.ri].n}, or select placed items to move, rotate, resize or stack them.</small></p>`+(boxed.length?`<h4 style="margin:10px 0 4px">In my box</h4><div class="invgrid">${boxed.map(card).join('')}</div>`:'')+(placed.length?`<h4 style="margin:12px 0 4px">In my rooms</h4><div class="invgrid">${placed.map(card).join('')}</div>`:'');return}
- if(UW.tab==='elev'){el.innerHTML=uElevGridHTML(h);return}
- const R_=ROOMS[UW.ri];const sw=(o,cur,fn)=>`<button class="swatch${cur===o.id?' on':''}" style="background:${o.bg.includes('(')?o.bg:o.c}" onclick="${fn}('${o.id}')" aria-label="${esc(o.n)}, ${pOwn(h,o.id)?'owned':o.p+' coins'}" aria-pressed="${cur===o.id}"><small>${pOwn(h,o.id)?(cur===o.id?'✓':''):'🪙 '+o.p}</small></button>`;
- el.innerHTML=`<div class="row between"><h3>Paint & finishes</h3><button class="btn ghost" onclick="uResetRoomTheme()">✨ Match outside house theme</button></div><p><small>Buy a color once and reuse it anytime for free.</small></p>${R_.id==='garden'?'<p><small>The garden sky stays sunny, and you can change the ground below.</small></p>':`<h4>Walls · ${R_.n}</h4><div class="swgrid">${PTYPES.wall.map(o=>sw(o,h.walls[R_.id],'uPaint')).join('')}</div>`}<h4>Floor · ${R_.n}</h4><div class="swgrid">${PTYPES.floor.map(o=>sw(o,h.floors[R_.id],'uPaint')).join('')}</div><h4>Roof (outside)</h4><div class="swgrid">${PTYPES.roof.map(o=>sw(o,h.roof,'uPaint')).join('')}</div><h4>Front door (outside)</h4><div class="swgrid">${PTYPES.door.map(o=>sw(o,h.door,'uPaint')).join('')}</div>`}
-function uElevGridHTML(h){
+ const R_=ROOMS[UW.ri];
+ if(UW.tab==='stuff'){
+  const owned=ITEMS.filter(i=>uOwned(h,i.id)>0);
+  if(!owned.length){el.innerHTML='<div class="center" style="padding:18px 6px"><p><b>Your shelf is empty!</b></p><p><small>Visit the shop to pick cozy furniture, rugs, and toys.</small></p><button class="btn alt" onclick="nav(\'ushop\')">🛍️ Open Shop</button></div>';return}
+  const filtered=owned.filter(i=>PS_FILT==='box'?uLeft(h,i.id)>0:PS_FILT==='room'?h.placed.some(p=>p.k===i.id&&p.r===UW.ri):true);
+  const row=i=>{const left=uLeft(h,i.id),inThis=h.placed.some(p=>p.k===i.id&&p.r===UW.ri),where=h.placed.filter(p=>p.k===i.id).map(p=>ROOMS[p.r].n);
+   return `<div class="ps-shelf-row"><span class="ps-shelf-ic">${artHTML(i)}</span><div class="ps-shelf-meta"><b>${esc(i.n.split(' (')[0])}</b><small>${inThis?'✓ In '+R_.n:where.length?'In '+esc(where[0]):'Ready in box'}</small></div>${left>0?`<button type="button" class="ps-add-btn" onclick="uPlace('${i.id}')">+ Add</button>`:inThis?`<button type="button" class="ps-add-btn added" onclick="uSelectKind('${i.id}')">Added ✓</button>`:`<button type="button" class="iconbtn" onclick="uSelectKind('${i.id}')">Find</button>`}</div>`};
+  el.innerHTML=`<h3 class="ps-sec-title"><span>Your shelf</span><small>${owned.length} items</small></h3>
+   <p class="ps-sec-sub">Tap <b>+ Add</b> to drop any item right into ${R_.n}.</p>
+   <div class="ps-filters">
+    <button type="button" class="ps-filt${PS_FILT==='all'?' on':''}" onclick="uSetShelfFilt('all')">All (${owned.length})</button>
+    <button type="button" class="ps-filt${PS_FILT==='box'?' on':''}" onclick="uSetShelfFilt('box')">In box</button>
+    <button type="button" class="ps-filt${PS_FILT==='room'?' on':''}" onclick="uSetShelfFilt('room')">In ${R_.n}</button>
+   </div>
+   <div class="ps-shelf">${filtered.length?filtered.map(row).join(''):'<p class="ps-sec-sub" style="text-align:center;padding:12px">No items match this filter.</p>'}</div>
+   <button type="button" class="btn ghost full" style="margin-top:10px" onclick="nav('ushop')">🛍️ Get more items from Shop</button>`;
+  return;
+ }
+ if(UW.tab==='templates'){
+  el.innerHTML=`<h3 class="ps-sec-title"><span>Starter rooms</span><small>1-tap</small></h3>
+   <p class="ps-sec-sub">Try a ready-made layout using your owned items, then drag anything to customize!</p>
+   <div class="ps-tpl-grid">${PS_TEMPLATES.map(t=>`<button type="button" class="ps-tpl" onclick="uApplyTemplate('${t.id}')"><span class="ps-tpl-ic">${t.ic}</span><span><b>${esc(t.n)}</b><small>${esc(t.d)}</small></span></button>`).join('')}</div>`;
+  return;
+ }
+ if(UW.tab==='elev'){el.innerHTML=uElevGridHTML(h,true);return}
+ // Default tab: 1 · Theme & Color Palette (PlaySpace style!)
+ const sw=(o,cur,fn)=>`<button type="button" class="swatch${cur===o.id?' on':''}" style="background:${o.bg.includes('(')?o.bg:o.c}" onclick="${fn}('${o.id}')" aria-label="${esc(o.n)}, ${pOwn(h,o.id)?'owned':o.p+' coins'}" aria-pressed="${cur===o.id}"><small>${pOwn(h,o.id)?(cur===o.id?'✓':''):'🪙'+o.p}</small></button>`;
+ el.innerHTML=`<h3 class="ps-sec-title"><span>Room mood palette</span><button type="button" class="iconbtn" style="font-size:.72rem" onclick="uResetRoomTheme()">Match house</button></h3>
+  <p class="ps-sec-sub">Tap a free palette to style ${R_.n} in one click.</p>
+  <div class="ps-pal-grid">${PS_PALETTES.map(p=>{const on=h.walls[R_.id]===p.w&&h.floors[R_.id]===p.f;return `<button type="button" class="ps-pal${on?' on':''}" onclick="uApplyPalette('${p.id}')"><span class="ps-pal-dots">${p.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span>${esc(p.n)}</span></button>`}).join('')}</div>
+  ${R_.id==='garden'?'<p class="ps-sec-sub" style="margin-top:12px">Garden sky stays sunny — pick a ground style below.</p>':`<h4 style="margin:12px 0 6px;font-size:.82rem">Fine-tune walls</h4><div class="ps-sw-mini">${PTYPES.wall.map(o=>sw(o,h.walls[R_.id],'uPaint')).join('')}</div>`}
+  <h4 style="margin:12px 0 6px;font-size:.82rem">Fine-tune floor</h4><div class="ps-sw-mini">${PTYPES.floor.map(o=>sw(o,h.floors[R_.id],'uPaint')).join('')}</div>`;
+}
+function uElevGridHTML(h,compact){
  if(typeof STREET_CORE!=='undefined'&&STREET_CORE&&Array.isArray(STREET_CORE.STYLES)){
   const curId=STREET_CORE.resolveStyleId(h.street&&h.street.style,(USER&&USER.id)||P.cur||S.name);
+  if(compact){
+   return `<h3 class="ps-sec-title"><span>House style</span><small>Matches inside</small></h3>
+    <p class="ps-sec-sub">Your outside house and every room's theme match automatically.</p>
+    <div class="ps-house-grid">${STREET_CORE.STYLES.map(s=>{const on=curId===s.id;return `<button type="button" class="ps-house-card${on?' on':''}" onclick="uPickStreetStyle('${s.id}')"><img src="${STREET_CORE.ASSET_BASE}${s.file}" alt="${esc(s.n)}"><b>${s.e} ${esc(s.n.split(' ').slice(0,2).join(' '))}</b><small>${on?'✓ Active':'Use style'}</small></button>`}).join('')}</div>`;
+  }
   return `<h3>🏡 House looks (Nano Banana residential styles)</h3><p><small>Pick your house style — both the outside on Cozy Main Street AND the theme of every room inside match automatically!</small></p><div class="elevgrid">${STREET_CORE.STYLES.map(s=>{const on=curId===s.id;
    return `<article class="elevcard${on?' on':''}"><div class="epv cms-elev-pv"><img src="${STREET_CORE.ASSET_BASE}${s.file}" alt="${esc(s.n)}"></div><b>${s.e} ${esc(s.n)}</b><small>${esc(s.d)}</small><span class="price">${on?'✓ Active house':'Free style'}</span>${on?'<button class="btn ghost" disabled>Active look</button>':`<button class="btn alt" onclick="uPickStreetStyle('${s.id}')">Use this house</button>`}</article>`}).join('')}</div>`;
  }
@@ -937,16 +1024,14 @@ function uPlaceOn(childId,hostId){const h=HM(),child=h.placed.find(q=>q.i===chil
  child.on=host.i;child.r=host.r;uSyncChildrenRoom(h,child);save();cloudSync();try{sfx('hop')}catch(e){}return true}
 function uUnstack(childId){const h=HM(),child=h.placed.find(q=>q.i===childId);if(!child||!child.on)return false;const host=h.placed.find(q=>q.i===child.on);delete child.on;if(host){child.x=host.x;child.y=Math.max(204,host.y)}save();cloudSync();return true}
 function uSelBar(){const e=$('selbar');if(!e)return;const p=uSel();
- if(!p){e.innerHTML='<p class="center"><small>Tap an item in the room to select, move, turn, resize, align, or place it on furniture.</small></p>';return}
+ if(!p){e.innerHTML='<p class="ps-sel-empty">👆 Tap any furniture or toy in the room to move, turn, resize, stack, or put away.</p>';return}
  const h=UW.h,it=IT[p.k],z=Math.round((p.z||1)*100),canTurn=SHAPE_IDS.has(p.k),facing=['front','right','back','left'][(p.rot||0)%4];
  const host=p.on?h.placed.find(q=>q.i===p.on):null;
- const targets=h.placed.filter(q=>q.r===p.r&&q.i!==p.i&&canHost(q.k)&&!wouldCycle(h,p.i,q.i)).slice(0,6);
- e.innerHTML=`<section class="card selc"><div class="row between"><span><b>${esc(it.n)}</b> · 🪙 ${it.p} · <small>in ${ROOMS[p.r].n}${host?' · on '+esc(IT[host.k].n.split(' (')[0]):''}</small></span><button class="btn ghost" onclick="uAway()">📦 Put away</button></div>
- <div class="selc-grp"><span class="selc-lbl">Move & flip</span><div class="row" role="group" aria-label="Move and flip"><button class="iconbtn" aria-label="Move left" onclick="uNudge(-14,0)">◀</button><button class="iconbtn" aria-label="Move up" onclick="uNudge(0,-12)">▲</button><button class="iconbtn" aria-label="Move down" onclick="uNudge(0,12)">▼</button><button class="iconbtn" aria-label="Move right" onclick="uNudge(14,0)">▶</button><button class="iconbtn" onclick="uFlip()">⇋ Flip</button>${it.k==='w'?`<button class="iconbtn" onclick="uSwapWall()">🧱 ${(p.side||0)%2?'Right wall':'Left wall'}</button>`:''}<button class="iconbtn" onclick="uCenter()">⌖ Center</button></div></div>
- ${canTurn?`<div class="selc-grp"><span class="selc-lbl">Direction (${facing}) & alignment</span><div class="row"><button class="iconbtn" onclick="uRotate()">↻ Turn 90°</button><button class="iconbtn" onclick="uFace(0)">Front</button><button class="iconbtn" onclick="uFace(1)">Right</button><button class="iconbtn" onclick="uFace(2)">Back</button><button class="iconbtn" onclick="uFace(3)">Left</button><button class="iconbtn" onclick="uLineUp()">⊞ Align wall</button></div></div>`:''}
- <div class="selc-grp"><span class="selc-lbl">Place on another object</span><div class="row">${host?`<button class="iconbtn" onclick="uUnstackSel()">⬇️ Put on floor</button>`:''}${targets.length?targets.map(t=>`<button class="iconbtn" onclick="uStackSel('${esc(t.i)}')">⬆️ On ${esc(IT[t.k].n.split(' (')[0])}</button>`).join(''):'<small>Add furniture in this room to stack items on it.</small>'}</div></div>
- <div class="selc-grp"><span class="selc-lbl">Size (${z}%)</span><div class="row"><button class="iconbtn" onclick="uSize(-1)">➖ Smaller</button><button class="iconbtn" onclick="uNorm()">Normal</button><button class="iconbtn" onclick="uSize(1)">➕ Bigger</button></div></div>
- <div class="selc-grp"><span class="selc-lbl">Move to another room</span><div class="row">${ROOMS.map((r,i)=>`<button class="btn ${i===p.r?'':'ghost'}" aria-pressed="${i===p.r}" onclick="uMoveTo(${i})">${r.e} ${r.n}</button>`).join('')}</div></div></section>`}
+ const targets=h.placed.filter(q=>q.r===p.r&&q.i!==p.i&&canHost(q.k)&&!wouldCycle(h,p.i,q.i)).slice(0,5);
+ e.innerHTML=`<section class="card ps-sel-card"><div class="row between"><span><b>${esc(it.n)}</b> · <small>in ${ROOMS[p.r].n}${host?' · on '+esc(IT[host.k].n.split(' (')[0]):''}</small></span><button class="btn ghost" style="padding:5px 10px;font-size:.8rem" onclick="uAway()">📦 Put away</button></div>
+ <div class="selc-grp"><span class="selc-lbl">Move &amp; align</span><div class="row" style="gap:5px"><button class="iconbtn" onclick="uNudge(-14,0)" aria-label="Left">◀</button><button class="iconbtn" onclick="uNudge(0,-12)" aria-label="Up">▲</button><button class="iconbtn" onclick="uNudge(0,12)" aria-label="Down">▼</button><button class="iconbtn" onclick="uNudge(14,0)" aria-label="Right">▶</button><button class="iconbtn" onclick="uFlip()">⇋ Flip</button>${it.k==='w'?`<button class="iconbtn" onclick="uSwapWall()">🧱 Wall</button>`:''}<button class="iconbtn" onclick="uCenter()">⌖ Center</button>${canTurn?`<button class="iconbtn" onclick="uRotate()">↻ Turn (${facing})</button><button class="iconbtn" onclick="uLineUp()">⊞ Align wall</button>`:''}</div></div>
+ <div class="selc-grp"><span class="selc-lbl">Size (${z}%) &amp; place on</span><div class="row" style="gap:5px"><button class="iconbtn" onclick="uSize(-1)">−</button><button class="iconbtn" onclick="uNorm()">100%</button><button class="iconbtn" onclick="uSize(1)">+</button>${host?`<button class="iconbtn" onclick="uUnstackSel()">⬇️ Floor</button>`:''}${targets.map(t=>`<button class="iconbtn" onclick="uStackSel('${esc(t.i)}')">⬆️ On ${esc(IT[t.k].n.split(' (')[0])}</button>`).join('')}</div></div>
+ <div class="selc-grp"><span class="selc-lbl">Move to room</span><div class="row" style="gap:5px">${ROOMS.map((r,i)=>`<button class="ps-filt${i===p.r?' on':''}" onclick="uMoveTo(${i})">${r.e} ${r.n}</button>`).join('')}</div></div></section>`}
 function uNudge(dx,dy){if(!UW||UW.mode!=='edit')return;const p=uSel();if(!p)return;if(p.on)delete p.on;const s=IT[p.k].s*(p.z||1);p.x=Math.max(-20,Math.min(340,p.x+dx));p.y=Math.max(10,Math.min(290-s*.4,p.y+dy));save();cloudSync();uStageRefresh();uSelBar()}
 function uFlip(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.f=p.f?0:1;save();cloudSync();uStageRefresh()}
 function uSwapWall(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.side=((p.side||0)+1)%2;save();cloudSync();uStageRefresh();uSelBar()}
