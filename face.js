@@ -509,6 +509,7 @@
         }
         faceStopCam();
         USER = r.data.session.user;
+        if (typeof quizGateReset === 'function') quizGateReset();
         await loadRemote();
         history.replaceState({ n: 'home', a: [], d: 0 }, '', '#home');
         CUR = 'home';
