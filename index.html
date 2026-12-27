@@ -232,7 +232,14 @@ html.rm .pond::before,html.rm .moss-rain,html.rm .lantern-glow,html.rm .spot.pad
 .leaf .flag{position:absolute;top:-22px;right:-2px;font-size:1.05rem;font-weight:400;filter:drop-shadow(0 0 6px rgba(255,196,82,.85))}
 .frog{position:absolute;left:50%;bottom:18px;width:var(--fw);margin-left:calc(var(--fw)/-2);z-index:3;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(8,22,18,.48)) drop-shadow(0 0 8px rgba(255,214,126,.25))}
 .spot.shore .frog{bottom:10px}
-.frog-svg{display:block;width:100%;height:auto;transform-origin:50% 94%;animation:mossBounce 2.8s ease-in-out infinite}@keyframes mossBounce{0%,100%{transform:translateY(0) scale(1,1) rotate(-1deg)}50%{transform:translateY(-3px) scale(1.03,.97) rotate(1.5deg)}}
+.frog-svg{display:block;width:100%;height:auto;transform-origin:50% 94%;animation:mossBounce 2.8s ease-in-out infinite;transition:transform .35s ease}@keyframes mossBounce{0%,100%{transform:translateY(0) scale(1,1) rotate(-1deg)}50%{transform:translateY(-3px) scale(1.03,.97) rotate(1.5deg)}}
+.ms-sad{display:none}
+.pond.is-sad .frog-svg{animation:none;transform:translateY(2px) scale(1.02,.96) rotate(-2deg)}
+.pond.is-sad .ms-happy{display:none}
+.pond.is-sad .ms-sad{display:inline}
+.pond.is-sad .ms-umb{transform:rotate(-19deg) translate(-2px,3px);transition:transform .35s ease}
+.ms-umb{transform-box:view-box;transform-origin:41px 26px;transition:transform .35s ease}
+.pond.is-sad .pupil{animation:none;transform:scaleY(.86)}
 .pupil{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .ripple{position:absolute;bottom:4px;left:50%;width:24px;height:8px;margin-left:-12px;border-radius:50%;border:2px solid rgba(255,232,175,.82);animation:ripple 1s ease-out forwards;pointer-events:none}@keyframes ripple{to{transform:scale(3.6,2.3);opacity:0}}
 .frog-msg{position:relative;z-index:5;text-align:center;font-size:.85rem;font-weight:600;color:#f6ebd0;text-shadow:0 1px 4px rgba(8,22,18,.82);margin-top:3px;min-height:1.2em}
@@ -540,10 +547,29 @@ html.rm .pond::before,html.rm .moss-rain,html.rm .lantern-glow,html.rm .spot.pad
 .cms-host-note img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #d7b157;flex:none}
 .cms-elev-pv{display:flex;align-items:center;justify-content:center;height:142px;background:var(--soft);border-radius:12px;padding:6px}
 .cms-elev-pv img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(20,16,12,.22))}
-.isowrap.is-exp{background:#0b0f17;border-color:rgba(245,217,138,.36);box-shadow:0 20px 44px rgba(8,10,18,.42)}
+.isowrap.is-exp{background:var(--soft);border-color:var(--line);box-shadow:0 16px 36px rgba(24,20,16,.18)}
 .exp-svg{display:block;width:100%;height:auto}
 html.rm .cms-wave-img,html.rm .cms-cloud{animation:none!important}
 @media (prefers-reduced-motion:reduce){.cms-wave-img,.cms-cloud{animation:none}}
+/* My Universe quiz gate & Invite Friends */
+.ugate-card{text-align:center;padding:28px 22px;max-width:560px;margin:18px auto}
+.ugate-ic{font-size:3.2rem;line-height:1;margin-bottom:10px}
+.ugate-prog{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-weight:700;font-size:.9rem;margin:10px 0 14px}
+.side-lock{margin-left:auto;font-size:.82rem;opacity:.85}
+.uunlock-banner{margin:12px auto 0;padding:10px 14px;border-radius:14px;background:rgba(46,160,92,.14);border:1px solid rgba(46,160,92,.35);display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-weight:700}
+.cms-invite-chip{border-style:dashed!important;color:var(--acc)!important}
+.inv-banner{padding:12px 14px;border-radius:14px;background:rgba(217,119,87,.12);border:1px solid rgba(217,119,87,.35);margin-bottom:14px;font-size:.92rem}
+.inv-form{display:grid;gap:10px;margin-top:8px}
+.inv-form textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);resize:vertical;min-height:66px}
+.inv-share{margin-top:14px;padding:14px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.inv-code{display:inline-block;padding:4px 10px;border-radius:8px;background:var(--card);border:1px dashed var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.05em}
+.inv-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.inv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.inv-meta{min-width:0;flex:1}
+.inv-status{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:700;background:rgba(217,119,87,.16);color:var(--ink)}
+.inv-status.ok{background:rgba(46,160,92,.18);color:#1f6f3f}
+html[data-theme="dark"] .inv-status.ok{color:#8be4ab}
+.inv-home-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -1209,7 +1235,7 @@ function start(mode,topic){let queue;
   })}
  G={mode,topic,queue,i:0,right:0,stat:{},lvlDelta:{},active:true};S.paused=null;frogInit(queue.length);next()}
 function next(){if(G.i>=G.queue.length)return finish();G.q=makeQ(G.queue[G.i]);G.tries=0;G.hinted=0;game();if(ST.auto)readQ()}
-function game(){const q=G.q,n=G.queue.length;G._frogAnim=false;
+function game(){const q=G.q,n=G.queue.length;G._frogAnim=false;G._frogSad=false;
  app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="pause()" aria-label="Pause game">⏸ Pause</button><span class="pill">${T[q.t].e} ${T[q.t].n} · Lv ${S.st[q.t].lvl}</span><button class="btn ghost" onclick="readQ()" aria-label="Read question aloud">🔊</button><span class="pill" aria-label="Question ${G.i+1} of ${n}">${G.i+1}/${n}</span></div>
  ${frogPathHTML()}
  <div class="card q"><div class="vis">${q.vis}</div><h2 class="qt">${q.q}</h2>
@@ -1220,10 +1246,11 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   if(G.tries==0){delta=record(q.t,1);G.right++;S.xp+=10;frogEv=frogOnCorrect()}
   else S.xp+=3;
   if(delta>0){S.coins=(S.coins||0)+12;S.xp+=15;checkBadges();rewardPop('⬆️ Level up!','Harder questions ahead · +12 coins')}
-  // Animate frog path in place before next question
-  G._frogAnim=true;
+  // Only jump forward when answered correctly
+  G._frogSad=false;
   const pond=app.querySelector('.pond');
-  if(pond){pond.outerHTML=frogPathHTML();frogHop()}
+  if(frogEv&&pond){G._frogAnim=true;pond.outerHTML=frogPathHTML();frogHop()}
+  else if(pond){pond.classList.remove('is-sad');const pm=$('frogMsg');if(pm)pm.textContent='Great job! Ready for the next stone!'}
   let msg=delta>0?'<p class="big">⬆️ Level up! Harder questions ahead!</p>':`<p class="big">${S.av} ${PR[R(0,PR.length-1)]}</p>`;
   if(frogEv==='catch')msg+=`<p>🌿 <b>Catch-up hop!</b> Streak bonus — your moss sprite leaped extra!</p>`;
   else if(frogEv==='jump')msg+=`<p>🌿 Plip! Your moss sprite hopped forward.</p>`;
@@ -1238,13 +1265,14 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   if(G.tries==0){delta=record(q.t,0);frogOnWrong();frogSfx('stay');const s=G.stat[q.t]=G.stat[q.t]||0;G.stat[q.t]++;save()}
   G.tries++;beep(0);
   const adapt=delta<0?'<p><small>We\'ll ease the next ones a bit so you can rebuild confidence.</small></p>':'';
-  const frogTip='<p>🌿 Your moss sprite waits under its leaf umbrella. Get the next ones right — a streak helps it catch up!</p>';
-  // refresh pond message
-  const pond=app.querySelector('.pond');if(pond){G._frogAnim=false;pond.outerHTML=frogPathHTML();frogOops()}
+  const frogTip='<p>🌧️ Your moss sprite feels a little sad and stays right on its stone. Pick the right answer to cheer it up!</p>';
+  // Keep sprite on its exact stone — just turn sad, no jumping!
+  frogOops();
   $('fb').innerHTML=`<div class="lesson"><h3>Nice try! Let's learn it 💡</h3>${q.lesson}${adapt}${frogTip}<p style="margin-top:10px"><b>Now pick again!</b></p></div>`;
   $('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
 
 function finish(){G.active=false;S.paused=null;const n=G.queue.length,pct=G.right/n,st=pct>=.85?3:pct>=.55?2:1;
+ const wasLocked=!quizGateDone();quizGateBump();
  const frogWin=(G.frog||0)>=n;const coinsEarned=st*8+G.right*2+(frogWin?15:0);S.xp+=st*5+(frogWin?10:0);S.coins=(S.coins||0)+coinsEarned;if(frogWin)sfx('win');
  if(G.mode=='place')S.placed=true;(S.hist=S.hist||[]).push({t:Date.now(),m:G.mode,r:G.right,n});if(S.hist.length>60)S.hist.shift();
  if(st>=3)bumpDaily('stars',null,3);
@@ -1259,6 +1287,7 @@ function finish(){G.active=false;S.paused=null;const n=G.queue.length,pct=G.righ
  ${frogWin?'<p class="big">🌿🏮 Your moss sprite reached the lantern shore! · +15 coins</p>':`<p>🌿 Your moss sprite reached stepping stone <b>${G.frog||0}</b> of ${n}. ${(G.frogCatch||0)?`Catch-up hops: ${G.frogCatch}. `:''}Play again to help it cross the garden!</p>`}
  <p><small>Adaptive practice aims for about 70–85% success — the best zone for learning.</small></p>
  <p class="coin">🪙 +${coinsEarned} coins · Total ${S.coins}</p>
+ ${wasLocked?`<div class="uunlock-banner"><span>🔓 My Universe is now unlocked for this login!</span><button class="btn alt" onclick="nav('universe')">🏡 Open My Universe</button></div>`:''}
  ${got.length?`<p>🏅 New badge: ${got.map(b=>b.ic+' '+b.t).join(', ')}</p>`:''}</div>
  ${strong.length?`<div class="card"><h3>💪 Your superpowers</h3><p>${strong.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:''}
  ${weak.length?`<div class="card"><h3>🌱 Let's grow these next</h3><p>${weak.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:'<div class="card"><h3>🌟 Wow, no weak spots right now!</h3></div>'}
@@ -1414,8 +1443,8 @@ function speak(i){const x=SCN[i];if(!window.speechSynthesis)return toast('Read-a
  speechSynthesis.speak(new SpeechSynthesisUtterance(`${x.n}. ${x.bio} ${x.inv.map(v=>v[1]+'. '+v[2]).join(' ')}`))}
 /* ---------- players + GitHub sync ---------- */
 const uid=n=>{let b=(n.toLowerCase().replace(/[^a-z0-9]/g,'')||'player'),i=b,k=2;while(P.list[i])i=b+k++;return i};
-function pickP(id){P.cur=id;S=P.list[id]=norm(P.list[id]);save();home()}
-function newP(){P.cur=null;S=fresh();setup()}
+function pickP(id){P.cur=id;quizGateReset();S=P.list[id]=norm(P.list[id]);save();home()}
+function newP(){quizGateReset();P.cur=null;S=fresh();setup()}
 
 function players(){const ids=Object.keys(P.list);
  app.innerHTML=`<span class="nc" hidden></span>${CLOUD?'':HINT}<div class="hero"><div class="big">👋</div><h1>Who's playing?</h1></div>
@@ -1450,7 +1479,7 @@ async function pushRemote(){if(!SB||!USER||!S.name)return;const{w,g}=wsList();
  setSync(error?'err':'ok');if(error&&!pushRemote.w){pushRemote.w=1;toast('Could not save to your account yet. We will try again.')}}
 async function saveNow(){await pushRemote();toast(SYNC.s=='ok'?'✅ Saved to your account':'Could not save. Check your internet.')}
 function logResult(mode,right,total){if(SB&&USER)SB.from('game_results').insert({mode,correct:right,total}).then(()=>{},()=>{})}
-async function authStart(){const{data}=await SB.auth.getSession();if(data&&data.session){USER=data.session.user;await loadRemote()}
+async function authStart(){const{data}=await SB.auth.getSession();if(data&&data.session){USER=data.session.user;await loadRemote();quizGateLoad();maybeAcceptPendingInvite()}
  SB.auth.onAuthStateChange((ev,ses)=>{if(ev=='PASSWORD_RECOVERY'){USER=ses&&ses.user;recoverScreen()}})}
 async function loadRemote(){P.cur=USER.id;const old=P.list[USER.id];
  try{const{data,error}=await SB.from('profiles').select('progress,nickname,avatar,grade,xp').eq('id',USER.id).maybeSingle();if(error)throw error;
@@ -1460,6 +1489,8 @@ async function loadRemote(){P.cur=USER.id;const old=P.list[USER.id];
  catch(e){S=P.list[USER.id]=old?norm(old):fresh();setSync('err')}persist()}
 const nice=m=>/invalid login/i.test(m)?'That email or password is not right.':/already|exists/i.test(m)?'There is already an account with that email. Try logging in.':/rate|too many/i.test(m)?'Too many tries. Please wait a minute.':/network|fetch/i.test(m)?'No internet connection. Please try again.':m;
 function authScreen(mode='in',msg=''){if(typeof faceStopCam==='function')faceStopCam();const up=mode=='up',face=mode=='face';
+ const invCode=getInviteCodeFromUrl();
+ const invBanner=invCode?`<div class="inv-banner">🎉 You were invited to LearnQuest with code <span class="inv-code">${esc(invCode)}</span>! ${up?'Create your account below to join the street.':'Log in or create an account to join your friend.'}</div>`:'';
  const tabs=up?'':`<div class="fl-tabs" role="tablist" aria-label="Login method"><button type="button" class="fl-tab" role="tab" aria-selected="${!face}" onclick="authScreen('in')">✉️ Email &amp; Password</button><button type="button" class="fl-tab" role="tab" aria-selected="${face}" onclick="authScreen('face')">😊 Face Login</button></div>`;
  const body=face?`<div id="flMount">${typeof faceLoginHTML==='function'?faceLoginHTML():'<p class="err">Face Login did not load.</p>'}</div>`
   :`<form onsubmit="doAuth(event,'${mode}')" novalidate><label for="em">Email</label><input id="em" type="email" autocomplete="email" inputmode="email">
@@ -1468,7 +1499,7 @@ function authScreen(mode='in',msg=''){if(typeof faceStopCam==='function')faceSto
  <p id="aerr" class="err" role="alert">${msg}</p><button class="btn full" id="abtn" type="submit">${up?'Create account':'Log in'}</button></form>`;
  app.innerHTML=`<span class="nc" hidden></span><div class="auth"><p class="eyebrow">LearnQuest</p><h1>${up?'Create your account':face?'Face Login':'Welcome back'}</h1>
  <p class="lead">${up?'Use your email to make an account and start playing right away.':face?'Scan your face and enter your 4-digit PIN to jump right in.':'Log in to keep learning where you left off.'}</p>
- ${CLOUD&&!face?'<p id="diag" class="diag" role="status">Checking connection…</p>':''}
+ ${invBanner}${CLOUD&&!face?'<p id="diag" class="diag" role="status">Checking connection…</p>':''}
  ${tabs}${body}
  <p class="center" style="margin-top:16px">${up?'Already have an account?':'New here?'} <a href="#" onclick="authScreen('${up?'in':'up'}');return false">${up?'Log in':'Create an account'}</a></p>
  ${up||face?'':'<p class="center" style="margin-top:8px"><a href="#" onclick="forgot();return false">Forgot your password?</a></p>'}
@@ -1486,14 +1517,15 @@ async function doAuth(e,mode){e.preventDefault();if(!SB)return;const em=$('em').
  if(!ses&&mode=='up'){const l=await SB.auth.signInWithPassword({email:em,password:pw});ses=l.data&&l.data.session;
   if(!ses){er.textContent='Your account was created, but Supabase still asks for email confirmation. A grown-up must turn off "Confirm email" in Supabase (Authentication, Sign In / Providers, Email).';return}}
  if(!ses){er.textContent='Could not log in. Please try again.';return}
- const wantFace=!!($('setupFace')&&$('setupFace').checked);USER=ses.user;await loadRemote();history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home();if(wantFace&&typeof faceOpenEnroll==='function')setTimeout(()=>faceOpenEnroll(pw),150)}
+ const wantFace=!!($('setupFace')&&$('setupFace').checked);USER=ses.user;quizGateReset();await loadRemote();maybeAcceptPendingInvite();history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home();if(wantFace&&typeof faceOpenEnroll==='function')setTimeout(()=>faceOpenEnroll(pw),150)}
 async function forgot(){const em=($('em')||{}).value;if(!/^\S+@\S+\.\S+$/.test(em||'')){$('aerr').textContent='Type your email above first, then tap Forgot password.';return}
  const{error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('aerr').textContent=error?nice(error.message):'Check your email for a link to choose a new password.'}
 function recoverScreen(){app.innerHTML=`<span class="nc" hidden></span><div class="auth"><h1>Choose a new password</h1><form onsubmit="doRecover(event)" novalidate><label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password"><p id="aerr" class="err" role="alert"></p><button class="btn full" type="submit">Save new password</button></form></div>`}
 async function doRecover(e){e.preventDefault();const pw=$('pw').value;if(pw.length<6){$('aerr').textContent='Your password needs at least 6 characters.';return}
- const{error}=await SB.auth.updateUser({password:pw});if(error){$('aerr').textContent=nice(error.message);return}await loadRemote();history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home();toast('✅ Password changed')}
+ const{error}=await SB.auth.updateUser({password:pw});if(error){$('aerr').textContent=nice(error.message);return}quizGateReset();await loadRemote();history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home();toast('✅ Password changed')}
 async function logout(){if(typeof faceStopCam==='function')faceStopCam();if(await ask('Log out?',USER?'Your progress is saved to your account.':'Your progress stays on this device.',[['Log out'],['Stay logged in','ghost']])!==0)return;
  if(G&&G.active)savePaused();
+ quizGateReset();
  if(SB&&USER){clearTimeout(syncT);await pushRemote();try{await SB.auth.signOut()}catch(e){}USER=null;P={cur:null,list:{}};S=fresh()}else{save();P.cur=null;S=fresh()}
  persist();SYNC={s:'off'};history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home()}
 function tab(n){history.replaceState({n,a:[],d:history.state?.d||0},'','#'+n);draw({n,a:[]})}
@@ -1559,10 +1591,11 @@ function frogSfx(ev){
   else if(ev==='stay')sfx('stay');
 }
 
-const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),chess:()=>chess(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>mathLab(),rewards:()=>rewards(),board:()=>board(),universe:()=>universe(),uwalk:()=>uWalk(),uedit:()=>uEdit(),ushop:c=>uShop(c),uvisit:()=>uVisit(),uview:id=>uView(id)};
-const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',mathlab:'mathlab',lab:'lab',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',chess:'chess',rewards:'rewards',board:'board',progress:'progress',report:'progress',me:'me',setup:'me',grown:'grown',universe:'universe',uwalk:'universe',uedit:'universe',ushop:'universe',uvisit:'universe',uview:'universe'};
+const U_ROUTES=/^(universe|uwalk|uedit|ushop|uvisit|uview)$/;
+const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>progress(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),chess:()=>chess(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),mathlab:()=>mathLab(),rewards:()=>rewards(),board:()=>board(),invite:()=>inviteFriends(),universe:()=>universe(),uwalk:()=>uWalk(),uedit:()=>uEdit(),ushop:c=>uShop(c),uvisit:()=>uVisit(),uview:id=>uView(id)};
+const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',mathlab:'mathlab',lab:'lab',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',chess:'chess',rewards:'rewards',board:'board',invite:'invite',progress:'progress',report:'progress',me:'me',setup:'me',grown:'grown',universe:'universe',uwalk:'universe',uedit:'universe',ushop:'universe',uvisit:'universe',uview:'universe'};
 function nav(n,...a){const d=(history.state?.d||0)+1;history.pushState({n,a,d},'','#'+n+(a.length?'/'+a.join('/'):''));draw({n,a})}
-function draw(s){if(typeof faceStopCam==='function')faceStopCam();if(G&&G.active&&G.queue&&G.i<G.queue.length){savePaused();toast('Game paused. Resume it from Home.')}if(typeof vStop==='function'&&!/^(universe|uwalk|uedit|ushop|uview)$/.test(s.n))vStop();if(typeof uStop==='function'&&!/^(uwalk|uedit|uview)$/.test(s.n))uStop();CUR=s.n;(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
+function draw(s){if(typeof faceStopCam==='function')faceStopCam();if(G&&G.active&&G.queue&&G.i<G.queue.length){savePaused();toast('Game paused. Resume it from Home.')}if(typeof vStop==='function'&&!/^(universe|uwalk|uedit|ushop|uview)$/.test(s.n))vStop();if(typeof uStop==='function'&&!/^(uwalk|uedit|uview)$/.test(s.n))uStop();CUR=s.n;if(U_ROUTES.test(s.n)&&!quizGateDone()){uLockedScreen();return}(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
 function back(){history.state&&history.state.d>0?history.back():nav('home')}
 let pe=null;
 function pdirty(){const b=$('psave');if(b)b.disabled=!((pe.n||'').trim()&&(pe.n!==S.name||pe.a!==S.av||pe.g!==S.grade))}
@@ -1592,15 +1625,15 @@ async function grown(){if(!await pinGate()){back();return}const sy=+localStorage
  <div class="card"><h3>Leaderboard</h3><label class="sw"><input type="checkbox" role="switch" ${S.board!==false?'checked':''} onchange="setBoard(this.checked)"> Show this nickname on the leaderboard</label>
  <label class="sw"><input type="checkbox" role="switch" ${HM().pub?'checked':''} onchange="uPub(this.checked)"> Let friends visit this player's house</label></div>
  <div class="card"><h3>Privacy</h3><p>Nickname, buddy, grade and scores are stored in your Supabase project and protected by login. Use a nickname instead of a full name. If a child is under 13, a parent should create the account.</p></div>`}
-/* ---------- side navigation, home, pause/resume, frog pond, leaderboard ---------- */
+/* ---------- side navigation, home, pause/resume, moss garden, leaderboard ---------- */
 const SIDE=[['Play',[['home','🏠','Home']]],
  ['Learn',[['learn','📚','My skills'],['mathlab','🧮','Math Lab'],['lab','🔬','Science Lab']]],
  ['Explore',[['universe','🏡','My Universe'],['chess','♟️','Grand Chess'],['sudoku','🧩','Sudoku'],['scientists','🔭','Meet Scientists']]],
- ['My space',[['progress','📈','My progress'],['rewards','🏅','Badges & quests'],['board','🏆','Leaderboard'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
-function renderSide(){const sd=$('side'),act=TAB[CUR]||'home',lv=Math.floor((S.xp||0)/100)+1,had=document.activeElement&&sd.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.r:null;
+ ['My space',[['progress','📈','My progress'],['rewards','🏅','Badges & quests'],['board','🏆','Leaderboard'],['invite','💌','Invite friends'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
+function renderSide(){const sd=$('side'),act=TAB[CUR]||'home',lv=Math.floor((S.xp||0)/100)+1,uLock=!quizGateDone(),had=document.activeElement&&sd.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.r:null;
  sd.innerHTML=`<div class="side-head"><div class="side-brand"><span aria-hidden="true">🐸</span> LearnQuest</div><button class="iconbtn side-x" onclick="closeSide()" aria-label="Close menu">✕</button></div>
  <div class="side-me"><span class="sav" aria-hidden="true">${S.av}</span><div><b>${S.name}</b><br><small>${gname(S.grade)} · Level ${lv}</small></div></div>
- <nav aria-label="Main menu">${SIDE.map(g=>`<p class="side-h">${g[0]}</p>${g[1].map(i=>`<button class="side-i" data-r="${i[0]}"${i[0]==act?' aria-current="page"':''}><span aria-hidden="true">${i[1]}</span>${i[2]}${i[0]=='rewards'?`<em>${Object.keys(S.badges||{}).length}</em>`:''}</button>`).join('')}`).join('')}</nav>
+ <nav aria-label="Main menu">${SIDE.map(g=>`<p class="side-h">${g[0]}</p>${g[1].map(i=>`<button class="side-i" data-r="${i[0]}"${i[0]==act?' aria-current="page"':''}><span aria-hidden="true">${i[1]}</span>${i[2]}${i[0]=='rewards'?`<em>${Object.keys(S.badges||{}).length}</em>`:''}${i[0]=='universe'&&uLock?`<span class="side-lock" title="Play 1 quiz to unlock" aria-label="Locked until 1 quiz is played">🔒</span>`:''}</button>`).join('')}`).join('')}</nav>
  <button class="side-i side-out" onclick="logout()"><span aria-hidden="true">🚪</span>Log out</button>`;
  if(had){const b=sd.querySelector(`[data-r="${had}"]`);if(b)b.focus()}}
 function openSide(){$('side').classList.add('open');$('scrim').hidden=false;const h=$('hb');if(h)h.setAttribute('aria-expanded','true');const f=$('side').querySelector('.side-i');if(f)f.focus()}
@@ -1609,7 +1642,7 @@ function afterRender(){const on=!!P.cur&&!app.querySelector('.nc');$('side').hid
  if(on){const d=history.state&&history.state.d>0,sy=SYNC.s;
   $('top').innerHTML=`<div class="topin"><button class="iconbtn hb" id="hb" aria-label="Open menu" aria-controls="side" aria-expanded="false" onclick="openSide()">☰ Menu</button>${d?'<button class="iconbtn" onclick="back()" aria-label="Go back">← Back</button>':''}<button class="who" onclick="nav('me')" aria-label="Open my profile and settings"><span style="font-size:1.5rem">${S.av}</span><b>${S.name}</b><span class="pill">Lv ${Math.floor((S.xp||0)/100)+1}</span><span class="pill coin">🪙 ${S.coins||0}</span><span class="bar" style="flex:1;min-width:40px"><i style="width:${(S.xp||0)%100}%"></i></span><span aria-label="${streakNow()} day streak">🔥 ${streakNow()}</span></button>${CLOUD?`<span id="sync" class="sync ${sy}" role="status">${sy=='ok'?'☁️ Saved':sy=='busy'?'☁️ Saving…':sy=='err'?'⚠️ Not saved':''}</span>`:''}<button class="iconbtn out" onclick="logout()">Log out</button></div>`;
   renderSide()}
- if(/^(universe|uwalk|uedit|ushop|uview)$/.test(CUR)&&app.children.length>2)vMount();
+ if(/^(universe|uwalk|uedit|ushop|uview)$/.test(CUR)&&quizGateDone()&&app.children.length>2)vMount();
  const h=app.querySelector('h1,h2'),t=h?h.textContent:'';if(t&&t!==lastH){lastH=t;scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}}
 /* ----- pause / resume ----- */
 function savePaused(){if(!G||!G.queue||G.i>=G.queue.length)return;
@@ -1623,7 +1656,7 @@ async function pause(){if($('dlg').open)return;const i=await ask('Game paused �
 /* ----- home ----- */
 function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return CLOUD?authScreen():Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();
  const ks=AV(),strong=ks.filter(k=>status(k)=='strong'),weak=weakest().filter(k=>status(k)=='weak'),nx=weakest()[0],xp=S.xp||0,lv=Math.floor(xp/100)+1,
-  n=S.day&&S.day.d==ymd(0)?S.day.n:0,pz=S.paused&&Array.isArray(S.paused.queue)?S.paused:null,got=BADGES.filter(b=>S.badges&&S.badges[b.k]);
+  n=S.day&&S.day.d==ymd(0)?S.day.n:0,pz=S.paused&&Array.isArray(S.paused.queue)?S.paused:null,got=BADGES.filter(b=>S.badges&&S.badges[b.k]),uOpen=quizGateDone();
  const main=pz?`<section class="card resume" aria-labelledby="rh"><p class="eyebrow">Paused game</p><h2 id="rh" style="font-size:1.3rem">${MODE[pz.mode]||'Mission'}${pz.topic?' · '+T[pz.topic].n:''}</h2><p>Question ${pz.i+1} of ${pz.queue.length} · ${pz.right} right so far</p><div class="bar" style="margin:8px 0 14px"><i style="width:${pz.i/pz.queue.length*100}%"></i></div><div class="row"><button class="btn alt" onclick="resumeGame()">▶ Resume game</button><button class="btn ghost" onclick="discardPaused()">Start a new game</button></div></section>`
   :`<button class="cta" onclick="start('${S.placed?'practice':'place'}')"><span class="big" style="font-size:2.6rem">▶</span><span><b style="font-size:1.4rem">Start playing</b><br>${S.placed?`A mission picked for you · focus: ${T[nx].e} ${T[nx].n}`:`Begin with the Explorer Quest (${ks.length*2} quick questions)`}</span></button>`;
  app.innerHTML=`<section class="card pcard" aria-label="My scores"><div class="pav-big" aria-hidden="true">${S.av}</div><div class="pinfo"><h1>Hi ${S.name}!</h1><p class="sub">${gname(S.grade)} · Level ${lv}</p>
@@ -1634,7 +1667,8 @@ function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)retur
  <section class="card" aria-labelledby="wh"><h3 id="wh">🌱 Let's improve</h3>${weak.length?weak.slice(0,4).map(k=>`<div class="row between" style="margin:6px 0"><span class="tag weak">${T[k].e} ${T[k].n}</span><button class="iconbtn" onclick="start('practice','${k}')">Practice</button></div>`).join(''):'<p><small>No weak spots right now. Great work!</small></p>'}</section></div>
  <section class="card goal" aria-label="Daily goal"><div class="ring" style="--p:${Math.min(100,n*10)}" role="img" aria-label="${n} of 10 questions today"><b>${Math.min(n,10)}/10</b></div><div style="flex:1"><b>Today's goal</b><br><small>${n>=10?'🎉 Goal reached!':'Answer 10 questions'}</small>
   ${getDaily().quests.slice(0,2).map(q=>`<div class="mini-q ${q.have>=q.need?'done':''}">${q.have>=q.need?'✅':'🎯'} ${q.t} <small>${Math.min(q.have,q.need)}/${q.need}</small></div>`).join('')}</div><button class="iconbtn" onclick="nav('rewards')">Quests</button></section>
- <section class="card" aria-labelledby="uh"><div class="row between"><h3 id="uh">🏡 My Universe</h3><button class="iconbtn" onclick="nav('universe')">Open</button></div><p><small>Spend your coins on toys, furniture and paint for your own house. You have 🪙 ${fmt(S.coins||0)}.</small></p></section>
+ <section class="card" aria-labelledby="uh"><div class="row between"><h3 id="uh">${uOpen?'🏡':'🔒'} My Universe</h3>${uOpen?`<button class="iconbtn" onclick="nav('universe')">Open</button>`:`<button class="iconbtn" onclick="start('${S.placed?'practice':'place'}')">Play 1 quiz to unlock</button>`}</div><p><small>${uOpen?`Unlocked for this login! Visit Cozy Main Street and decorate your house. You have 🪙 ${fmt(S.coins||0)}.`:`Complete <b>1 quiz mission</b> this login to unlock My Universe (0/1 done · resets each login). You have 🪙 ${fmt(S.coins||0)}.`}</small></p></section>
+ <section class="card inv-home-card" aria-labelledby="invh"><div><h3 id="invh">💌 Invite friends</h3><p><small>Send an email invite so your friends can join Cozy Main Street, learn, and play together!</small></p></div><button class="btn alt" onclick="nav('invite')">Invite a friend</button></section>
  <section class="card" aria-labelledby="bh"><div class="row between"><h3 id="bh">🏅 My badges</h3><button class="iconbtn" onclick="nav('rewards')">View all</button></div>${got.length?`<div class="tagrow">${got.slice(0,8).map(b=>`<span class="bdg" title="${b.t}"><span aria-hidden="true">${b.ic}</span> ${b.t}</span>`).join('')}</div>`:'<p><small>Answer 10 questions to earn your first badge.</small></p>'}</section>`}
 /* ----- moss sprite rainy bamboo garden ----- */
 const MOSS_BG_SVG='<svg class="moss-bg" viewBox="0 0 640 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
@@ -1715,8 +1749,8 @@ const FROG_SVG='<svg class="frog-svg" viewBox="0 0 84 96" aria-hidden="true">'
  +'<circle cx="42" cy="64" r="24" fill="#ffe094" opacity=".16"/>'
  /* umbrella twig stem held behind sprite hand */
  +'<path d="M54 64 Q56 44 43 24" fill="none" stroke="#6c5138" stroke-width="3" stroke-linecap="round"/>'
- /* broad hand-painted leaf umbrella (tilted playfully) */
- +'<g transform="rotate(-11 41 26)">'
+ /* broad hand-painted leaf umbrella (tilted playfully, dips when sad) */
+ +'<g class="ms-umb"><g transform="rotate(-11 41 26)">'
  +'<path d="M7 33 Q14 7 42 5 Q69 7 77 33 Q65 28 53 33 Q42 26 30 33 Q18 28 7 33 Z" fill="url(#msLeaf)" stroke="#2c4f31" stroke-width="1.8" stroke-linejoin="round"/>'
  +'<path d="M12 29 Q24 10 42 8 Q59 10 72 28" fill="none" stroke="url(#msRim)" stroke-width="2" stroke-linecap="round"/>'
  +'<path d="M42 7 Q42 19 41 28 M42 14 Q29 19 20 27 M42 14 Q55 19 64 27" fill="none" stroke="#bfe39a" stroke-width="1.2" opacity=".7" stroke-linecap="round"/>'
@@ -1724,7 +1758,7 @@ const FROG_SVG='<svg class="frog-svg" viewBox="0 0 84 96" aria-hidden="true">'
  +'<circle cx="23" cy="18" r="2.2" fill="#e6f7f2" opacity=".88"/><circle cx="58" cy="16" r="1.8" fill="#fff1c4" opacity=".85"/>'
  +'<path d="M11 33 q-2.2 4 0 6.5 q2.2-2.5 0-6.5z" fill="#dff5ee" opacity=".9"/>'
  +'<path d="M72 34 q-2 3.8 0 6 q2-2.2 0-6z" fill="#ffe9ae" opacity=".9"/>'
- +'</g>'
+ +'</g></g>'
  /* lively mid-jump tucked feet */
  +'<ellipse cx="30" cy="83" rx="7.5" ry="4.5" transform="rotate(-18 30 83)" fill="#4c7341" stroke="#314e2e" stroke-width="1.4"/>'
  +'<ellipse cx="53" cy="81" rx="7.5" ry="4.5" transform="rotate(24 53 81)" fill="#4c7341" stroke="#314e2e" stroke-width="1.4"/>'
@@ -1739,10 +1773,15 @@ const FROG_SVG='<svg class="frog-svg" viewBox="0 0 84 96" aria-hidden="true">'
  /* expressive little round eyes (blink via .pupil) */
  +'<circle cx="33" cy="56" r="4.8" fill="#1e2d22"/><circle cx="51" cy="56" r="4.8" fill="#1e2d22"/>'
  +'<g class="pupil"><circle cx="34.5" cy="54.5" r="1.9" fill="#fffdf2"/><circle cx="52.5" cy="54.5" r="1.9" fill="#fffdf2"/><circle cx="31.5" cy="57.4" r=".9" fill="#ffe6a8"/><circle cx="49.5" cy="57.4" r=".9" fill="#ffe6a8"/></g>'
- /* warm rosy cheeks & sweet smile */
+ /* warm rosy cheeks & happy/sad expressions */
  +'<ellipse cx="26" cy="62" rx="4.2" ry="2.6" fill="#f3a18f" opacity=".62"/>'
  +'<ellipse cx="57" cy="62" rx="4.2" ry="2.6" fill="#f3a18f" opacity=".62"/>'
- +'<path d="M38 62 q4 4 8 0" fill="none" stroke="#2f4d2d" stroke-width="1.8" stroke-linecap="round"/>'
+ +'<path class="ms-happy" d="M38 62 q4 4 8 0" fill="none" stroke="#2f4d2d" stroke-width="1.8" stroke-linecap="round"/>'
+ +'<g class="ms-sad">'
+ +'<path d="M27 51 q4 -3 8 -1 M57 51 q-4 -3 -8 -1" fill="none" stroke="#2f4d2d" stroke-width="1.8" stroke-linecap="round"/>'
+ +'<path d="M38 66 q4 -4.5 8 0" fill="none" stroke="#2f4d2d" stroke-width="1.9" stroke-linecap="round"/>'
+ +'<path d="M31 61 q-2.2 3.8 0 6.2 q2.2-2.4 0-6.2z" fill="#bcebf8" opacity=".95"/>'
+ +'</g>'
  /* little arms — one holding umbrella stem, one lifted for jump balance */
  +'<path d="M22 62 Q14 58 14 52" fill="none" stroke="#5c8e4b" stroke-width="5.5" stroke-linecap="round"/>'
  +'<path d="M22 62 Q14 58 14 52" fill="none" stroke="#355733" stroke-width="1.4" stroke-linecap="round"/>'
@@ -1753,8 +1792,8 @@ const fShown=n=>Math.min(n,10),fPad=(pos,n)=>pos<=0?0:Math.max(1,Math.round(pos/
 function frogPathHTML(){const n=G.frogN||G.queue.length,pos=Math.min(G.frog||0,n),sh=fShown(n),at=fPad(pos,n),fr=`<span class="frog" id="frogChar">${FROG_SVG}</span>`;
  const sp=[`<div class="spot shore" data-i="0"><span class="grass" aria-hidden="true">🎋</span>${at===0?fr:''}</div>`];
  for(let i=1;i<=sh;i++)sp.push(`<div class="spot pad ${i<at?'done':''} ${i===sh?'goal':''}" data-i="${i}" style="--i:${i}"><div class="leaf" aria-hidden="true">${i===sh?'<b class="flag">🏮</b>':''}</div>${i===at?fr:''}</div>`);
- const msg=pos>=n?'🎉 Your moss sprite reached the glowing lantern shore!':(G.frogStreak>=1?`✨ Streak ${G.frogStreak}! Keep hopping across the rainy garden!`:'Guide your moss sprite across the stepping stones!');
- return `<div class="pond" style="--fw:${sh>8?44:52}px" role="img" aria-label="Moss sprite on stepping stone ${pos} of ${n}">${MOSS_BG_SVG}<div class="moss-rain" aria-hidden="true"></div><div class="pond-label">🌿 Moss Sprite Path · ${pos}/${n}</div><div class="pads" id="frogPads">${sp.join('')}</div><div class="frog-msg" id="frogMsg">${msg}</div></div>`}
+ const msg=G._frogSad?'Aww, your moss sprite feels a little sad — try again!':pos>=n?'🎉 Your moss sprite reached the glowing lantern shore!':(G.frogStreak>=1?`✨ Streak ${G.frogStreak}! Keep hopping across the rainy garden!`:'Guide your moss sprite across the stepping stones!');
+ return `<div class="pond${G._frogSad?' is-sad':''}" style="--fw:${sh>8?44:52}px" role="img" aria-label="Moss sprite on stepping stone ${pos} of ${n}">${MOSS_BG_SVG}<div class="moss-rain" aria-hidden="true"></div><div class="pond-label">🌿 Moss Sprite Path · ${pos}/${n}</div><div class="pads" id="frogPads">${sp.join('')}</div><div class="frog-msg" id="frogMsg">${msg}</div></div>`}
 function frogHop(){const f=$('frogChar');if(!f||!f.parentElement)return;const n=G.frogN||G.queue.length,a=fPad(G._frogFrom||0,n),b=fPad(G.frog||0,n),sp=app.querySelectorAll('.pads .spot'),to=sp[b],fr=sp[a];if(!to)return;
  const rp=document.createElement('i');rp.className='ripple';to.appendChild(rp);setTimeout(()=>rp.remove(),1100);
  const reduce=ST.rm||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);if(reduce||!f.animate)return;
@@ -1762,7 +1801,7 @@ function frogHop(){const f=$('frogChar');if(!f||!f.parentElement)return;const n=
  const h=Math.min(90,40+Math.abs(dx)*.14);
  f.animate([{transform:`translate(${dx}px,0) scale(1,1)`},{transform:`translate(${dx*.5}px,${-h}px) scale(.9,1.14)`,offset:.45},{transform:`translate(${dx*.08}px,${-h*.25}px) scale(1,1)`,offset:.8},{transform:'translate(0,2px) scale(1.14,.84)',offset:.92},{transform:'translate(0,0) scale(1,1)'}],{duration:a===b?420:780,easing:'cubic-bezier(.33,.7,.4,1)'});
  const lf=to.querySelector('.leaf');if(lf&&lf.animate)lf.animate([{transform:'translateY(0)'},{transform:'translateY(0)',offset:.6},{transform:'translateY(4px) scale(1.05,.9)',offset:.75},{transform:'translateY(0)'}],{duration:780})}
-function frogOops(){const f=$('frogChar');if(!f||ST.rm||!f.animate)return;f.animate([{transform:'rotate(0)'},{transform:'translateX(-3px) rotate(-7deg)'},{transform:'translateX(3px) rotate(7deg)'},{transform:'translateX(-2px) rotate(-4deg)'},{transform:'rotate(0)'}],{duration:480})}
+function frogOops(){G._frogSad=true;const p=app.querySelector('.pond');if(p)p.classList.add('is-sad');const m=$('frogMsg');if(m)m.textContent='Aww, your moss sprite feels a little sad — try again!'}
 /* ----- leaderboard ----- */
 let BF='all';
 function setBoard(v){S.board=v;save();cloudSync();toast(v?'Shown on the leaderboard':'Hidden from the leaderboard')}
@@ -1848,6 +1887,162 @@ function report(id){const p=P.list[id]||S,ks=GT[p.grade==null?5:p.grade],ac=k=>{
 async function reset(){if(await ask('Reset progress?','This erases all of '+S.name+'’s scores and levels on this device.',[['Yes, reset','alt'],['Keep my progress','ghost']])!==0)return;
  const bak=JSON.stringify(S),f=fresh(S.grade||0);Object.assign(S,{xp:0,coins:0,placed:false,st:f.st,hist:[],read:{},streak:0,day:null,badges:{},daily:{},sciLab:{},mathLab:{},recentQs:{},home:null,wish:{}});save();cloudSync();home();
  toast('Progress reset.','Undo',()=>{Object.assign(S,JSON.parse(bak));save();cloudSync();home()})}
+
+/* ---------- My Universe per-login quiz gate ---------- */
+let SESSION_QUIZ=0;
+function quizGateKey(){return 'lq_quiz_gate_'+(P&&P.cur?P.cur:'anon')}
+function quizGateLoad(){try{SESSION_QUIZ=+(sessionStorage.getItem(quizGateKey())||0)||0}catch(e){SESSION_QUIZ=0}}
+function quizGateReset(){SESSION_QUIZ=0;try{Object.keys(sessionStorage).forEach(k=>{if(k.startsWith('lq_quiz_gate_'))sessionStorage.removeItem(k)})}catch(e){}}
+function quizGateDone(){return SESSION_QUIZ>=1}
+function quizGateBump(){SESSION_QUIZ=(SESSION_QUIZ||0)+1;try{sessionStorage.setItem(quizGateKey(),String(SESSION_QUIZ))}catch(e){}}
+function uLockedScreen(){
+ app.innerHTML=`<section class="card ugate-card" aria-labelledby="ugh">
+  <div class="ugate-ic" aria-hidden="true">🔒🏡</div>
+  <h2 id="ugh">Learn first to unlock My Universe!</h2>
+  <p class="lead">Finish <b>1 quiz game</b> during this login to visit Cozy Main Street and decorate your house.</p>
+  <div class="ugate-prog">Quiz progress this login: <span>${Math.min(SESSION_QUIZ,1)} / 1</span></div>
+  <p><small>The counter resets every time you log in, so learning always comes first.</small></p>
+  <div class="row center" style="margin-top:18px">
+   <button class="btn alt" onclick="start('${S.placed?'practice':'place'}')">▶ Play a quiz now</button>
+   <button class="btn ghost" onclick="nav('learn')">📚 Pick a topic</button>
+  </div>
+ </section>`;
+}
+
+/* ---------- Invite friends via email ---------- */
+const K_INV='lq_friend_invites_v1';
+let INV_LAST=null,INV_CACHE=[];
+function genInviteCode(){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='LQ-';for(let i=0;i<6;i++)o+=ch[Math.floor(Math.random()*ch.length)];return o}
+function getInviteCodeFromUrl(){try{const c=new URLSearchParams(location.search).get('invite');if(c&&/^LQ-[A-Z0-9]{4,10}$/i.test(c.trim())){const u=c.trim().toUpperCase();localStorage.setItem('lq_pending_invite',u);return u}const s=localStorage.getItem('lq_pending_invite');return s&&/^LQ-[A-Z0-9]{4,10}$/i.test(s)?s:''}catch(e){return ''}}
+async function maybeAcceptPendingInvite(){
+ if(!SB||!USER)return;
+ let code='';try{code=localStorage.getItem('lq_pending_invite')||''}catch(e){}
+ if(!code)return;
+ try{const{data}=await SB.rpc('accept_invite',{p_code:code});localStorage.removeItem('lq_pending_invite');if(data&&data.ok)toast(`🎉 Welcome! You joined ${data.inviter_name}'s neighborhood on LearnQuest!`)}catch(e){}
+}
+function inviteJoinUrl(code){const base=location.href.split('#')[0].split('?')[0];return `${base}?invite=${encodeURIComponent(code)}#home`}
+function inviteMailto(inv){
+ const link=inviteJoinUrl(inv.invite_code),from=(S&&S.name)||'Your friend',toName=inv.friend_name?` ${inv.friend_name}`:'';
+ const subj='Come learn & play with me on LearnQuest!';
+ const lines=[`Hi${toName}!`,'',`I'm playing LearnQuest — we learn math, science, geography & chess, and build our own houses on Cozy Main Street!`,inv.note?`\n"${inv.note}"\n`:'',`Join me using my invite link (ask a grown-up if you're under 13):`,link,`Invite code: ${inv.invite_code}`,'',`See you on the street!`,`— ${from}`].filter(x=>x!==undefined);
+ return `mailto:${encodeURIComponent(inv.friend_email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(lines.join('\n'))}`;
+}
+async function copyInviteLink(code){
+ const url=inviteJoinUrl(code);
+ try{await navigator.clipboard.writeText(url);toast('📋 Invite link copied! Paste it into a message or email.')}
+ catch(e){prompt('Copy this invite link:',url)}
+}
+async function shareInviteLink(code){
+ const url=inviteJoinUrl(code);
+ if(navigator.share){try{await navigator.share({title:'Join me on LearnQuest!',text:`Come learn and play on Cozy Main Street with me! Code: ${code}`,url});return}catch(e){}}
+ copyInviteLink(code);
+}
+function loadLocalInvites(){try{const a=JSON.parse(localStorage.getItem(K_INV)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function saveLocalInvites(a){try{localStorage.setItem(K_INV,JSON.stringify(a.slice(0,50)))}catch(e){}}
+async function fetchInvites(){
+ if(SB&&USER){
+  try{const{data,error}=await SB.from('friend_invites').select('id,friend_email,friend_name,invite_code,note,status,created_at').order('created_at',{ascending:false}).limit(50);if(!error&&Array.isArray(data)){INV_CACHE=data;return data}}catch(e){}
+ }
+ const k=P&&P.cur?P.cur:'local';
+ INV_CACHE=loadLocalInvites().filter(x=>!x.owner||x.owner===k);
+ return INV_CACHE;
+}
+function renderInvitePanel(){
+ const sh=$('invShare');if(!sh)return;
+ if(!INV_LAST){sh.innerHTML='';return}
+ const u=inviteJoinUrl(INV_LAST.invite_code);
+ sh.innerHTML=`<div class="inv-share">
+  <p style="margin:0 0 6px"><b>🎉 Invite ready for ${esc(INV_LAST.friend_name||INV_LAST.friend_email)}!</b></p>
+  <p style="margin:0 0 10px"><small>Code: <span class="inv-code">${esc(INV_LAST.invite_code)}</span></small></p>
+  <div class="row">
+   <a class="btn alt" href="${inviteMailto(INV_LAST)}">📧 Open Email App</a>
+   <button type="button" class="btn" onclick="copyInviteLink('${esc(INV_LAST.invite_code)}')">📋 Copy Invite Link</button>
+   ${navigator.share?`<button type="button" class="btn ghost" onclick="shareInviteLink('${esc(INV_LAST.invite_code)}')">📤 Share</button>`:''}
+  </div>
+  <p style="margin:8px 0 0"><small style="word-break:break-all">${esc(u)}</small></p>
+ </div>`;
+}
+function renderInviteList(rows){
+ const el=$('invList');if(!el)return;
+ if(!rows.length){el.innerHTML='<p><small>No invites sent yet. Enter a friend’s email above to invite them!</small></p>';return}
+ el.innerHTML=`<div class="inv-list">${rows.map(r=>{
+  const dt=r.created_at?new Date(r.created_at).toLocaleDateString():'';
+  const ok=r.status==='accepted';
+  return `<div class="inv-row">
+   <div class="inv-meta"><b>${esc(r.friend_name||r.friend_email)}</b> ${r.friend_name?`<small>(${esc(r.friend_email)})</small>`:''}<br><small>Code: <b>${esc(r.invite_code)}</b>${dt?' · '+dt:''}</small></div>
+   <span class="inv-status${ok?' ok':''}">${ok?'✅ Joined!':'✉️ Invited'}</span>
+   <div class="row" style="gap:6px">
+    <a class="iconbtn" href="${inviteMailto(r)}" title="Open email again">📧 Email</a>
+    <button type="button" class="iconbtn" onclick="copyInviteLink('${esc(r.invite_code)}')" title="Copy invite link">📋 Link</button>
+    <button type="button" class="iconbtn" onclick="removeInvite('${esc(r.id||r.invite_code)}')" aria-label="Remove invite">✕</button>
+   </div>
+  </div>`;
+ }).join('')}</div>`;
+}
+async function submitInvite(e){
+ e.preventDefault();
+ const emEl=$('invEm'),nmEl=$('invNm'),ntEl=$('invNt'),er=$('invErr'),btn=$('invBtn');
+ er.textContent='';
+ const em=(emEl.value||'').trim().toLowerCase(),nm=(nmEl.value||'').replace(/[<>&"'`]/g,'').trim().slice(0,24),nt=(ntEl.value||'').replace(/[<>&"'`]/g,'').trim().slice(0,140);
+ if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Please enter a valid email address.';emEl.focus();return}
+ if(USER&&USER.email&&em===USER.email.toLowerCase()){er.textContent='That is your own email address! Enter a friend’s email.';emEl.focus();return}
+ if(INV_CACHE.some(x=>(x.friend_email||'').toLowerCase()===em)){er.textContent='You already invited that email! Use Email or Link below to resend.';return}
+ btn.disabled=true;btn.textContent='Creating invite…';
+ const rec={id:'loc_'+Date.now(),owner:(P&&P.cur)||'local',inviter_name:(S&&S.name)||'Friend',friend_email:em,friend_name:nm||null,invite_code:genInviteCode(),note:nt||null,status:'sent',created_at:new Date().toISOString()};
+ if(SB&&USER){
+  try{
+   const{data,error}=await SB.from('friend_invites').insert({inviter_name:rec.inviter_name,friend_email:em,friend_name:rec.friend_name,invite_code:rec.invite_code,note:rec.note}).select('id,friend_email,friend_name,invite_code,note,status,created_at').single();
+   if(error){
+    btn.disabled=false;btn.textContent='💌 Create & Send Invite';
+    er.textContent=/duplicate|unique/i.test(error.message||'')?'You already invited that email address!':'Could not save invite ('+(error.message||'error')+').';
+    return;
+   }
+   INV_LAST=data;
+  }catch(x){
+   btn.disabled=false;btn.textContent='💌 Create & Send Invite';
+   er.textContent='No internet connection. Please try again.';return;
+  }
+ }else{
+  const all=loadLocalInvites();all.unshift(rec);saveLocalInvites(all);INV_LAST=rec;
+ }
+ emEl.value='';nmEl.value='';ntEl.value='';
+ btn.disabled=false;btn.textContent='💌 Create & Send Invite';
+ renderInvitePanel();
+ renderInviteList(await fetchInvites());
+ toast('💌 Invite saved! Tap "Open Email App" or "Copy Invite Link" to send it.');
+}
+async function removeInvite(idOrCode){
+ if(SB&&USER&&!/^loc_/.test(idOrCode)){
+  try{await SB.from('friend_invites').delete().eq('id',idOrCode)}catch(e){}
+ }else{
+  saveLocalInvites(loadLocalInvites().filter(x=>x.id!==idOrCode&&x.invite_code!==idOrCode));
+ }
+ if(INV_LAST&&(INV_LAST.id===idOrCode||INV_LAST.invite_code===idOrCode)){INV_LAST=null;renderInvitePanel()}
+ renderInviteList(await fetchInvites());
+ toast('Invite removed.');
+}
+async function inviteFriends(){
+ app.innerHTML=`<div class="row between"><button class="btn ghost" onclick="back()">← Back</button><h2>💌 Invite Friends</h2><span></span></div>
+ <p class="lead">Invite a friend by email so they can join LearnQuest, play quizzes, and build their house on Cozy Main Street!</p>
+ <section class="card">
+  <h3>Send an email invite</h3>
+  <form class="inv-form" onsubmit="submitInvite(event)" novalidate>
+   <div><label for="invEm">Friend's email address</label><input id="invEm" type="email" placeholder="friend@example.com" autocomplete="off" inputmode="email" required></div>
+   <div><label for="invNm">Friend's first name or nickname <small>(optional)</small></label><input id="invNm" maxlength="24" placeholder="e.g. Sam" autocomplete="off"></div>
+   <div><label for="invNt">Add a short note <small>(optional)</small></label><textarea id="invNt" maxlength="140" placeholder="Come visit my house on Cozy Main Street!"></textarea></div>
+   <p id="invErr" class="err" role="alert"></p>
+   <div class="row"><button class="btn alt" id="invBtn" type="submit">💌 Create &amp; Send Invite</button></div>
+  </form>
+  <p style="margin-top:10px"><small>👨‍👩‍👧 If you're under 13, ask a grown-up before sending an email or sharing a link.</small></p>
+  <div id="invShare"></div>
+ </section>
+ <section class="card">
+  <h3>Sent invites</h3>
+  <div id="invList"><p><small>Loading invites…</small></p></div>
+ </section>`;
+ renderInvitePanel();
+ renderInviteList(await fetchInvites());
+}
 
 init();
 </script>

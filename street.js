@@ -788,7 +788,7 @@
       </div>
       <div class="cms-neighbors">
         <small class="cms-nb-lbl">Neighbors:</small>
-        <div class="cms-chips">${neighborChips}</div>
+        <div class="cms-chips">${neighborChips}<button type="button" class="cms-chip cms-invite-chip" onclick="nav('invite')">💌 Invite friend</button></div>
       </div>
       ${ST_STATE.loading ? '<p class="cms-loading"><small>Loading friends’ houses on the street…</small></p>' : ''}
     </div>

@@ -126,3 +126,70 @@ $$;
 revoke all on function public.leaderboard(smallint) from public, anon;
 grant execute on function public.leaderboard(smallint) to authenticated;
 notify pgrst, 'reload schema';
+
+-- ===== Friend Invites (safe to re-run) =====
+create table if not exists public.friend_invites (
+  id uuid primary key default gen_random_uuid(),
+  inviter_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  inviter_name text not null,
+  friend_email text not null check (friend_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  friend_name text,
+  invite_code text not null unique,
+  note text,
+  status text not null default 'sent' check (status in ('sent', 'accepted')),
+  created_at timestamptz not null default now(),
+  accepted_at timestamptz,
+  unique (inviter_id, friend_email)
+);
+create index if not exists idx_friend_invites_inviter_created
+  on public.friend_invites (inviter_id, created_at desc);
+alter table public.friend_invites enable row level security;
+drop policy if exists "own invites select" on public.friend_invites;
+create policy "own invites select"
+  on public.friend_invites for select
+  to authenticated
+  using ((select auth.uid()) = inviter_id);
+drop policy if exists "own invites insert" on public.friend_invites;
+create policy "own invites insert"
+  on public.friend_invites for insert
+  to authenticated
+  with check ((select auth.uid()) = inviter_id);
+drop policy if exists "own invites delete" on public.friend_invites;
+create policy "own invites delete"
+  on public.friend_invites for delete
+  to authenticated
+  using ((select auth.uid()) = inviter_id);
+revoke all on public.friend_invites from public, anon;
+grant select, insert, delete on public.friend_invites to authenticated;
+
+create or replace function public.accept_invite(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := (select auth.uid());
+  v_code text := upper(trim(coalesce(p_code, '')));
+  v_row record;
+begin
+  if v_uid is null or v_code = '' then
+    return jsonb_build_object('ok', false);
+  end if;
+  update public.friend_invites
+     set status = 'accepted',
+         accepted_at = coalesce(accepted_at, now())
+   where invite_code = v_code
+     and inviter_id <> v_uid
+     and status = 'sent'
+  returning inviter_name into v_row;
+  if not found then
+    return jsonb_build_object('ok', false);
+  end if;
+  return jsonb_build_object('ok', true, 'inviter_name', v_row.inviter_name);
+end;
+$$;
+revoke all on function public.accept_invite(text) from public, anon;
+grant execute on function public.accept_invite(text) to authenticated;
+notify pgrst, 'reload schema';
+
