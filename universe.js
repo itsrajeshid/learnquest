@@ -1100,7 +1100,7 @@ function rm3dItemMetrics(p,q,h){
  const imgX=pt[0]-w/2,imgY=pt[1]-bb[3]*ht;
  return {mode:'floor',pt,base,w,ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+bb[0]*w,y0:imgY+bb[1]*ht,x1:imgX+bb[2]*w,y1:pt[1]}};
 }
-function rm3dGizmoSVG(m,pid){
+function rm3dGizmoSVG(m,pid,ang,pivX,pivY,showAng){
  const b=m.box,xm=(b.x0+b.x1)/2,ym=(b.y0+b.y1)/2;
  const bw=Math.max(8,b.x1-b.x0),bh=Math.max(8,b.y1-b.y0);
  const hdls=[
@@ -1113,13 +1113,21 @@ function rm3dGizmoSVG(m,pid){
   ['sw',b.x0,b.y1,'nesw-resize'],
   ['w', b.x0,ym,  'ew-resize']
  ];
+ const ry=Math.max(18,b.y0-24);
  let g=`<rect x="${b.x0.toFixed(1)}" y="${b.y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="none" stroke="#d97757" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
+ g+=`<line class="rm-rot-stem" x1="${xm.toFixed(1)}" y1="${b.y0.toFixed(1)}" x2="${xm.toFixed(1)}" y2="${ry.toFixed(1)}"/>`;
+ g+=`<g class="rm-rot" data-h="rot" data-i="${esc(pid)}" style="cursor:grab" role="button" aria-label="Drag to rotate object"><circle class="rm-hdl-hit" cx="${xm.toFixed(1)}" cy="${ry.toFixed(1)}" r="15"/><circle class="rm-rot-vis" cx="${xm.toFixed(1)}" cy="${ry.toFixed(1)}" r="9"/><text class="rm-rot-icon" x="${xm.toFixed(1)}" y="${(ry+3.8).toFixed(1)}" text-anchor="middle">↻</text></g>`;
+ if(showAng){
+  const deg=Math.round(ang||0);
+  g+=`<g pointer-events="none"><rect class="rm-rot-pill" x="${(xm+13).toFixed(1)}" y="${(ry-9).toFixed(1)}" width="38" height="18" rx="9"/><text class="rm-rot-txt" x="${(xm+32).toFixed(1)}" y="${(ry+3.5).toFixed(1)}" text-anchor="middle">${deg}°</text></g>`;
+ }
  for(const [id,hx,hy,cur] of hdls){
   g+=`<g class="rm-hdl" data-h="${id}" data-i="${esc(pid)}" style="cursor:${cur}" role="button" aria-label="Resize handle ${id}"><circle class="rm-hdl-hit" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="14"/><circle class="rm-hdl-vis" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6"/></g>`;
  }
- return g;
+ const tr=ang?` transform="rotate(${Number(ang).toFixed(1)} ${pivX.toFixed(1)} ${pivY.toFixed(1)})"`:'';
+ return `<g${tr}>${g}</g>`;
 }
-function rm3dRenderDynamic(h,ri,sel,edit){
+function rm3dRenderDynamic(h,ri,sel,edit,showAng){
  const items=h.placed.filter(p=>p.r===ri).map(p=>({p,g:isoGeom(p,h),root:stackRoot(h,p),sd:stackDepth(h,p)}));
  const zKey=item=>{const rg=item.root===item.p?item.g:isoGeom(item.root,h);if(rg.kind==='rug')return -2;if(rg.kind==='left'||rg.kind==='right')return -1;return rg.v||0};
  items.sort((a,b)=>(zKey(a)-zKey(b))||(a.sd-b.sd)||((a.g.z||0)-(b.g.z||0)));
@@ -1129,18 +1137,19 @@ function rm3dRenderDynamic(h,ri,sel,edit){
   const fx=!!p.f,fy=!!p.fv,ang=Number(p.ang)||0;
   const m=rm3dItemMetrics(p,q,h);
   const skew=m.mode==='rug'?(Number(p.tilt)||0):itemNetSkew(p,fx);
-  // Pin skewY to the real floor contact line m.cy so feet stay glued to the floor!
-  const pivY=ang?(m.box.y0+m.box.y1)/2:m.cy;
+  // Pin skewY to the real floor contact line m.cy when unrotated; rotate around box center so item & gizmo spin together!
+  const midY=(m.box.y0+m.box.y1)/2;
+  const pivY=ang?midY:m.cy;
   let art='';
   if(m.mode==='rug'){
    if(NB_ITEMS.has(it.id)){
-    art=`<ellipse cx="${m.pt[0].toFixed(1)}" cy="${(m.pt[1]+1).toFixed(1)}" rx="${(m.w*.46).toFixed(1)}" ry="${(m.ht*.20).toFixed(1)}" fill="rgba(54,38,24,.12)"/>${nbSvgSprite(it,m.imgX,m.imgY,m.w,m.ht,fx,m.pt[0],{flipY:fy,ang,skew,cy:m.pt[1],stretch:m.stretch})}`;
+    art=`<ellipse cx="${m.pt[0].toFixed(1)}" cy="${(m.pt[1]+1).toFixed(1)}" rx="${(m.w*.46).toFixed(1)}" ry="${(m.ht*.20).toFixed(1)}" fill="rgba(54,38,24,.12)"/>${nbSvgSprite(it,m.imgX,m.imgY,m.w,m.ht,fx,m.pt[0],{flipY:fy,ang,skew,cy:pivY,stretch:m.stretch})}`;
    } else {
     art=`<ellipse cx="${m.pt[0].toFixed(1)}" cy="${m.pt[1].toFixed(1)}" rx="${(m.w*.46).toFixed(1)}" ry="${(m.ht*.22).toFixed(1)}" fill="#c46245" stroke="${WC_INK}" stroke-width="1"/>`;
    }
   } else if(m.mode==='wall'){
    art=NB_ITEMS.has(it.id)
-    ?nbSvgSprite(it,m.imgX,m.imgY,m.w,m.ht,fx,m.pt[0],{flipY:fy,ang,skew,cy:m.pt[1],stretch:m.stretch})
+    ?nbSvgSprite(it,m.imgX,m.imgY,m.w,m.ht,fx,m.pt[0],{flipY:fy,ang,skew,cy:pivY,stretch:m.stretch})
     :`<text x="${m.pt[0]}" y="${m.pt[1]}" font-size="${m.base*.78}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${m.pt[0]} ${m.pt[1]})">${esc(it.e||'')}</text>`;
   } else {
    // Floor / stacked contact shadow sits DIRECTLY beneath real opaque bottom edge m.pt[1]
@@ -1149,19 +1158,19 @@ function rm3dRenderDynamic(h,ri,sel,edit){
    const inner=NB_ITEMS.has(it.id)
     ?nbSvgSprite(it,m.imgX,m.imgY,m.w,m.ht,fx,m.pt[0],{flipY:fy,ang,skew,cy:pivY,stretch:m.stretch})
     :(it.a?`<g transform="translate(${m.pt[0].toFixed(1)},${pivY.toFixed(1)}) rotate(${ang.toFixed(1)}) skewY(${skew.toFixed(1)}) scale(${fx?-1:1},${fy?-1:1}) translate(${(-m.pt[0]).toFixed(1)},${(-pivY).toFixed(1)})">${FIG[it.a]().replace('<svg ',`<svg x="${m.imgX}" y="${m.imgY}" width="${m.w}" height="${m.ht}" `)}</g>`
-    :`<text x="${m.pt[0]}" y="${(m.box.y0+m.box.y1)/2}" font-size="${m.base*.8}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${m.pt[0]} ${(m.box.y0+m.box.y1)/2})">${esc(it.e||'')}</text>`);
+    :`<text x="${m.pt[0]}" y="${midY}" font-size="${m.base*.8}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${m.pt[0]} ${midY})">${esc(it.e||'')}</text>`);
    art=`<ellipse cx="${m.pt[0].toFixed(1)}" cy="${(m.pt[1]+1).toFixed(1)}" rx="${(bw*.48).toFixed(1)}" ry="${Math.max(5,bw*.095).toFixed(1)}" fill="rgba(48,34,20,${shOp})"/>`+inner;
   }
   itemsSVG+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins" style="cursor:${edit?'grab':'pointer'}">${art}</g>`;
-  if(edit&&isSel)gizmoSVG=rm3dGizmoSVG(m,p.i);
+  if(edit&&isSel)gizmoSVG=rm3dGizmoSVG(m,p.i,ang,m.pt[0],midY,!!showAng);
  }
  return {itemsSVG,gizmoSVG};
 }
-function isoUpdateDynamic(){
+function isoUpdateDynamic(showAng){
  const el=$('iso');if(!el||!UW)return;
  const ig=$('rm3d-items'),gz=$('rm3d-gizmo');
  if(!ig||!gz)return isoRefresh();
- const d=rm3dRenderDynamic(UW.h,UW.ri,UW.sel,UW.mode==='edit');
+ const d=rm3dRenderDynamic(UW.h,UW.ri,UW.sel,UW.mode==='edit',showAng);
  ig.innerHTML=d.itemsSVG;
  gz.innerHTML=d.gizmoSVG;
 }
@@ -1174,10 +1183,17 @@ function isoBind(el){let drag=null;
   if(hdl){
    const pid=hdl.dataset.i,p=UW.h.placed.find(q=>q.i===pid);if(!p)return;
    const g=isoGeom(p,UW.h),m=rm3dItemMetrics(p,g,UW.h);
-   const[sx,sy]=pt(e);
-   drag={kind:'resize',h:hdl.dataset.h,p,sx0:sx,sy0:sy,origSx:Number(p.sx)||1,origSy:Number(p.sy)||1,origW:Math.max(12,m.box.x1-m.box.x0),origH:Math.max(12,m.box.y1-m.box.y0),moved:false};
+   const[sx,sy]=pt(e),hType=hdl.dataset.h;
+   if(hType==='rot'){
+    const cx=m.pt[0],cy=(m.box.y0+m.box.y1)/2;
+    const startPtr=Math.atan2(sy-cy,sx-cx)*180/Math.PI;
+    drag={kind:'rotate',p,cx,cy,startPtr,origAng:Number(p.ang)||0,moved:false};
+   } else {
+    drag={kind:'resize',h:hType,p,sx0:sx,sy0:sy,origSx:Number(p.sx)||1,origSy:Number(p.sy)||1,origW:Math.max(12,m.box.x1-m.box.x0),origH:Math.max(12,m.box.y1-m.box.y0),moved:false};
+   }
    e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
    const svg=svgEl();if(svg)svg.classList.add('is-dragging');
+   if(hType==='rot')isoUpdateDynamic(true);
    return;
   }
   const node=e.target.closest&&e.target.closest('[data-i]');
@@ -1194,16 +1210,24 @@ function isoBind(el){let drag=null;
  el.onpointermove=e=>{
   if(!drag)return;
   const[sx,sy]=pt(e),p=drag.p,it=IT[p.k],s=it.s*(p.z||1);
+  if(drag.kind==='rotate'){
+   let a=drag.origAng+(Math.atan2(sy-drag.cy,sx-drag.cx)*180/Math.PI-drag.startPtr);
+   while(a>180)a-=360;while(a<-180)a+=360;
+   // Gentle 5° magnetic snap at straight cardinal angles so aligning flat feels effortless
+   for(const snap of [-180,-90,0,90,180]){if(Math.abs(a-snap)<5){a=snap;break}}
+   p.ang=Math.round(a);
+   drag.moved=true;isoUpdateDynamic(true);
+   const fl=$('uFitLbl');if(fl)fl.textContent=`${Math.round((Number(p.sx)||1)*100)}%×${Math.round((Number(p.sy)||1)*100)}% · ${p.ang}°`;
+   return;
+  }
   if(drag.kind==='resize'){
    const dx=sx-drag.sx0,dy=sy-drag.sy0,hd=drag.h;
-   // Symmetric width squeeze/stretch around item center (west/east edges & corners)
    if(hd.includes('e'))p.sx=Math.round(Math.max(0.35,Math.min(2.6,drag.origSx*(1+dx*2/drag.origW)))*100)/100;
    if(hd.includes('w'))p.sx=Math.round(Math.max(0.35,Math.min(2.6,drag.origSx*(1-dx*2/drag.origW)))*100)/100;
-   // Vertical squeeze/stretch keeping bottom edge glued to the floor!
    if(hd.includes('n'))p.sy=Math.round(Math.max(0.35,Math.min(2.6,drag.origSy*(1-dy/drag.origH)))*100)/100;
    if(hd.includes('s'))p.sy=Math.round(Math.max(0.35,Math.min(2.6,drag.origSy*(1+dy/drag.origH)))*100)/100;
    drag.moved=true;isoUpdateDynamic();
-   const szLbl=$('uFitLbl');if(szLbl)szLbl.textContent=`${Math.round((p.sx||1)*100)}% × ${Math.round((p.sy||1)*100)}%`;
+   const fl=$('uFitLbl');if(fl)fl.textContent=`${Math.round((Number(p.sx)||1)*100)}%×${Math.round((Number(p.sy)||1)*100)}% · ${Math.round(Number(p.ang)||0)}°`;
    return;
   }
   const tx=sx+drag.offX,ty=sy+drag.offY;
@@ -1220,8 +1244,11 @@ function isoBind(el){let drag=null;
  };
  el.onpointerup=el.onpointercancel=()=>{
   const svg=svgEl();if(svg)svg.classList.remove('is-dragging');
+  const wasRot=drag&&drag.kind==='rotate';
   if(drag&&drag.moved){save();cloudSync()}
-  drag=null;if(UW.sel)uSelBar();
+  drag=null;
+  if(wasRot)isoUpdateDynamic(false);
+  if(UW.sel)uSelBar();
  }}
 function isoTapWalk(e){const g=e.target.closest&&e.target.closest('[data-i]');if(!g||!UW)return;const p=UW.h.placed.find(q=>q.i===g.dataset.i);if(p)uInfo(p)}
 
@@ -1316,7 +1343,7 @@ function uEditRender(){const h=UW.h;UW.view='exploded';
    <div class="ps-toolbar"><div class="ps-room-pills" role="group" aria-label="Choose room">${roomPills}</div></div>
    <div class="ps-stage-wrap">
     <div class="isowrap" id="iso"></div>
-    <p class="ps-stage-cap"><span>Drag any item to move it. Tap to show 8 handles (3 per side) to squeeze or stretch!</span><b>${h.placed.filter(p=>p.r===UW.ri).length} in room</b></p>
+    <p class="ps-stage-cap"><span>Drag to move · 8 handles to squeeze/stretch · Top ↻ knob to rotate!</span><b>${h.placed.filter(p=>p.r===UW.ri).length} in room</b></p>
    </div>
    <div id="selbar" aria-live="polite"></div>
   </div>
@@ -1399,21 +1426,27 @@ function uPlaceOn(childId,hostId){const h=HM(),child=h.placed.find(q=>q.i===chil
  child.on=host.i;child.r=host.r;uSyncChildrenRoom(h,child);save();cloudSync();try{sfx('hop')}catch(e){}return true}
 function uUnstack(childId){const h=HM(),child=h.placed.find(q=>q.i===childId);if(!child||!child.on)return false;const host=h.placed.find(q=>q.i===child.on);delete child.on;if(host){child.x=host.x;child.y=Math.max(204,host.y)}save();cloudSync();return true}
 function uSelBar(){const e=$('selbar');if(!e)return;const p=uSel();
- if(!p){e.innerHTML='<p class="ps-sel-empty">👆 Tap any furniture or toy in the room to move, rotate, align with walls, resize, stack, or put away.</p>';return}
- const h=UW.h,it=IT[p.k],z=Math.round((p.z||1)*100),canTurn=SHAPE_IDS.has(p.k),isWall=it.k==='w';
- const ang=Math.round(Number(p.ang)||0),tilt=Math.round(Number(p.tilt)||0);
+ if(!p){e.innerHTML='<p class="ps-sel-empty">👆 Tap any item to move, stretch (8 handles), or rotate (top ↻ knob).</p>';return}
+ const h=UW.h,it=IT[p.k],isWall=it.k==='w';
+ const ang=Math.round(Number(p.ang)||0),fit=`${Math.round((Number(p.sx)||1)*100)}%×${Math.round((Number(p.sy)||1)*100)}% · ${ang}°`;
  const host=p.on?h.placed.find(q=>q.i===p.on):null;
- const targets=h.placed.filter(q=>q.r===p.r&&q.i!==p.i&&canHost(q.k)&&!wouldCycle(h,p.i,q.i)).slice(0,5);
- e.innerHTML=`<section class="card ps-sel-card"><div class="row between"><span><b>${esc(it.n)}</b> · <small>in ${ROOMS[p.r].n}${host?' · on '+esc(IT[host.k].n.split(' (')[0]):''}</small></span><button class="btn ghost" style="padding:5px 10px;font-size:.8rem" onclick="uAway()">📦 Put away</button></div>
- <div class="selc-grp"><span class="selc-lbl">Move &amp; align with walls</span><div class="row" style="gap:5px"><button class="iconbtn" onclick="uNudge(-14,0)" aria-label="Left">◀</button><button class="iconbtn" onclick="uNudge(0,-12)" aria-label="Up">▲</button><button class="iconbtn" onclick="uNudge(0,12)" aria-label="Down">▼</button><button class="iconbtn" onclick="uNudge(14,0)" aria-label="Right">▶</button><button class="iconbtn" onclick="uCenter()">⌖ Center</button>${isWall?`<button class="iconbtn" onclick="uSwapWall()">🧱 Wall</button>`:`<button class="iconbtn" onclick="uAlignWall('left')" title="Align along left wall">← Left wall</button><button class="iconbtn" onclick="uAlignWall('back')" title="Straighten flat against back wall">↑ Back wall</button><button class="iconbtn" onclick="uAlignWall('right')" title="Align along right wall">→ Right wall</button>`}</div></div>
- <div class="selc-grp"><span class="selc-lbl">Rotate horizontally &amp; vertically</span>
-  <div class="row" style="gap:5px"><button class="iconbtn" onclick="uFlip()" aria-pressed="${!!p.f}">⇋ Flip H</button><button class="iconbtn" onclick="uFlipV()" aria-pressed="${!!p.fv}">⇅ Flip V</button>${canTurn?`<button class="iconbtn" onclick="uRotate()">↻ Face</button>`:''}<button class="iconbtn" onclick="uResetAngle()">↺ Straighten</button></div>
-  <div class="selc-rot-row"><label for="uAngRng">Horizontal turn</label><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepAng(-15)" aria-label="Rotate left">↶</button><input id="uAngRng" type="range" min="-180" max="180" step="1" value="${ang}" oninput="uSetAng(this.value,1)" onchange="uSetAng(this.value,0)"><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepAng(15)" aria-label="Rotate right">↷</button><span class="selc-rot-val" id="uAngVal">${ang}°</span></div>
-  <div class="selc-rot-row"><label for="uTiltRng">Vertical wall tilt</label><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepTilt(-5)" aria-label="Tilt down left">◰</button><input id="uTiltRng" type="range" min="-36" max="36" step="1" value="${tilt}" oninput="uSetTilt(this.value,1)" onchange="uSetTilt(this.value,0)"><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepTilt(5)" aria-label="Tilt up right">◱</button><span class="selc-rot-val" id="uTiltVal">${tilt}°</span></div>
- </div>
- <div class="selc-grp"><span class="selc-lbl">Size (${z}%) · Stretch (<span id="uFitLbl">${Math.round((Number(p.sx)||1)*100)}% × ${Math.round((Number(p.sy)||1)*100)}%</span>) &amp; place on</span><div class="row" style="gap:5px"><button class="iconbtn" onclick="uSize(-1)">−</button><button class="iconbtn" onclick="uNorm()">100%</button><button class="iconbtn" onclick="uSize(1)">+</button><button class="iconbtn" onclick="uResetFit()">↺ Reset fit</button>${host?`<button class="iconbtn" onclick="uUnstackSel()">⬇️ Floor</button>`:''}${targets.map(t=>`<button class="iconbtn" onclick="uStackSel('${esc(t.i)}')">⬆️ On ${esc(IT[t.k].n.split(' (')[0])}</button>`).join('')}</div></div>
- <div class="selc-grp"><span class="selc-lbl">Move to room</span><div class="row" style="gap:5px">${ROOMS.map((r,i)=>`<button class="ps-filt${i===p.r?' on':''}" onclick="uMoveTo(${i})">${r.e} ${r.n}</button>`).join('')}</div></div></section>`}
-function uResetFit(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.sx=1;p.sy=1;p.z=1;save();cloudSync();isoUpdateDynamic();uSelBar();toast('Reset to original size & shape!')}
+ const targets=h.placed.filter(q=>q.r===p.r&&q.i!==p.i&&canHost(q.k)&&!wouldCycle(h,p.i,q.i)).slice(0,4);
+ e.innerHTML=`<section class="card ps-sel-card">
+  <div class="selc-row">
+   <span><b>${esc(it.n)}</b> · <small>${ROOMS[p.r].n}${host?' · on '+esc(IT[host.k].n.split(' (')[0]):''}</small> <span class="pill" id="uFitLbl" style="font-size:.7rem;padding:2px 8px;margin-left:4px">${fit}</span></span>
+   <div class="selc-acts">
+    <button type="button" class="iconbtn" onclick="uFlip()" aria-pressed="${!!p.f}" title="Mirror left/right">⇋ Flip</button>
+    ${isWall?`<button type="button" class="iconbtn" onclick="uSwapWall()">🧱 Wall</button>`:''}
+    <button type="button" class="iconbtn" onclick="uResetFit()" title="Reset size, stretch &amp; angle">↺ Reset</button>
+    <button type="button" class="btn ghost" style="padding:4px 10px;font-size:.76rem;min-height:30px" onclick="uAway()">📦 Put away</button>
+   </div>
+  </div>
+  <div class="selc-row">
+   <div class="selc-acts">${host?`<button type="button" class="iconbtn" onclick="uUnstackSel()">⬇️ Floor</button>`:''}${targets.map(t=>`<button type="button" class="iconbtn" onclick="uStackSel('${esc(t.i)}')">⬆️ On ${esc(IT[t.k].n.split(' (')[0])}</button>`).join('')}</div>
+   <div class="selc-acts">${ROOMS.map((r,i)=>`<button type="button" class="ps-filt${i===p.r?' on':''}" onclick="uMoveTo(${i})">${r.e} ${r.n}</button>`).join('')}</div>
+  </div>
+ </section>`}
+function uResetFit(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.sx=1;p.sy=1;p.z=1;p.ang=0;p.tilt=0;p.fv=0;save();cloudSync();isoUpdateDynamic();uSelBar();toast('Reset to original size & angle!')}
 function uNudge(dx,dy){if(!UW||UW.mode!=='edit')return;const p=uSel();if(!p)return;if(p.on)delete p.on;const s=IT[p.k].s*(p.z||1);p.x=Math.max(-20,Math.min(340,p.x+dx));p.y=Math.max(10,Math.min(290-s*.4,p.y+dy));save();cloudSync();uStageRefresh();uSelBar()}
 function uFlip(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.f=p.f?0:1;save();cloudSync();uStageRefresh();uSelBar()}
 function uFlipV(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.fv=p.fv?0:1;save();cloudSync();uStageRefresh();uSelBar()}
