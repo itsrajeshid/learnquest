@@ -224,6 +224,7 @@ function houseInteriorChipHTML(h){
  return `<span class="hmatch-chip" title="Room interior matches ${esc(rt.def.n)}"><img src="${src}" alt=""><span><b>${esc(rt.def.e)} ${esc(rt.def.n)}</b><small>Inside your house</small></span></span>`;
 }
 const FURN_BASE_TILT={sofa:18,bed:20,desk:17,books:18,dresser:20,piano:16,tv:17,tub:18,mirror:17,chest:18,chair:-16};
+const NB_BBOX={"ball":[0.039,0.039,0.957,0.961],"balloons":[0.18,0.039,0.816,0.961],"bed":[0.039,0.184,0.961,0.977],"books":[0.234,0.039,0.762,0.957],"butterfly":[0.141,0.043,0.859,0.961],"carousel":[0.039,0.152,0.961,0.977],"castle":[0.125,0.039,0.871,0.961],"chair":[0.184,0.039,0.812,0.961],"chest":[0.07,0.039,0.93,0.961],"clock":[0.105,0.039,0.891,0.961],"console":[0.098,0.039,0.898,0.961],"desk":[0.082,0.039,0.918,0.961],"dino":[0.07,0.039,0.93,0.961],"disco":[0.176,0.039,0.824,0.961],"dresser":[0.07,0.043,0.93,0.961],"drum":[0.039,0.039,0.961,0.961],"flag":[0.039,0.336,0.961,0.664],"fountain":[0.172,0.039,0.824,0.961],"fz1":[0.039,0.184,0.961,0.977],"fz2":[0.051,0.039,0.941,0.961],"fz3":[0.117,0.039,0.879,0.961],"fz4":[0.039,0.195,0.957,0.977],"fz5":[0.098,0.039,0.898,0.961],"fz6":[0.094,0.039,0.906,0.961],"fz7":[0.047,0.039,0.957,0.961],"fz8":[0.148,0.043,0.852,0.961],"guitar":[0.105,0.039,0.895,0.961],"heart":[0.098,0.039,0.902,0.961],"kite":[0.184,0.039,0.812,0.961],"kitten":[0.164,0.043,0.836,0.961],"lights":[0.043,0.25,0.957,0.742],"map":[0.039,0.043,0.961,0.953],"mirror":[0.254,0.039,0.746,0.961],"moon":[0.16,0.047,0.844,0.961],"paint":[0.039,0.09,0.961,0.91],"piano":[0.039,0.07,0.961,0.977],"pic":[0.039,0.074,0.961,0.926],"pine":[0.148,0.039,0.844,0.961],"pk1":[0.129,0.039,0.863,0.961],"pk2":[0.039,0.176,0.961,0.977],"pk3":[0.059,0.039,0.941,0.961],"pk4":[0.078,0.039,0.922,0.961],"pk5":[0.066,0.039,0.934,0.957],"pk6":[0.125,0.043,0.879,0.961],"pk7":[0.039,0.07,0.961,0.977],"pk8":[0.059,0.043,0.941,0.957],"plant":[0.102,0.039,0.898,0.961],"pr1":[0.191,0.039,0.809,0.961],"pr2":[0.188,0.039,0.812,0.961],"pr3":[0.207,0.039,0.793,0.961],"pr4":[0.188,0.039,0.809,0.961],"pr5":[0.164,0.039,0.836,0.961],"pr6":[0.215,0.039,0.785,0.961],"puppy":[0.125,0.039,0.875,0.961],"puzzle":[0.039,0.066,0.961,0.977],"rainbow":[0.09,0.039,0.906,0.961],"robot":[0.199,0.039,0.797,0.961],"rocket":[0.227,0.039,0.77,0.961],"rose":[0.039,0.09,0.961,0.977],"rug":[0.039,0.242,0.961,0.754],"scope":[0.078,0.039,0.918,0.961],"skate":[0.039,0.355,0.961,0.977],"slide":[0.039,0.137,0.961,0.977],"sofa":[0.039,0.309,0.961,0.977],"sunflower":[0.234,0.039,0.762,0.961],"teddy":[0.113,0.039,0.879,0.961],"tent":[0.082,0.039,0.918,0.961],"train":[0.043,0.199,0.961,0.977],"tree":[0.059,0.039,0.934,0.961],"trophy":[0.129,0.039,0.871,0.957],"tub":[0.039,0.16,0.961,0.977],"tulip":[0.039,0.102,0.961,0.977],"tv":[0.137,0.039,0.863,0.961],"unicorn":[0.102,0.043,0.898,0.961],"window":[0.09,0.039,0.91,0.961],"yoyo":[0.043,0.078,0.961,0.973]};
 function itemNetSkew(p,flipX){
  const id=p&&p.k,base=(FURN_BASE_TILT[id]||0);
  const raw=(flipX?-base:base)+(Number(p&&p.tilt)||0);
@@ -242,7 +243,8 @@ function nbSvgSprite(it,x,y,w,h,flip,cx,opts){
   parts.push(`translate(${(-cx).toFixed(1)},${(-cy).toFixed(1)})`);
  }
  const tr=parts.length?` transform="${parts.join(' ')}"`:'';
- return `<image href="${href}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${tr}/>`;
+ const par=o.stretch?'none':'xMidYMid meet';
+ return `<image href="${href}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="${par}"${tr}/>`;
 }
 
 /* --- hub --- */
@@ -758,10 +760,10 @@ function rmP(x,y,z){
  return [xL+(xR-xL)*x, yB+(yT-yB)*y];
 }
 function rmInvFloor(sx,sy){
- const z=isoClamp((sy-RM3D.byB)/(RM3D.fyB-RM3D.byB),0.04,0.96);
+ const z=isoClamp((sy-RM3D.byB)/(RM3D.fyB-RM3D.byB),0.02,0.97);
  const xL=RM3D.bx0+(RM3D.fx0-RM3D.bx0)*z;
  const xR=RM3D.bx1+(RM3D.fx1-RM3D.bx1)*z;
- const x=isoClamp((sx-xL)/(xR-xL),0.04,0.96);
+ const x=isoClamp((sx-xL)/(xR-xL),0.03,0.97);
  return [x,z];
 }
 function explodedRoomSVG(h,ri,sel,edit,owner){
@@ -1034,51 +1036,10 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
  // Cold-press watercolor paper grain unifying the 3-wall shell (strictly behind crisp .webp items!)
  s+=wcPaperVeil(uid,RM3D.W,RM3D.H,.52);
 
- // 3) GROUNDED NANO BANANA ITEMS WITH TRUE 1-POINT PERSPECTIVE DEPTH SCALING!
- const items=h.placed.filter(p=>p.r===ri).map(p=>({p,g:isoGeom(p,h),root:stackRoot(h,p),sd:stackDepth(h,p)}));
- const zKey=item=>{const rg=item.root===item.p?item.g:isoGeom(item.root,h);if(rg.kind==='rug')return -2;if(rg.kind==='left'||rg.kind==='right')return -1;return rg.v||0};
- items.sort((a,b)=>(zKey(a)-zKey(b))||(a.sd-b.sd)||((a.g.z||0)-(b.g.z||0)));
- for(const{p,g:q}of items){
-  const it=IT[p.k],isSel=sel===p.i;
-  let art='',ring='';
-  const fx=!!p.f,fy=!!p.fv,ang=Number(p.ang)||0;
-  const skew=itemNetSkew(p,fx);
-  if(q.kind==='rug'){
-   const x=isoClamp(q.u,.16,.84),z=isoClamp(q.v,.22,.82),pt=rmP(x,0,z);
-   const rw=(130+z*56)*(p.z||1);
-   if(NB_ITEMS.has(it.id)){
-    art=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(pt[1]+2).toFixed(1)}" rx="${(rw*.48).toFixed(1)}" ry="${(rw*.20).toFixed(1)}" fill="rgba(54,38,24,.13)"/>${nbSvgSprite(it,pt[0]-rw/2,pt[1]-rw/2,rw,rw,fx,pt[0],{flipY:fy,ang,skew:Number(p.tilt)||0,cy:pt[1]})}`;
-   } else {
-    art=poly([rmP(x-.18,0,z-.16),rmP(x+.18,0,z-.16),rmP(x+.20,0,z+.16),rmP(x-.20,0,z+.16)],'#c46245',WC_INK,1);
-   }
-   if(isSel)ring=`<ellipse cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" rx="${(rw*.52).toFixed(1)}" ry="${(rw*.24).toFixed(1)}" fill="none" stroke="#f5c962" stroke-width="3" stroke-dasharray="6 4"/>`;
-  } else if(q.kind==='left'||q.kind==='right'){
-   const bx=isoClamp((p.x+(it.s||46)/2)/360,.12,.88),by=isoClamp((200-(p.y+(it.s||46)))/200,.24,.82);
-   const pt=rmP(bx,by,0),sz=Math.max(44,Math.min(110,(it.s||46)*(p.z||1)*1.08));
-   art=NB_ITEMS.has(it.id)?nbSvgSprite(it,pt[0]-sz/2,pt[1]-sz/2,sz,sz,fx,pt[0],{flipY:fy,ang,skew,cy:pt[1]}):`<text x="${pt[0]}" y="${pt[1]}" font-size="${sz*.78}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${pt[0]} ${pt[1]})">${esc(it.e||'')}</text>`;
-   if(isSel)ring=`<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${(sz*.54).toFixed(1)}" fill="none" stroke="#f5c962" stroke-width="3" stroke-dasharray="6 4"/>`;
-  } else if(q.kind==='stacked'){
-   const host=h.placed.find(w=>w.i===p.on);const hg=host?isoGeom(host,h):{u:.5,v:.5};
-   const x=isoClamp(hg.u||.5,.10,.90),z=isoClamp(hg.v||.5,.12,.88),pt=rmP(x,0,z);
-   const lift=(stackHeightZ(h,p)*150)*(0.78+0.28*z),sz=(it.s||50)*(p.z||1)*(0.74+0.28*z);
-   const cy=pt[1]-lift,pivY=cy-sz*.46;
-   art=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(cy+2).toFixed(1)}" rx="${(sz*.28).toFixed(1)}" ry="${(sz*.08).toFixed(1)}" fill="rgba(54,38,24,.20)"/>`+(NB_ITEMS.has(it.id)?nbSvgSprite(it,pt[0]-sz/2,cy-sz*.92,sz,sz,fx,pt[0],{flipY:fy,ang,skew,cy:pivY}):`<text x="${pt[0]}" y="${pivY}" font-size="${sz*.78}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${pt[0]} ${pivY})">${esc(it.e||'')}</text>`);
-   if(isSel)ring=`<circle cx="${pt[0].toFixed(1)}" cy="${pivY.toFixed(1)}" r="${(sz*.54).toFixed(1)}" fill="none" stroke="#f5c962" stroke-width="3" stroke-dasharray="6 4"/>`;
-  } else {
-   const x=isoClamp(q.u||.5,.09,.91),z=isoClamp(q.v||.5,.10,.90),pt=rmP(x,0,z);
-   const depthSc=0.78+0.34*z;
-   const mult=q.kind==='shape'?1.62:1.22;
-   const sz=Math.max(48,Math.min(182,(it.s||56)*(p.z||1)*mult*depthSc));
-   const pivY=pt[1]-sz*.47;
-   const inner=NB_ITEMS.has(it.id)
-    ?nbSvgSprite(it,pt[0]-sz/2,pt[1]-sz*.94,sz,sz,fx,pt[0],{flipY:fy,ang,skew,cy:pivY})
-    :(it.a?`<g transform="translate(${pt[0].toFixed(1)},${pivY.toFixed(1)}) rotate(${ang.toFixed(1)}) skewY(${skew.toFixed(1)}) scale(${fx?-1:1},${fy?-1:1}) translate(${(-pt[0]).toFixed(1)},${(-pivY).toFixed(1)})">${FIG[it.a]().replace('<svg ',`<svg x="${pt[0]-sz/2}" y="${pt[1]-sz}" width="${sz}" height="${sz}" `)}</g>`
-    :`<text x="${pt[0]}" y="${pt[1]-sz*.46}" font-size="${sz*.8}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${pt[0]} ${pivY})">${esc(it.e||'')}</text>`);
-   art=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(pt[1]+3).toFixed(1)}" rx="${(sz*.34).toFixed(1)}" ry="${(sz*.09).toFixed(1)}" fill="rgba(54,38,24,.22)"/>`+inner;
-   if(isSel)ring=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(pt[1]+2).toFixed(1)}" rx="${(sz*.42).toFixed(1)}" ry="${(sz*.14).toFixed(1)}" fill="none" stroke="#f5c962" stroke-width="3" stroke-dasharray="6 4"/>`;
-  }
-  s+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins" style="cursor:${edit?'grab':'pointer'}">${art}${ring}</g>`;
- }
+ // 3) GROUNDED NANO BANANA ITEMS + 8-NODE FREE-TRANSFORM GIZMO LAYER
+ const dyn=rm3dRenderDynamic(h,ri,sel,edit);
+ s+=`<g id="rm3d-items">${dyn.itemsSVG}</g>`;
+ s+=`<g id="rm3d-gizmo">${dyn.gizmoSVG}</g>`;
 
  // 4) HANGING PENDANT LAMP FROM TOP CENTER EDGE + SOFT GOLDEN POOL
  if(!gar){
@@ -1100,30 +1061,174 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
  return `<svg viewBox="0 0 ${RM3D.W} ${RM3D.H}" class="exp-svg" role="img" aria-label="${esc(R_.n)} in 3-wall 3D view inside ${esc(rt.def.n)}">${s}</svg>`;
 }
 
+function rm3dItemMetrics(p,q,h){
+ const it=IT[p.k];
+ const bb=NB_BBOX[it.id]||[0.05,0.05,0.95,0.96];
+ const sx=Math.max(0.35,Math.min(2.6,Number(p.sx)||1));
+ const sy=Math.max(0.35,Math.min(2.6,Number(p.sy)||1));
+ const stretch=Math.abs(sx-sy)>0.015;
+ if(q.kind==='rug'){
+  const x=isoClamp(q.u,.12,.88),z=isoClamp(q.v,.14,.90),pt=rmP(x,0,z);
+  const base=(130+z*56)*(p.z||1);
+  const w=base*sx,ht=base*sy;
+  const imgX=pt[0]-w/2,imgY=pt[1]-(bb[1]+bb[3])/2*ht;
+  return {mode:'rug',pt,base,w,ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+bb[0]*w,y0:imgY+bb[1]*ht,x1:imgX+bb[2]*w,y1:imgY+bb[3]*ht}};
+ }
+ if(q.kind==='left'||q.kind==='right'){
+  const bx=isoClamp((p.x+(it.s||46)/2)/360,.06,.94),by=isoClamp((200-(p.y+(it.s||46)))/200,.14,.90);
+  const pt=rmP(bx,by,0);
+  const base=Math.max(44,Math.min(120,(it.s||46)*(p.z||1)*1.08));
+  const w=base*sx,ht=base*sy;
+  const imgX=pt[0]-w/2,imgY=pt[1]-(bb[1]+bb[3])/2*ht;
+  return {mode:'wall',pt,base,w,ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+bb[0]*w,y0:imgY+bb[1]*ht,x1:imgX+bb[2]*w,y1:imgY+bb[3]*ht}};
+ }
+ if(q.kind==='stacked'){
+  const host=h.placed.find(w=>w.i===p.on);const hg=host?isoGeom(host,h):{u:.5,v:.5};
+  const x=isoClamp(hg.u||.5,.04,.96),z=isoClamp(hg.v||.5,.04,.96),pt=rmP(x,0,z);
+  const lift=(stackHeightZ(h,p)*150)*(0.78+0.28*z);
+  const base=(it.s||50)*(p.z||1)*(0.74+0.28*z);
+  const w=base*sx,ht=base*sy,floorY=pt[1]-lift;
+  const imgX=pt[0]-w/2,imgY=floorY-bb[3]*ht;
+  return {mode:'stacked',pt:[pt[0],floorY],base,w,ht,imgX,imgY,cy:floorY,stretch,box:{x0:imgX+bb[0]*w,y0:imgY+bb[1]*ht,x1:imgX+bb[2]*w,y1:floorY}};
+ }
+ // Floor item: opaque bottom edge bb[3] lands EXACTLY on pt[1] (zero floating!)
+ const x=isoClamp(q.u||.5,.03,.97),z=isoClamp(q.v||.5,.02,.97),pt=rmP(x,0,z);
+ const depthSc=0.78+0.34*z;
+ const mult=q.kind==='shape'?1.62:1.22;
+ const base=Math.max(48,Math.min(186,(it.s||56)*(p.z||1)*mult*depthSc));
+ const w=base*sx,ht=base*sy;
+ const imgX=pt[0]-w/2,imgY=pt[1]-bb[3]*ht;
+ return {mode:'floor',pt,base,w,ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+bb[0]*w,y0:imgY+bb[1]*ht,x1:imgX+bb[2]*w,y1:pt[1]}};
+}
+function rm3dGizmoSVG(m,pid){
+ const b=m.box,xm=(b.x0+b.x1)/2,ym=(b.y0+b.y1)/2;
+ const bw=Math.max(8,b.x1-b.x0),bh=Math.max(8,b.y1-b.y0);
+ const hdls=[
+  ['nw',b.x0,b.y0,'nwse-resize'],
+  ['n', xm,  b.y0,'ns-resize'],
+  ['ne',b.x1,b.y0,'nesw-resize'],
+  ['e', b.x1,ym,  'ew-resize'],
+  ['se',b.x1,b.y1,'nwse-resize'],
+  ['s', xm,  b.y1,'ns-resize'],
+  ['sw',b.x0,b.y1,'nesw-resize'],
+  ['w', b.x0,ym,  'ew-resize']
+ ];
+ let g=`<rect x="${b.x0.toFixed(1)}" y="${b.y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="none" stroke="#d97757" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
+ for(const [id,hx,hy,cur] of hdls){
+  g+=`<g class="rm-hdl" data-h="${id}" data-i="${esc(pid)}" style="cursor:${cur}" role="button" aria-label="Resize handle ${id}"><circle class="rm-hdl-hit" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="14"/><circle class="rm-hdl-vis" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6"/></g>`;
+ }
+ return g;
+}
+function rm3dRenderDynamic(h,ri,sel,edit){
+ const items=h.placed.filter(p=>p.r===ri).map(p=>({p,g:isoGeom(p,h),root:stackRoot(h,p),sd:stackDepth(h,p)}));
+ const zKey=item=>{const rg=item.root===item.p?item.g:isoGeom(item.root,h);if(rg.kind==='rug')return -2;if(rg.kind==='left'||rg.kind==='right')return -1;return rg.v||0};
+ items.sort((a,b)=>(zKey(a)-zKey(b))||(a.sd-b.sd)||((a.g.z||0)-(b.g.z||0)));
+ let itemsSVG='',gizmoSVG='';
+ for(const{p,g:q}of items){
+  const it=IT[p.k],isSel=sel===p.i;
+  const fx=!!p.f,fy=!!p.fv,ang=Number(p.ang)||0;
+  const m=rm3dItemMetrics(p,q,h);
+  const skew=m.mode==='rug'?(Number(p.tilt)||0):itemNetSkew(p,fx);
+  // Pin skewY to the real floor contact line m.cy so feet stay glued to the floor!
+  const pivY=ang?(m.box.y0+m.box.y1)/2:m.cy;
+  let art='';
+  if(m.mode==='rug'){
+   if(NB_ITEMS.has(it.id)){
+    art=`<ellipse cx="${m.pt[0].toFixed(1)}" cy="${(m.pt[1]+1).toFixed(1)}" rx="${(m.w*.46).toFixed(1)}" ry="${(m.ht*.20).toFixed(1)}" fill="rgba(54,38,24,.12)"/>${nbSvgSprite(it,m.imgX,m.imgY,m.w,m.ht,fx,m.pt[0],{flipY:fy,ang,skew,cy:m.pt[1],stretch:m.stretch})}`;
+   } else {
+    art=`<ellipse cx="${m.pt[0].toFixed(1)}" cy="${m.pt[1].toFixed(1)}" rx="${(m.w*.46).toFixed(1)}" ry="${(m.ht*.22).toFixed(1)}" fill="#c46245" stroke="${WC_INK}" stroke-width="1"/>`;
+   }
+  } else if(m.mode==='wall'){
+   art=NB_ITEMS.has(it.id)
+    ?nbSvgSprite(it,m.imgX,m.imgY,m.w,m.ht,fx,m.pt[0],{flipY:fy,ang,skew,cy:m.pt[1],stretch:m.stretch})
+    :`<text x="${m.pt[0]}" y="${m.pt[1]}" font-size="${m.base*.78}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${m.pt[0]} ${m.pt[1]})">${esc(it.e||'')}</text>`;
+  } else {
+   // Floor / stacked contact shadow sits DIRECTLY beneath real opaque bottom edge m.pt[1]
+   const bw=Math.max(18,m.box.x1-m.box.x0);
+   const shOp=m.mode==='stacked'?.18:.24;
+   const inner=NB_ITEMS.has(it.id)
+    ?nbSvgSprite(it,m.imgX,m.imgY,m.w,m.ht,fx,m.pt[0],{flipY:fy,ang,skew,cy:pivY,stretch:m.stretch})
+    :(it.a?`<g transform="translate(${m.pt[0].toFixed(1)},${pivY.toFixed(1)}) rotate(${ang.toFixed(1)}) skewY(${skew.toFixed(1)}) scale(${fx?-1:1},${fy?-1:1}) translate(${(-m.pt[0]).toFixed(1)},${(-pivY).toFixed(1)})">${FIG[it.a]().replace('<svg ',`<svg x="${m.imgX}" y="${m.imgY}" width="${m.w}" height="${m.ht}" `)}</g>`
+    :`<text x="${m.pt[0]}" y="${(m.box.y0+m.box.y1)/2}" font-size="${m.base*.8}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${m.pt[0]} ${(m.box.y0+m.box.y1)/2})">${esc(it.e||'')}</text>`);
+   art=`<ellipse cx="${m.pt[0].toFixed(1)}" cy="${(m.pt[1]+1).toFixed(1)}" rx="${(bw*.48).toFixed(1)}" ry="${Math.max(5,bw*.095).toFixed(1)}" fill="rgba(48,34,20,${shOp})"/>`+inner;
+  }
+  itemsSVG+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins" style="cursor:${edit?'grab':'pointer'}">${art}</g>`;
+  if(edit&&isSel)gizmoSVG=rm3dGizmoSVG(m,p.i);
+ }
+ return {itemsSVG,gizmoSVG};
+}
+function isoUpdateDynamic(){
+ const el=$('iso');if(!el||!UW)return;
+ const ig=$('rm3d-items'),gz=$('rm3d-gizmo');
+ if(!ig||!gz)return isoRefresh();
+ const d=rm3dRenderDynamic(UW.h,UW.ri,UW.sel,UW.mode==='edit');
+ ig.innerHTML=d.itemsSVG;
+ gz.innerHTML=d.gizmoSVG;
+}
 function isoRefresh(){const el=$('iso');if(!el||!UW)return;if(UW.mode!=='edit'&&!UW.inside)return;el.classList.add('is-exp');el.innerHTML=explodedRoomSVG(UW.h,UW.ri,UW.sel,UW.mode==='edit',UW.owner);if(UW.mode==='edit')isoBind(el);else el.onclick=isoTapWalk}
 function isoBind(el){let drag=null;
- const pt=e=>{const svg=el.querySelector('svg');if(!svg)return[.5,.5];const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*RM3D.W,(e.clientY-r.top)/r.height*RM3D.H]};
- el.onpointerdown=e=>{const g=e.target.closest&&e.target.closest('[data-i]');
-  if(!g){if(UW.sel){UW.sel=null;isoRefresh();uSelBar()}return}
-  const pid=g.dataset.i,p=UW.h.placed.find(q=>q.i===pid);if(!p)return;UW.sel=pid;drag={p,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}isoRefresh();uSelBar()};
- el.onpointermove=e=>{if(!drag)return;const[sx,sy]=pt(e);const p=drag.p,it=IT[p.k],s=it.s*(p.z||1);
+ const svgEl=()=>el.querySelector('svg');
+ const pt=e=>{const svg=svgEl();if(!svg)return[.5,.5];const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*RM3D.W,(e.clientY-r.top)/r.height*RM3D.H]};
+ el.onpointerdown=e=>{
+  const hdl=e.target.closest&&e.target.closest('[data-h]');
+  if(hdl){
+   const pid=hdl.dataset.i,p=UW.h.placed.find(q=>q.i===pid);if(!p)return;
+   const g=isoGeom(p,UW.h),m=rm3dItemMetrics(p,g,UW.h);
+   const[sx,sy]=pt(e);
+   drag={kind:'resize',h:hdl.dataset.h,p,sx0:sx,sy0:sy,origSx:Number(p.sx)||1,origSy:Number(p.sy)||1,origW:Math.max(12,m.box.x1-m.box.x0),origH:Math.max(12,m.box.y1-m.box.y0),moved:false};
+   e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
+   const svg=svgEl();if(svg)svg.classList.add('is-dragging');
+   return;
+  }
+  const node=e.target.closest&&e.target.closest('[data-i]');
+  if(!node){if(UW.sel){UW.sel=null;isoUpdateDynamic();uSelBar()}return}
+  const pid=node.dataset.i,p=UW.h.placed.find(q=>q.i===pid);if(!p)return;
+  const g=isoGeom(p,UW.h),m=rm3dItemMetrics(p,g,UW.h);
+  const[sx,sy]=pt(e);
+  UW.sel=pid;
+  drag={kind:'move',p,offX:m.pt[0]-sx,offY:m.pt[1]-sy,moved:false};
+  e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
+  const svg=svgEl();if(svg)svg.classList.add('is-dragging');
+  isoUpdateDynamic();uSelBar();
+ };
+ el.onpointermove=e=>{
+  if(!drag)return;
+  const[sx,sy]=pt(e),p=drag.p,it=IT[p.k],s=it.s*(p.z||1);
+  if(drag.kind==='resize'){
+   const dx=sx-drag.sx0,dy=sy-drag.sy0,hd=drag.h;
+   // Symmetric width squeeze/stretch around item center (west/east edges & corners)
+   if(hd.includes('e'))p.sx=Math.round(Math.max(0.35,Math.min(2.6,drag.origSx*(1+dx*2/drag.origW)))*100)/100;
+   if(hd.includes('w'))p.sx=Math.round(Math.max(0.35,Math.min(2.6,drag.origSx*(1-dx*2/drag.origW)))*100)/100;
+   // Vertical squeeze/stretch keeping bottom edge glued to the floor!
+   if(hd.includes('n'))p.sy=Math.round(Math.max(0.35,Math.min(2.6,drag.origSy*(1-dy/drag.origH)))*100)/100;
+   if(hd.includes('s'))p.sy=Math.round(Math.max(0.35,Math.min(2.6,drag.origSy*(1+dy/drag.origH)))*100)/100;
+   drag.moved=true;isoUpdateDynamic();
+   const szLbl=$('uFitLbl');if(szLbl)szLbl.textContent=`${Math.round((p.sx||1)*100)}% × ${Math.round((p.sy||1)*100)}%`;
+   return;
+  }
+  const tx=sx+drag.offX,ty=sy+drag.offY;
   if(p.on)delete p.on;
   if(isoKind(it)==='wall'){
-   const bx=isoClamp((sx-RM3D.bx0)/(RM3D.bx1-RM3D.bx0),.10,.90);
-   const by=isoClamp((RM3D.byB-sy)/(RM3D.byB-RM3D.byT),.22,.82);
+   const bx=isoClamp((tx-RM3D.bx0)/(RM3D.bx1-RM3D.bx0),.06,.94);
+   const by=isoClamp((RM3D.byB-ty)/(RM3D.byB-RM3D.byT),.14,.90);
    p.x=Math.round(bx*360-s/2);p.y=Math.round(200-by*200-s);
   } else {
-   const[u,v]=rmInvFloor(sx,sy);
+   const[u,v]=rmInvFloor(tx,ty);
    p.x=Math.round(u*360-s/2);p.y=Math.round(200+v*100-s);
   }
-  drag.moved=true;isoRefresh()};
- el.onpointerup=el.onpointercancel=()=>{if(drag&&drag.moved){save();cloudSync()}drag=null;if(UW.sel)uSelBar()}}
+  drag.moved=true;isoUpdateDynamic();
+ };
+ el.onpointerup=el.onpointercancel=()=>{
+  const svg=svgEl();if(svg)svg.classList.remove('is-dragging');
+  if(drag&&drag.moved){save();cloudSync()}
+  drag=null;if(UW.sel)uSelBar();
+ }}
 function isoTapWalk(e){const g=e.target.closest&&e.target.closest('[data-i]');if(!g||!UW)return;const p=UW.h.placed.find(q=>q.i===g.dataset.i);if(p)uInfo(p)}
 
 /* --- shared helpers for navigation, walk, decorate, shop & visiting --- */
 function uRoomTabs(){return `<div class="uroombar" role="group" aria-label="Choose a room">${ROOMS.map((r,i)=>`<button class="btn ${i===UW.ri?'':'ghost'}" aria-pressed="${i===UW.ri}" onclick="uRoomTab(${i})">${r.e} ${r.n}</button>`).join('')}</div>`}
 function uRoomTab(i){if(!UW)return;UW.ri=Math.max(0,Math.min(3,i));UW.sel=null;if(UW.mode==='edit')uEditRender();else uWalkPage()}
-function uStageRefresh(){if(!UW)return;if(UW.mode==='edit'||UW.inside)isoRefresh()}
+function uStageRefresh(){if(!UW)return;if(UW.mode==='edit'||UW.inside){if($('rm3d-items'))isoUpdateDynamic();else isoRefresh()}}
 function uWorldRefresh(){uStageRefresh();if(UW&&UW.mode==='edit'&&$('utab'))uTabRender()}
 function uHouse(h,o){h=HM(h);UW={mode:o.mode,h,owner:o.owner,avatar:o.avatar||(o.mode==='visit'?'🦊':S.av),id:o.id||null,x:60,tx:null,dir:0,cam:0,ri:0,on:false,inside:false,sel:null,sc:1,view:'exploded'};
  const nme=esc(hName(h,o.owner)),info=typeof stGetThemeForHome==='function'?stGetThemeForHome(h,o.id):null;
@@ -1211,7 +1316,7 @@ function uEditRender(){const h=UW.h;UW.view='exploded';
    <div class="ps-toolbar"><div class="ps-room-pills" role="group" aria-label="Choose room">${roomPills}</div></div>
    <div class="ps-stage-wrap">
     <div class="isowrap" id="iso"></div>
-    <p class="ps-stage-cap"><span>Tap or drag any item right inside your watercolor 3D room.</span><b>${h.placed.filter(p=>p.r===UW.ri).length} in room</b></p>
+    <p class="ps-stage-cap"><span>Drag any item to move it. Tap to show 8 handles (3 per side) to squeeze or stretch!</span><b>${h.placed.filter(p=>p.r===UW.ri).length} in room</b></p>
    </div>
    <div id="selbar" aria-live="polite"></div>
   </div>
@@ -1306,8 +1411,9 @@ function uSelBar(){const e=$('selbar');if(!e)return;const p=uSel();
   <div class="selc-rot-row"><label for="uAngRng">Horizontal turn</label><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepAng(-15)" aria-label="Rotate left">↶</button><input id="uAngRng" type="range" min="-180" max="180" step="1" value="${ang}" oninput="uSetAng(this.value,1)" onchange="uSetAng(this.value,0)"><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepAng(15)" aria-label="Rotate right">↷</button><span class="selc-rot-val" id="uAngVal">${ang}°</span></div>
   <div class="selc-rot-row"><label for="uTiltRng">Vertical wall tilt</label><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepTilt(-5)" aria-label="Tilt down left">◰</button><input id="uTiltRng" type="range" min="-36" max="36" step="1" value="${tilt}" oninput="uSetTilt(this.value,1)" onchange="uSetTilt(this.value,0)"><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepTilt(5)" aria-label="Tilt up right">◱</button><span class="selc-rot-val" id="uTiltVal">${tilt}°</span></div>
  </div>
- <div class="selc-grp"><span class="selc-lbl">Size (${z}%) &amp; place on</span><div class="row" style="gap:5px"><button class="iconbtn" onclick="uSize(-1)">−</button><button class="iconbtn" onclick="uNorm()">100%</button><button class="iconbtn" onclick="uSize(1)">+</button>${host?`<button class="iconbtn" onclick="uUnstackSel()">⬇️ Floor</button>`:''}${targets.map(t=>`<button class="iconbtn" onclick="uStackSel('${esc(t.i)}')">⬆️ On ${esc(IT[t.k].n.split(' (')[0])}</button>`).join('')}</div></div>
+ <div class="selc-grp"><span class="selc-lbl">Size (${z}%) · Stretch (<span id="uFitLbl">${Math.round((Number(p.sx)||1)*100)}% × ${Math.round((Number(p.sy)||1)*100)}%</span>) &amp; place on</span><div class="row" style="gap:5px"><button class="iconbtn" onclick="uSize(-1)">−</button><button class="iconbtn" onclick="uNorm()">100%</button><button class="iconbtn" onclick="uSize(1)">+</button><button class="iconbtn" onclick="uResetFit()">↺ Reset fit</button>${host?`<button class="iconbtn" onclick="uUnstackSel()">⬇️ Floor</button>`:''}${targets.map(t=>`<button class="iconbtn" onclick="uStackSel('${esc(t.i)}')">⬆️ On ${esc(IT[t.k].n.split(' (')[0])}</button>`).join('')}</div></div>
  <div class="selc-grp"><span class="selc-lbl">Move to room</span><div class="row" style="gap:5px">${ROOMS.map((r,i)=>`<button class="ps-filt${i===p.r?' on':''}" onclick="uMoveTo(${i})">${r.e} ${r.n}</button>`).join('')}</div></div></section>`}
+function uResetFit(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.sx=1;p.sy=1;p.z=1;save();cloudSync();isoUpdateDynamic();uSelBar();toast('Reset to original size & shape!')}
 function uNudge(dx,dy){if(!UW||UW.mode!=='edit')return;const p=uSel();if(!p)return;if(p.on)delete p.on;const s=IT[p.k].s*(p.z||1);p.x=Math.max(-20,Math.min(340,p.x+dx));p.y=Math.max(10,Math.min(290-s*.4,p.y+dy));save();cloudSync();uStageRefresh();uSelBar()}
 function uFlip(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.f=p.f?0:1;save();cloudSync();uStageRefresh();uSelBar()}
 function uFlipV(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.fv=p.fv?0:1;save();cloudSync();uStageRefresh();uSelBar()}
