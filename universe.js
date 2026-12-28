@@ -91,7 +91,8 @@ const pOwn=(h,id)=>!PN[id]?false:PN[id].p===0||!!h.paints[id];
 const hVal=h=>h.placed.reduce((a,p)=>a+(IT[p.k]?IT[p.k].p:0),0);
 const hName=(h,o)=>(h.name&&String(h.name).replace(/[<>&"'`]/g,'').slice(0,22))||(o+'\u2019s house');
 const ctLabel=c=>(UCATS.find(x=>x[0]==c)||[0,'Item'])[1];
-const artHTML=it=>it.a?`<span class="svg">${FIG[it.a]()}</span>`:`<span class="em">${it.e}</span>`;
+const NB_ITEMS=new Set(['sofa','bed','chair','desk','tv','books','dresser','mirror','tub','plant','tent','chest','rug','fz1','fz2','fz3','fz4','fz5','fz6','fz7','fz8','pk1','pk2','pk3','pk4','pk5','pk6','pk7','pk8','pr1','pr2','pr3','pr4','pr5','pr6','teddy','unicorn','robot','rocket','dino','castle','train','console','kite','ball','carousel','puzzle','balloons','skate','guitar','drum','piano','scope','yoyo','pic','window','clock','paint','rainbow','lights','trophy','flag','map','disco','butterfly','moon','heart','tree','pine','tulip','sunflower','rose','fountain','slide','puppy','kitten']);
+const artHTML=it=>NB_ITEMS.has(it.id)?`<img class="nb-it" src="assets/items/${it.id}.webp" alt="" draggable="false" loading="lazy">`:it.a?`<span class="svg">${FIG[it.a]()}</span>`:`<span class="em">${it.e}</span>`;
 const wallBG=id=>{const p=PN[id]||PN['w-cream'];return p.bg.includes('(')?p.bg:p.c},floorBG=id=>(PN[id]||PN['f-wood']).bg;
 const LIGHTEN=(hex,t)=>mixHex(hex,'#ffffff',t),DARKEN=(hex,t)=>mixHex(hex,'#000000',t);
 function mixHex(a,b,t){const p=h=>{h=String(h||'#cccccc').replace('#','');if(h.length==3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0)};const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
@@ -206,7 +207,7 @@ function roomTheme(h,ri){
  const R_=ROOMS[ri]||ROOMS[0],gar=R_.id==='garden';
  const info=(typeof stGetThemeForHome==='function')?stGetThemeForHome(h,UW&&UW.id):null;
  const t=info?info.theme:null;
- const def=info?info.def:{n:'Classic House',e:'🏡',id:'cottage'};
+ const def=info?info.def:{n:'Sage Storybook Cottage',e:'🌿',id:'cottage',file:'house-cottage.webp'};
  const customW=h&&h.customPaint&&h.customPaint['w_'+R_.id];
  const customF=h&&h.customPaint&&h.customPaint['f_'+R_.id];
  const wid=gar?null:(h.walls[R_.id]||'w-cream');
@@ -215,7 +216,17 @@ function roomTheme(h,ri){
  const floor=gar?'#86b56d':(!customF&&t?(ri===1?t.floorBed:ri===2?t.floorPlay:t.floor):(PN[fid]||PN['f-wood']).c);
  const wallMat=gar?'OPEN SKY':(!customW&&t?def.n.toUpperCase().split(' ').slice(0,2).join(' ')+' PLASTER':((PN[wid]||PN['w-cream']).n.toUpperCase()));
  const floorMat=gar?'GARDEN LAWN':(!customF&&t?(ri===1?'PALE BIRCH PLANKS':'HONEY OAK PLANKS'):((PN[fid]||PN['f-wood']).n.toUpperCase()));
- return {wall,floor,wallMat,floorMat,wid:customW?wid:null,fid:customF?fid:'f-wood',trim:t?t.trim:'#fbfaf6',slabL:t?t.slabL:'#be986e',slabR:t?t.slabR:'#a47e54',bg0:gar?'#e2f1fa':(t?t.bg0:'#e5ecef'),bg1:gar?'#b9d8ea':(t?t.bg1:'#cad8e0'),accent:t?t.accent:'#c99e52',def,customW:!!customW,customF:!!customF};
+ return {wall,floor,wallMat,floorMat,wid:customW?wid:null,fid:customF?fid:'f-wood',trim:t?t.trim:'#fbfaf6',slabL:t?t.slabL:'#be986e',slabR:t?t.slabR:'#a47e54',bg0:gar?'#e2f1fa':(t?t.bg0:'#e5ecef'),bg1:gar?'#b9d8ea':(t?t.bg1:'#cad8e0'),accent:t?t.accent:'#c99e52',def,styleId:def.id||'cottage',styleFile:def.file||'house-cottage.webp',customW:!!customW,customF:!!customF};
+}
+function houseInteriorChipHTML(h){
+ const rt=roomTheme(h,0);
+ const src=(typeof STREET_CORE!=='undefined'&&STREET_CORE&&STREET_CORE.ASSET_BASE?STREET_CORE.ASSET_BASE:'assets/street/')+rt.styleFile;
+ return `<span class="hmatch-chip" title="Room interior matches ${esc(rt.def.n)}"><img src="${src}" alt=""><span><b>${esc(rt.def.e)} ${esc(rt.def.n)}</b><small>Inside your house</small></span></span>`;
+}
+function nbSvgSprite(it,x,y,w,h,flip,cx){
+ const href=`assets/items/${it.id}.webp`;
+ const tr=flip?` transform="translate(${(cx*2).toFixed(1)},0) scale(-1,1)"`:'';
+ return `<image href="${href}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${tr}/>`;
 }
 
 /* --- hub --- */
@@ -595,21 +606,31 @@ function isoSVG(h,ri,sel,edit){h=HM(h);const R_=ROOMS[ri],gar=R_.id==='garden',W
  for(const{p,g:q}of items){const it=IT[p.k],isSel=sel===p.i;let body='',art='';
   if(q.kind==='rug'){const hw=q.eu/2,hv=q.ev/2;
    const rrect=(su,sv,z)=>[isoP(q.u-hw*su,q.v-hv*sv,z),isoP(q.u+hw*su,q.v-hv*sv,z),isoP(q.u+hw*su,q.v+hv*sv,z),isoP(q.u-hw*su,q.v+hv*sv,z)];
-   const md=[isoP(q.u,q.v-hv*.36,2.2),isoP(q.u+hw*.34,q.v,2.2),isoP(q.u,q.v+hv*.36,2.2),isoP(q.u-hw*.34,q.v,2.2)];
-   const md2=[isoP(q.u,q.v-hv*.20,2.4),isoP(q.u+hw*.19,q.v,2.4),isoP(q.u,q.v+hv*.20,2.4),isoP(q.u-hw*.19,q.v,2.4)];
-   let fr='';for(let t=-3;t<=3;t++){const vv=q.v+(t/3.6)*hv;const a1=isoP(q.u-hw,vv,1),b1=isoP(q.u-hw-.028,vv,1),a2=isoP(q.u+hw,vv,1),b2=isoP(q.u+hw+.028,vv,1);
-    fr+=`<line x1="${a1[0].toFixed(1)}" y1="${a1[1].toFixed(1)}" x2="${b1[0].toFixed(1)}" y2="${b1[1].toFixed(1)}" stroke="#efe5d2" stroke-width="1.8" stroke-linecap="round"/><line x1="${a2[0].toFixed(1)}" y1="${a2[1].toFixed(1)}" x2="${b2[0].toFixed(1)}" y2="${b2[1].toFixed(1)}" stroke="#efe5d2" stroke-width="1.8" stroke-linecap="round"/>`;}
-   const mc=isoP(q.u,q.v,2.6);
-   art=`<polygon points="${ptsS(rrect(1.03,1.03,.2))}" fill="rgba(48,34,20,.11)"/>${fr}<polygon points="${ptsS(rrect(1,1,1))}" fill="#c46245"/><polygon points="${ptsS(rrect(.88,.86,1.3))}" fill="#faf4e8"/><polygon points="${ptsS(rrect(.78,.74,1.6))}" fill="#d97757"/><polygon points="${ptsS(rrect(.62,.58,1.9))}" fill="#f3e7d2"/><polygon points="${ptsS(md)}" fill="#788c5d"/><polygon points="${ptsS(md2)}" fill="#e8c36a"/><circle cx="${mc[0].toFixed(1)}" cy="${mc[1].toFixed(1)}" r="3" fill="#c46245"/>`}
-  else if(q.kind==='shape'){const gg=fp(p);body=contactShadow(q.u,q.v,gg.eu,gg.ev);art=shapeSVG(p,gg,q.u,q.v)}
+   if(NB_ITEMS.has(it.id)){
+    const rc=isoP(q.u,q.v,1),rw=Math.max(120,q.eu*380);
+    art=`<ellipse cx="${rc[0].toFixed(1)}" cy="${(rc[1]+2).toFixed(1)}" rx="${(rw*.48).toFixed(1)}" ry="${(rw*.23).toFixed(1)}" fill="rgba(42,30,18,.13)"/>${nbSvgSprite(it,rc[0]-rw/2,rc[1]-rw/2,rw,rw,p.f,rc[0])}`;
+   } else {
+    const md=[isoP(q.u,q.v-hv*.36,2.2),isoP(q.u+hw*.34,q.v,2.2),isoP(q.u,q.v+hv*.36,2.2),isoP(q.u-hw*.34,q.v,2.2)];
+    const md2=[isoP(q.u,q.v-hv*.20,2.4),isoP(q.u+hw*.19,q.v,2.4),isoP(q.u,q.v+hv*.20,2.4),isoP(q.u-hw*.19,q.v,2.4)];
+    let fr='';for(let t=-3;t<=3;t++){const vv=q.v+(t/3.6)*hv;const a1=isoP(q.u-hw,vv,1),b1=isoP(q.u-hw-.028,vv,1),a2=isoP(q.u+hw,vv,1),b2=isoP(q.u+hw+.028,vv,1);
+     fr+=`<line x1="${a1[0].toFixed(1)}" y1="${a1[1].toFixed(1)}" x2="${b1[0].toFixed(1)}" y2="${b1[1].toFixed(1)}" stroke="#efe5d2" stroke-width="1.8" stroke-linecap="round"/><line x1="${a2[0].toFixed(1)}" y1="${a2[1].toFixed(1)}" x2="${b2[0].toFixed(1)}" y2="${b2[1].toFixed(1)}" stroke="#efe5d2" stroke-width="1.8" stroke-linecap="round"/>`;}
+    const mc=isoP(q.u,q.v,2.6);
+    art=`<polygon points="${ptsS(rrect(1.03,1.03,.2))}" fill="rgba(48,34,20,.11)"/>${fr}<polygon points="${ptsS(rrect(1,1,1))}" fill="#c46245"/><polygon points="${ptsS(rrect(.88,.86,1.3))}" fill="#faf4e8"/><polygon points="${ptsS(rrect(.78,.74,1.6))}" fill="#d97757"/><polygon points="${ptsS(rrect(.62,.58,1.9))}" fill="#f3e7d2"/><polygon points="${ptsS(md)}" fill="#788c5d"/><polygon points="${ptsS(md2)}" fill="#e8c36a"/><circle cx="${mc[0].toFixed(1)}" cy="${mc[1].toFixed(1)}" r="3" fill="#c46245"/>`;
+   }}
+  else if(q.kind==='shape'){const gg=fp(p);
+   if(NB_ITEMS.has(it.id)){
+    const bc=isoP(q.u,q.v,0),sz=Math.max(76,Math.min(185,(it.s||62)*(p.z||1)*1.72));
+    body=`<ellipse cx="${bc[0].toFixed(1)}" cy="${(bc[1]+2).toFixed(1)}" rx="${(sz*.34).toFixed(1)}" ry="${(sz*.11).toFixed(1)}" fill="rgba(34,24,14,.20)"/>`;
+    art=nbSvgSprite(it,bc[0]-sz/2,bc[1]-sz*.90,sz,sz,!!(p.f||((p.rot||0)%2===1)),bc[0]);
+   } else {body=contactShadow(q.u,q.v,gg.eu,gg.ev);art=shapeSVG(p,gg,q.u,q.v)}}
   else if(q.kind==='stacked'){body=`<ellipse cx="${q.cx}" cy="${q.cy}" rx="${q.w*.34}" ry="${q.w*.11}" fill="rgba(40,28,16,.24)"/>`;
-   art=it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w*.46}" font-size="${q.w*.82}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`}
+   art=NB_ITEMS.has(it.id)?nbSvgSprite(it,q.cx-q.w*.58,q.cy-q.w*1.12,q.w*1.16,q.w*1.16,p.f,q.cx):it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w*.46}" font-size="${q.w*.82}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`}
   else if(q.kind==='floor'){body=`<ellipse cx="${q.cx}" cy="${q.cy}" rx="${q.w*.36}" ry="${q.w*.12}" fill="rgba(40,28,16,.22)"/>`;
-   art=it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w*.48}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`}
+   art=NB_ITEMS.has(it.id)?nbSvgSprite(it,q.cx-q.w*.60,q.cy-q.w*1.14,q.w*1.20,q.w*1.20,p.f,q.cx):it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w*.48}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`}
   else{const x=q.cx-q.w/2,y=q.cy-q.w/2;
    const sk=q.kind==='left'?`translate(${q.cx.toFixed(1)},${q.cy.toFixed(1)}) skewY(-26.5) translate(${(-q.cx).toFixed(1)},${(-q.cy).toFixed(1)})`:`translate(${q.cx.toFixed(1)},${q.cy.toFixed(1)}) skewY(26.5) translate(${(-q.cx).toFixed(1)},${(-q.cy).toFixed(1)})`;
-   body=`<rect x="${x-5}" y="${y-5}" width="${q.w+10}" height="${q.w+10}" rx="5" fill="#fbfaf6" stroke="#d9cfc0" stroke-width="2" transform="${sk}"/>`;
-   art=it.a?`<g transform="${sk}">${FIG[it.a]().replace('<svg ',`<svg x="${x}" y="${y}" width="${q.w}" height="${q.w}" `)}</g>`:`<text x="${q.cx}" y="${q.cy}" font-size="${q.w*.78}" text-anchor="middle" dominant-baseline="middle" transform="${sk}">${esc(it.e||'')}</text>`}
+   body=NB_ITEMS.has(it.id)?'':`<rect x="${x-5}" y="${y-5}" width="${q.w+10}" height="${q.w+10}" rx="5" fill="#fbfaf6" stroke="#d9cfc0" stroke-width="2" transform="${sk}"/>`;
+   art=NB_ITEMS.has(it.id)?`<g transform="${sk}">${nbSvgSprite(it,x-q.w*.1,y-q.w*.1,q.w*1.2,q.w*1.2,p.f,q.cx)}</g>`:it.a?`<g transform="${sk}">${FIG[it.a]().replace('<svg ',`<svg x="${x}" y="${y}" width="${q.w}" height="${q.w}" `)}</g>`:`<text x="${q.cx}" y="${q.cy}" font-size="${q.w*.78}" text-anchor="middle" dominant-baseline="middle" transform="${sk}">${esc(it.e||'')}</text>`}
   let ring='';if(isSel){if(q.kind==='shape'){const gg=fp(p),pp=[isoP(q.u-gg.eu/2-.015,q.v-gg.ev/2-.015,2),isoP(q.u+gg.eu/2+.015,q.v-gg.ev/2-.015,2),isoP(q.u+gg.eu/2+.015,q.v+gg.ev/2+.015,2),isoP(q.u-gg.eu/2-.015,q.v+gg.ev/2+.015,2)];ring=`<polygon points="${ptsS(pp)}" fill="none" stroke="#d97757" stroke-width="3.5" stroke-dasharray="7 5"/>`}else ring=`<circle cx="${q.cx}" cy="${q.cy-(q.kind==='floor'||q.kind==='stacked'?q.w/2:0)}" r="${q.w*.56}" fill="none" stroke="#d97757" stroke-width="3.5" stroke-dasharray="7 5"/>`}
   g+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins${p.on?', placed on top of another item':''}${q.kind==='shape'?', facing '+['front','right','back','left'][(p.rot||0)%4]:''}" style="cursor:${edit?'grab':'pointer'}">${body}${art}${ring}</g>`}
  // crisp corner room badge
@@ -693,33 +714,92 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
   s+=`<polygon points="${P2([ep(0,0,0),ep(1,0,0),ep(1,.06,0),ep(.06,.06,0)])}" fill="rgba(26,18,12,.09)"/>`;
  }
 
- // 3) JOINED LEFT & RIGHT WALLS MEETING SEAMLESSLY AT (0,0)
+ // 3) JOINED LEFT & RIGHT WALLS MEETING SEAMLESSLY AT (0,0) — ARCHITECTURALLY MATCHED TO THE EXTERIOR HOUSE!
+ const STY=rt.styleId||'cottage';
+ const archWallL=(u0,v0,u1,v1,z0,z1,fill,op)=>`<polygon points="${P2([ep(u0,v0,z0),ep(u1,v1,z0),ep(u1,v1,z1),ep(u0,v0,z1)])}" fill="${fill}"${op!=null?` opacity="${op}"`:''}/>`;
+ const archLine=(a,b,col,w,op)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w||1}" stroke-linecap="round"${op!=null?` opacity="${op}"`:''}/>`;
  if(!gar){
   const WH=EX.WH,WT=EX.WT,WAIN=42,BB=11,CM=10;
-  // Back wall corner outer bevel & solid cutaway thicknesses
-  s+=`<polygon points="${P2([ep(-WT,-WT,WH),ep(0,-WT,WH),ep(0,0,WH),ep(-WT,0,WH)])}" fill="${DARKEN(TRIM,.08)}"/>`;
-  // Left wall outer side face + top cutaway cap
-  s+=`<polygon points="${P2([ep(-WT,1,0),ep(0,1,0),ep(0,1,WH),ep(-WT,1,WH)])}" fill="${DARKEN(WALL,.24)}"/>`;
-  s+=`<polygon points="${P2([ep(-WT,0,WH),ep(0,0,WH),ep(0,1,WH),ep(-WT,1,WH)])}" fill="${DARKEN(TRIM,.06)}"/>`;
-  // Right wall outer side face + top cutaway cap
-  s+=`<polygon points="${P2([ep(1,-WT,0),ep(1,0,0),ep(1,0,WH),ep(1,-WT,WH)])}" fill="${DARKEN(WALL,.30)}"/>`;
-  s+=`<polygon points="${P2([ep(0,-WT,WH),ep(1,-WT,WH),ep(1,0,WH),ep(0,0,WH)])}" fill="${TRIM}"/>`;
+  // Exterior-matched roof/wall cutaway edge colors
+  const capTop=STY==='timber'||STY==='hearth'||STY==='lantern'?'#b85f42':STY==='bluebrick'?'#3b536b':STY==='greenhouse'?'#9680a6':STY==='clocktower'?'#4a7d79':STY==='cottage'?'#5c7854':TRIM;
+  const sideExt=STY==='hearth'?'#b66347':STY==='bluebrick'?'#4e6d88':STY==='cottage'?'#8ea280':STY==='timber'?'#d9c5a2':STY==='greenhouse'?'#a892b4':STY==='lantern'?'#d9956d':STY==='clocktower'?'#6a9d98':DARKEN(WALL,.24);
+  const beamCol=STY==='lantern'?'#68402b':STY==='timber'?'#66452b':STY==='cottage'?'#695039':STY==='hearth'?'#6a4230':STY==='clocktower'?'#3e635f':DARKEN(WALL,.28);
+
+  // Back wall corner outer bevel & solid cutaway thicknesses (colored like the outside house!)
+  s+=`<polygon points="${P2([ep(-WT,-WT,WH),ep(0,-WT,WH),ep(0,0,WH),ep(-WT,0,WH)])}" fill="${DARKEN(capTop,.10)}"/>`;
+  s+=`<polygon points="${P2([ep(-WT,1,0),ep(0,1,0),ep(0,1,WH),ep(-WT,1,WH)])}" fill="${DARKEN(sideExt,.08)}"/>`;
+  s+=`<polygon points="${P2([ep(-WT,0,WH),ep(0,0,WH),ep(0,1,WH),ep(-WT,1,WH)])}" fill="${DARKEN(capTop,.04)}"/>`;
+  s+=`<polygon points="${P2([ep(1,-WT,0),ep(1,0,0),ep(1,0,WH),ep(1,-WT,WH)])}" fill="${DARKEN(sideExt,.14)}"/>`;
+  s+=`<polygon points="${P2([ep(0,-WT,WH),ep(1,-WT,WH),ep(1,0,WH),ep(0,0,WH)])}" fill="${capTop}"/>`;
+
   // Joined interior wall faces (meeting tightly at u=0,v=0!)
   s+=`<polygon points="${P2([ep(0,0,0),ep(0,1,0),ep(0,1,WH),ep(0,0,WH)])}" fill="${DARKEN(WALL,.06)}"/>`;
   s+=`<polygon points="${P2([ep(0,0,0),ep(1,0,0),ep(1,0,WH),ep(0,0,WH)])}" fill="${WALL}"/>`;
-  // Soft inner corner crease line joining left & right walls
-  s+=`<line x1="${ep(0,0,0)[0].toFixed(1)}" y1="${ep(0,0,0)[1].toFixed(1)}" x2="${ep(0,0,WH)[0].toFixed(1)}" y2="${ep(0,0,WH)[1].toFixed(1)}" stroke="${DARKEN(WALL,.20)}" stroke-width="1.3" opacity=".72"/>`;
 
-  // Decorative lower wainscoting panels + chair rail (cozy storybook interior)
-  s+=`<polygon points="${P2([ep(0,0,BB),ep(0,1,BB),ep(0,1,WAIN),ep(0,0,WAIN)])}" fill="${LIGHTEN(WALL,.08)}" opacity=".52"/>`;
-  s+=`<polygon points="${P2([ep(0,0,BB),ep(1,0,BB),ep(1,0,WAIN),ep(0,0,WAIN)])}" fill="${LIGHTEN(WALL,.12)}" opacity=".55"/>`;
-  for(const k of [.14,.34,.54,.74]){
-   s+=`<polygon points="${P2([ep(0,k,BB+4),ep(0,k+.14,BB+4),ep(0,k+.14,WAIN-5),ep(0,k,WAIN-5)])}" fill="none" stroke="${DARKEN(WALL,.14)}" stroke-width=".9" opacity=".48"/>`;
-   s+=`<polygon points="${P2([ep(k,0,BB+4),ep(k+.14,0,BB+4),ep(k+.14,0,WAIN-5),ep(k,0,WAIN-5)])}" fill="none" stroke="${DARKEN(WALL,.12)}" stroke-width=".9" opacity=".45"/>`;
+  // Signature exterior-matched wall surface textures!
+  if(STY==='hearth'||STY==='bluebrick'){
+   const brk=STY==='hearth'?'#c16e50':'#597896',brD=STY==='hearth'?'#a8563a':'#48637d';
+   const rows=8,cols=6,zTop=WH-CM,zBot=WAIN+4;
+   for(let r=0;r<rows;r++){
+    const z0=zBot+(r/rows)*(zTop-zBot)+1.5,z1=zBot+((r+1)/rows)*(zTop-zBot)-1.5;
+    const off=(r%2)?0.08:0;
+    for(let c=0;c<cols;c++){
+     const a0=Math.max(0,c/cols+off+.012),a1=Math.min(1,(c+1)/cols+off-.012);
+     if(a1-a0>.03){
+      s+=archWallL(0,a0,0,a1,z0,z1,r%3===0?brD:brk,.34);
+      s+=archWallL(a0,0,a1,0,z0,z1,r%3===0?brD:brk,.30);
+     }
+    }
+   }
+  } else if(STY==='timber'){
+   // Classic Tudor half-timbered dark oak beams framing warm cream plaster
+   for(const k of [.02,.32,.67,.98]){
+    s+=archWallL(0,k-.014,0,k+.014,WAIN,WH-CM,beamCol,.86);
+    s+=archWallL(k-.014,0,k+.014,0,WAIN,WH-CM,beamCol,.86);
+   }
+   s+=archLine(ep(0,.02,WAIN+8),ep(0,.30,WH-CM-8),beamCol,7,.72);
+   s+=archLine(ep(0,.98,WAIN+8),ep(0,.70,WH-CM-8),beamCol,7,.72);
+   s+=archLine(ep(.02,0,WAIN+8),ep(.30,0,WH-CM-8),beamCol,7,.72);
+   s+=archLine(ep(.98,0,WAIN+8),ep(.70,0,WH-CM-8),beamCol,7,.72);
+   s+=archLine(ep(0,0,WH-CM-4),ep(0,1,WH-CM-4),beamCol,8,.84);
+   s+=archLine(ep(0,0,WH-CM-4),ep(1,0,WH-CM-4),beamCol,8,.84);
+  } else if(STY==='cottage'){
+   // Cozy sage cottage timber corner posts + gentle beam framing
+   for(const k of [.02,.96]){
+    s+=archWallL(0,k-.015,0,k+.018,BB,WH-CM,beamCol,.78);
+    s+=archWallL(k-.015,0,k+.018,0,BB,WH-CM,beamCol,.78);
+   }
+   s+=archLine(ep(0,0,WH-CM-3),ep(0,1,WH-CM-3),beamCol,7,.70);
+   s+=archLine(ep(0,0,WH-CM-3),ep(1,0,WH-CM-3),beamCol,7,.70);
+  } else if(STY==='clocktower'){
+   // Vertical teal beadboard slats across lower + accent upper walls
+   for(let k=1;k<18;k++){
+    const t_=k/18;
+    s+=archLine(ep(0,t_,BB),ep(0,t_,WH-CM),DARKEN(WALL,.18),.8,.36);
+    s+=archLine(ep(t_,0,BB),ep(t_,0,WH-CM),DARKEN(WALL,.15),.8,.32);
+   }
+  } else if(STY==='lantern'){
+   // Warm dark-wood courtyard posts & upper transom rail
+   for(const k of [.02,.32,.75,.98]){
+    s+=archWallL(0,k-.012,0,k+.012,BB,WH-CM,beamCol,.76);
+    s+=archWallL(k-.012,0,k+.012,0,BB,WH-CM,beamCol,.76);
+   }
+   s+=archLine(ep(0,0,WH-26),ep(0,1,WH-26),beamCol,4.5,.75);
+   s+=archLine(ep(0,0,WH-26),ep(1,0,WH-26),beamCol,4.5,.75);
   }
-  // Chair rail molding continuous around the corner
-  s+=`<polygon points="${P2([ep(0,0,WAIN),ep(0,1,WAIN),ep(0,1,WAIN+3.5),ep(0,0,WAIN+3.5)])}" fill="${LIGHTEN(TRIM,.14)}" opacity=".88"/>`;
-  s+=`<polygon points="${P2([ep(0,0,WAIN),ep(1,0,WAIN),ep(1,0,WAIN+3.5),ep(0,0,WAIN+3.5)])}" fill="${LIGHTEN(TRIM,.20)}" opacity=".9"/>`;
+
+  // Soft inner corner crease line joining left & right walls
+  s+=archLine(ep(0,0,0),ep(0,0,WH),DARKEN(WALL,.24),1.4,.72);
+
+  // Decorative lower wainscoting panels + chair rail
+  s+=`<polygon points="${P2([ep(0,0,BB),ep(0,1,BB),ep(0,1,WAIN),ep(0,0,WAIN)])}" fill="${STY==='bluebrick'||STY==='hearth'?TRIM:LIGHTEN(WALL,.08)}" opacity="${STY==='bluebrick'||STY==='hearth'?'.76':'.52'}"/>`;
+  s+=`<polygon points="${P2([ep(0,0,BB),ep(1,0,BB),ep(1,0,WAIN),ep(0,0,WAIN)])}" fill="${STY==='bluebrick'||STY==='hearth'?LIGHTEN(TRIM,.06):LIGHTEN(WALL,.12)}" opacity="${STY==='bluebrick'||STY==='hearth'?'.82':'.55'}"/>`;
+  for(const k of [.14,.34,.54,.74]){
+   s+=`<polygon points="${P2([ep(0,k,BB+4),ep(0,k+.14,BB+4),ep(0,k+.14,WAIN-5),ep(0,k,WAIN-5)])}" fill="none" stroke="${DARKEN(WALL,.16)}" stroke-width="1" opacity=".52"/>`;
+   s+=`<polygon points="${P2([ep(k,0,BB+4),ep(k+.14,0,BB+4),ep(k+.14,0,WAIN-5),ep(k,0,WAIN-5)])}" fill="none" stroke="${DARKEN(WALL,.14)}" stroke-width="1" opacity=".48"/>`;
+  }
+  s+=`<polygon points="${P2([ep(0,0,WAIN),ep(0,1,WAIN),ep(0,1,WAIN+3.8),ep(0,0,WAIN+3.8)])}" fill="${LIGHTEN(TRIM,.14)}" opacity=".92"/>`;
+  s+=`<polygon points="${P2([ep(0,0,WAIN),ep(1,0,WAIN),ep(1,0,WAIN+3.8),ep(0,0,WAIN+3.8)])}" fill="${LIGHTEN(TRIM,.20)}" opacity=".94"/>`;
 
   // Continuous baseboard & crown molding meeting tightly at the corner
   s+=`<polygon points="${P2([ep(0,0,0),ep(0,1,0),ep(0,1,BB),ep(0,0,BB)])}" fill="${DARKEN(TRIM,.06)}"/>`;
@@ -727,27 +807,100 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
   s+=`<polygon points="${P2([ep(0,0,WH-CM),ep(0,1,WH-CM),ep(0,1,WH),ep(0,0,WH)])}" fill="${DARKEN(TRIM,.03)}"/>`;
   s+=`<polygon points="${P2([ep(0,0,WH-CM),ep(1,0,WH-CM),ep(1,0,WH),ep(0,0,WH)])}" fill="${LIGHTEN(TRIM,.08)}"/>`;
 
-  // Deeply recessed Left Storybook Window (with sill, mullions, curtains & sunlight glow)
+  // SIGNATURE WINDOWS MATCHED TO EACH EXTERIOR HOUSE
   const lv0=.24,lv1=.56,lzb=WH*.34,lzt=WH*.79;
-  s+=`<polygon points="${P2([ep(0,lv0-.025,lzt+5),ep(0,lv1+.025,lzt+5),ep(0,lv1+.025,lzb-5),ep(0,lv0-.025,lzb-5)])}" fill="${TRIM}"/>`;
-  s+=`<polygon points="${P2([ep(0,lv0,lzt),ep(0,lv1,lzt),ep(0,lv1,lzb),ep(0,lv0,lzb)])}" fill="url(#${uid}wsky)"/>`;
-  s+=`<line x1="${ep(0,(lv0+lv1)/2,lzt)[0].toFixed(1)}" y1="${ep(0,(lv0+lv1)/2,lzt)[1].toFixed(1)}" x2="${ep(0,(lv0+lv1)/2,lzb)[0].toFixed(1)}" y2="${ep(0,(lv0+lv1)/2,lzb)[1].toFixed(1)}" stroke="${TRIM}" stroke-width="3.2"/>`;
-  s+=`<line x1="${ep(0,lv0,(lzt+lzb)/2)[0].toFixed(1)}" y1="${ep(0,lv0,(lzt+lzb)/2)[1].toFixed(1)}" x2="${ep(0,lv1,(lzt+lzb)/2)[0].toFixed(1)}" y2="${ep(0,lv1,(lzt+lzb)/2)[1].toFixed(1)}" stroke="${TRIM}" stroke-width="3.2"/>`;
-  // Soft cozy curtain drapes flanking left window
-  s+=`<polygon points="${P2([ep(0,lv0-.01,lzt+3),ep(0,lv0+.07,lzt+3),ep(0,lv0+.04,lzb-16),ep(0,lv0-.025,lzb-16)])}" fill="${mixHex(AC,'#fbf4e6',.55)}" opacity=".88"/>`;
-  s+=`<polygon points="${P2([ep(0,lv1+.01,lzt+3),ep(0,lv1-.07,lzt+3),ep(0,lv1-.04,lzb-16),ep(0,lv1+.025,lzb-16)])}" fill="${mixHex(AC,'#fbf4e6',.55)}" opacity=".88"/>`;
-  // Window sill ledge
-  s+=`<polygon points="${P2([ep(0,lv0-.035,lzb-4),ep(0,lv1+.035,lzb-4),ep(0.035,lv1+.035,lzb-4),ep(0.035,lv0-.035,lzb-4)])}" fill="${LIGHTEN(TRIM,.16)}"/>`;
-
-  // Deeply recessed Right Storybook Window (with sill, mullions & curtains)
   const ru0=.38,ru1=.70,rzb=WH*.34,rzt=WH*.79;
-  s+=`<polygon points="${P2([ep(ru0-.025,0,rzt+5),ep(ru1+.025,0,rzt+5),ep(ru1+.025,0,rzb-5),ep(ru0-.025,0,rzb-5)])}" fill="${TRIM}"/>`;
-  s+=`<polygon points="${P2([ep(ru0,0,rzt),ep(ru1,0,rzt),ep(ru1,0,rzb),ep(ru0,0,rzb)])}" fill="url(#${uid}wsky)"/>`;
-  s+=`<line x1="${ep((ru0+ru1)/2,0,rzt)[0].toFixed(1)}" y1="${ep((ru0+ru1)/2,0,rzt)[1].toFixed(1)}" x2="${ep((ru0+ru1)/2,0,rzb)[0].toFixed(1)}" y2="${ep((ru0+ru1)/2,0,rzb)[1].toFixed(1)}" stroke="${TRIM}" stroke-width="3.2"/>`;
-  s+=`<line x1="${ep(ru0,0,(rzt+rzb)/2)[0].toFixed(1)}" y1="${ep(ru0,0,(rzt+rzb)/2)[1].toFixed(1)}" x2="${ep(ru1,0,(rzt+rzb)/2)[0].toFixed(1)}" y2="${ep(ru1,0,(rzt+rzb)/2)[1].toFixed(1)}" stroke="${TRIM}" stroke-width="3.2"/>`;
-  s+=`<polygon points="${P2([ep(ru0-.01,0,rzt+3),ep(ru0+.07,0,rzt+3),ep(ru0+.04,0,rzb-16),ep(ru0-.025,0,rzb-16)])}" fill="${mixHex(AC,'#fbf4e6',.60)}" opacity=".88"/>`;
-  s+=`<polygon points="${P2([ep(ru1+.01,0,rzt+3),ep(ru1-.07,0,rzt+3),ep(ru1-.04,0,rzb-16),ep(ru1+.025,0,rzb-16)])}" fill="${mixHex(AC,'#fbf4e6',.60)}" opacity=".88"/>`;
-  s+=`<polygon points="${P2([ep(ru0-.035,0,rzb-4),ep(ru1+.035,0,rzb-4),ep(ru1+.035,0.035,rzb-4),ep(ru0-.035,0.035,rzb-4)])}" fill="${LIGHTEN(TRIM,.20)}"/>`;
+  const winPaneL=(a,b,zb,zt)=>{
+   let w='';
+   const frameC=STY==='lantern'||STY==='timber'?'#6a442a':TRIM;
+   if(STY==='greenhouse'){
+    // Tall glass conservatory panes across both walls!
+    w+=archWallL(0,a-.08,0,b+.08,zb-8,zt+10,TRIM);
+    w+=archWallL(0,a-.06,0,b+.06,zb-4,zt+6,`url(#${uid}wsky)`);
+    for(const m of [a+.04,a+.14,a+.24,b-.04])w+=archLine(ep(0,m,zb-4),ep(0,m,zt+6),TRIM,2.4);
+    w+=archLine(ep(0,a-.06,zb+22),ep(0,b+.06,zb+22),TRIM,2.2);
+    w+=archLine(ep(0,a-.06,zt-18),ep(0,b+.06,zt-18),TRIM,2.2);
+   } else if(STY==='arch'||STY==='cottage'){
+    // Signature arched storybook window + flowerbox blossoms!
+    const topL=ep(0,a,zt-18),midL=ep(0,(a+b)/2,zt+12),topR=ep(0,b,zt-18),botL=ep(0,a,zb),botR=ep(0,b,zb);
+    w+=`<path d="M${botL[0]},${botL[1]} L${topL[0]},${topL[1]} Q${midL[0]},${midL[1]} ${topR[0]},${topR[1]} L${botR[0]},${botR[1]} Z" fill="url(#${uid}wsky)" stroke="${frameC}" stroke-width="6"/>`;
+    w+=archLine(ep(0,(a+b)/2,zb),ep(0,(a+b)/2,zt-3),frameC,2.8);
+    w+=archLine(ep(0,a,(zb+zt-10)/2),ep(0,b,(zb+zt-10)/2),frameC,2.8);
+    // Tiny windowsill flowerbox + blossoms
+    w+=`<polygon points="${P2([ep(0,a-.02,zb-5),ep(0,b+.02,zb-5),ep(.03,b+.02,zb-12),ep(.03,a-.02,zb-12)])}" fill="#9c6e49"/>`;
+    for(let fl=0;fl<5;fl++){const fv=a+.03+fl*((b-a-.06)/4),fp_=ep(.015,fv,zb-2);w+=`<circle cx="${fp_[0].toFixed(1)}" cy="${fp_[1].toFixed(1)}" r="3.4" fill="${['#e88b98','#f2c866','#fcf4e2','#8eb57a'][fl%4]}"/>`}
+   } else {
+    w+=archWallL(0,a-.025,0,b+.025,zt+5,zb-5,frameC);
+    w+=archWallL(0,a,0,b,zt,zb,`url(#${uid}wsky)`);
+    if(STY==='lantern'){
+     for(const g of [.25,.5,.75])w+=archLine(ep(0,a+(b-a)*g,zb),ep(0,a+(b-a)*g,zt),frameC,1.8);
+     for(const g of [.25,.5,.75])w+=archLine(ep(0,a,zb+(zt-zb)*g),ep(0,b,zb+(zt-zb)*g),frameC,1.8);
+    } else {
+     w+=archLine(ep(0,(a+b)/2,zt),ep(0,(a+b)/2,zb),frameC,3);
+     w+=archLine(ep(0,a,(zt+zb)/2),ep(0,b,(zt+zb)/2),frameC,3);
+    }
+   }
+   // Exterior-matched shutters / drapes
+   const drC=STY==='hearth'?'#5c4334':STY==='bluebrick'?'#3b536b':STY==='cottage'?'#7d996e':mixHex(AC,'#fbf4e6',.55);
+   if(STY!=='greenhouse'&&STY!=='lantern'){
+    w+=archWallL(0,a-.015,0,a+.065,zt+2,zb-12,drC,.88);
+    w+=archWallL(0,b+.015,0,b-.065,zt+2,zb-12,drC,.88);
+   }
+   // Trailing ivy vines for Cottage & Greenhouse!
+   if(STY==='cottage'||STY==='greenhouse'){
+    for(let iv=0;iv<6;iv++){const p1=ep(.01,a-.01+iv*.015,zt+4-iv*9);w+=`<circle cx="${p1[0].toFixed(1)}" cy="${p1[1].toFixed(1)}" r="4.2" fill="${iv%2?'#5b7c54':'#789c68'}" opacity=".9"/>`}
+    for(let iv=0;iv<5;iv++){const p2=ep(.01,b+.01-iv*.012,zt+4-iv*8);w+=`<circle cx="${p2[0].toFixed(1)}" cy="${p2[1].toFixed(1)}" r="3.8" fill="${iv%2?'#5b7c54':'#84aa74'}" opacity=".9"/>`}
+   }
+   w+=`<polygon points="${P2([ep(0,a-.035,zb-4),ep(0,b+.035,zb-4),ep(.035,b+.035,zb-4),ep(.035,a-.035,zb-4)])}" fill="${LIGHTEN(frameC,.12)}"/>`;
+   return w;
+  };
+  const winPaneR=(a,b,zb,zt)=>{
+   let w='';
+   const frameC=STY==='lantern'||STY==='timber'?'#6a442a':TRIM;
+   if(STY==='greenhouse'){
+    w+=archWallL(a-.08,0,b+.08,0,zb-8,zt+10,TRIM);
+    w+=archWallL(a-.06,0,b+.06,0,zb-4,zt+6,`url(#${uid}wsky)`);
+    for(const m of [a+.04,a+.14,a+.24,b-.04])w+=archLine(ep(m,0,zb-4),ep(m,0,zt+6),TRIM,2.4);
+    w+=archLine(ep(a-.06,0,zb+22),ep(b+.06,0,zb+22),TRIM,2.2);
+    w+=archLine(ep(a-.06,0,zt-18),ep(b+.06,0,zt-18),TRIM,2.2);
+   } else if(STY==='clocktower'){
+    // Signature round attic/porthole window above sill!
+    const cp=ep((a+b)/2,0,(zb+zt)/2+6);
+    w+=`<ellipse cx="${cp[0].toFixed(1)}" cy="${cp[1].toFixed(1)}" rx="36" ry="42" fill="url(#${uid}wsky)" stroke="#d7b157" stroke-width="5.5"/>`;
+    w+=`<ellipse cx="${cp[0].toFixed(1)}" cy="${cp[1].toFixed(1)}" rx="30" ry="35" fill="none" stroke="${TRIM}" stroke-width="2.5"/>`;
+    w+=archLine([cp[0],cp[1]-34],[cp[0],cp[1]+34],TRIM,2.5);
+    w+=archLine([cp[0]-28,cp[1]],[cp[0]+28,cp[1]],TRIM,2.5);
+    return w;
+   } else if(STY==='arch'||STY==='cottage'){
+    const topL=ep(a,0,zt-18),midL=ep((a+b)/2,0,zt+12),topR=ep(b,0,zt-18),botL=ep(a,0,zb),botR=ep(b,0,zb);
+    w+=`<path d="M${botL[0]},${botL[1]} L${topL[0]},${topL[1]} Q${midL[0]},${midL[1]} ${topR[0]},${topR[1]} L${botR[0]},${botR[1]} Z" fill="url(#${uid}wsky)" stroke="${frameC}" stroke-width="6"/>`;
+    w+=archLine(ep((a+b)/2,0,zb),ep((a+b)/2,0,zt-3),frameC,2.8);
+    w+=archLine(ep(a,0,(zb+zt-10)/2),ep(b,0,(zb+zt-10)/2),frameC,2.8);
+    w+=`<polygon points="${P2([ep(a-.02,0,zb-5),ep(b+.02,0,zb-5),ep(b+.02,.03,zb-12),ep(a-.02,.03,zb-12)])}" fill="#9c6e49"/>`;
+    for(let fl=0;fl<5;fl++){const fu=a+.03+fl*((b-a-.06)/4),fp_=ep(fu,.015,zb-2);w+=`<circle cx="${fp_[0].toFixed(1)}" cy="${fp_[1].toFixed(1)}" r="3.4" fill="${['#e88b98','#f2c866','#fcf4e2','#8eb57a'][fl%4]}"/>`}
+   } else {
+    w+=archWallL(a-.025,0,b+.025,0,zt+5,zb-5,frameC);
+    w+=archWallL(a,0,b,0,zt,zb,`url(#${uid}wsky)`);
+    if(STY==='lantern'){
+     for(const g of [.25,.5,.75])w+=archLine(ep(a+(b-a)*g,0,zb),ep(a+(b-a)*g,0,zt),frameC,1.8);
+     for(const g of [.25,.5,.75])w+=archLine(ep(a,0,zb+(zt-zb)*g),ep(b,0,zb+(zt-zb)*g),frameC,1.8);
+    } else {
+     w+=archLine(ep((a+b)/2,0,zt),ep((a+b)/2,0,zb),frameC,3);
+     w+=archLine(ep(a,0,(zt+zb)/2),ep(b,0,(zt+zb)/2),frameC,3);
+    }
+   }
+   const drC=STY==='hearth'?'#5c4334':STY==='bluebrick'?'#3b536b':STY==='cottage'?'#7d996e':mixHex(AC,'#fbf4e6',.60);
+   if(STY!=='greenhouse'&&STY!=='lantern'){
+    w+=archWallL(a-.015,0,a+.065,0,zt+2,zb-12,drC,.88);
+    w+=archWallL(b+.015,0,b-.065,0,zt+2,zb-12,drC,.88);
+   }
+   if(STY==='cottage'||STY==='greenhouse'){
+    for(let iv=0;iv<6;iv++){const p1=ep(a-.01+iv*.015,.01,zt+4-iv*9);w+=`<circle cx="${p1[0].toFixed(1)}" cy="${p1[1].toFixed(1)}" r="4.2" fill="${iv%2?'#5b7c54':'#789c68'}" opacity=".9"/>`}
+   }
+   w+=`<polygon points="${P2([ep(a-.035,0,zb-4),ep(b+.035,0,zb-4),ep(b+.035,.035,zb-4),ep(a-.035,.035,zb-4)])}" fill="${LIGHTEN(frameC,.16)}"/>`;
+   return w;
+  };
+  s+=winPaneL(lv0,lv1,lzb,lzt)+winPaneR(ru0,ru1,rzb,rzt);
 
   // Warm diagonal sunbeams streaming across the joined room floor
   s+=`<polygon points="${P2([ep(0,lv0,lzt),ep(0,lv1,lzb),ep(.62,lv1+.16,0),ep(.58,lv0+.02,0)])}" fill="url(#${uid}beamL)" pointer-events="none"/>`;
@@ -761,7 +914,7 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
   s+=`<line x1="${ep(0,0,34)[0].toFixed(1)}" y1="${ep(0,0,34)[1].toFixed(1)}" x2="${ep(1,0,34)[0].toFixed(1)}" y2="${ep(1,0,34)[1].toFixed(1)}" stroke="#8c6842" stroke-width="3.2"/>`;
  }
 
- // 4) GROUNDED FURNITURE, RUGS, STACKED ITEMS & WALL DECOR (flush with floor/walls!)
+ // 4) GROUNDED FURNITURE, RUGS, STACKED ITEMS & WALL DECOR (Nano Banana watercolor WebP sprites!)
  const prevISO=Object.assign({},ISO);
  Object.assign(ISO,{X0:EX.X0,Y0:EX.Y0,K:EX.K,KY:EX.KY,WH:EX.WH});
  const items=h.placed.filter(p=>p.r===ri).map(p=>({p,g:isoGeom(p,h),root:stackRoot(h,p),sd:stackDepth(h,p)}));
@@ -772,36 +925,55 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
   let art='';
   if(q.kind==='rug'){
    const hw=q.eu/2,hv=q.ev/2;
-   const rrect=(su,sv,z)=>[ep(q.u-hw*su,q.v-hv*sv,z),ep(q.u+hw*su,q.v-hv*sv,z),ep(q.u+hw*su,q.v+hv*sv,z),ep(q.u-hw*su,q.v+hv*sv,z)];
-   const md=[ep(q.u,q.v-hv*.36,1.8),ep(q.u+hw*.34,q.v,1.8),ep(q.u,q.v+hv*.36,1.8),ep(q.u-hw*.34,q.v,1.8)];
-   art=`<polygon points="${P2(rrect(1.02,1.02,.4))}" fill="rgba(22,16,10,.16)"/><polygon points="${P2(rrect(1,1,.8))}" fill="#c46245"/><polygon points="${P2(rrect(.84,.82,1.2))}" fill="#faf4e8"/><polygon points="${P2(rrect(.66,.62,1.5))}" fill="${AC}"/><polygon points="${P2(md)}" fill="#e8c36a"/>`;
+   if(NB_ITEMS.has(it.id)){
+    const rc=ep(q.u,q.v,1),rw=Math.max(115,q.eu*340);
+    art=`<ellipse cx="${rc[0].toFixed(1)}" cy="${(rc[1]+2).toFixed(1)}" rx="${(rw*.48).toFixed(1)}" ry="${(rw*.23).toFixed(1)}" fill="rgba(26,18,10,.14)"/>${nbSvgSprite(it,rc[0]-rw/2,rc[1]-rw/2,rw,rw,p.f,rc[0])}`;
+   } else {
+    const rrect=(su,sv,z)=>[ep(q.u-hw*su,q.v-hv*sv,z),ep(q.u+hw*su,q.v-hv*sv,z),ep(q.u+hw*su,q.v+hv*sv,z),ep(q.u-hw*su,q.v+hv*sv,z)];
+    const md=[ep(q.u,q.v-hv*.36,1.8),ep(q.u+hw*.34,q.v,1.8),ep(q.u,q.v+hv*.36,1.8),ep(q.u-hw*.34,q.v,1.8)];
+    art=`<polygon points="${P2(rrect(1.02,1.02,.4))}" fill="rgba(22,16,10,.16)"/><polygon points="${P2(rrect(1,1,.8))}" fill="#c46245"/><polygon points="${P2(rrect(.84,.82,1.2))}" fill="#faf4e8"/><polygon points="${P2(rrect(.66,.62,1.5))}" fill="${AC}"/><polygon points="${P2(md)}" fill="#e8c36a"/>`;
+   }
   } else if(q.kind==='shape'){
-   const gg=fp(p);
-   const sh=[ep(q.u-gg.eu/2+.02,q.v-gg.ev/2+.02,.6),ep(q.u+gg.eu/2+.035,q.v-gg.ev/2+.035,.6),ep(q.u+gg.eu/2+.035,q.v+gg.ev/2+.035,.6),ep(q.u-gg.eu/2+.02,q.v+gg.ev/2+.035,.6)];
-   art=`<polygon points="${P2(sh)}" fill="rgba(24,16,10,.18)"/>`+shapeSVG(p,gg,q.u,q.v);
+   if(NB_ITEMS.has(it.id)){
+    const bc=ep(q.u,q.v,0),sz=Math.max(72,Math.min(168,(it.s||62)*(p.z||1)*1.58));
+    art=`<ellipse cx="${bc[0].toFixed(1)}" cy="${(bc[1]+2).toFixed(1)}" rx="${(sz*.33).toFixed(1)}" ry="${(sz*.11).toFixed(1)}" fill="rgba(28,18,10,.20)"/>${nbSvgSprite(it,bc[0]-sz/2,bc[1]-sz*.90,sz,sz,!!(p.f||((p.rot||0)%2===1)),bc[0])}`;
+   } else {
+    const gg=fp(p);
+    const sh=[ep(q.u-gg.eu/2+.02,q.v-gg.ev/2+.02,.6),ep(q.u+gg.eu/2+.035,q.v-gg.ev/2+.035,.6),ep(q.u+gg.eu/2+.035,q.v+gg.ev/2+.035,.6),ep(q.u-gg.eu/2+.02,q.v+gg.ev/2+.035,.6)];
+    art=`<polygon points="${P2(sh)}" fill="rgba(24,16,10,.18)"/>`+shapeSVG(p,gg,q.u,q.v);
+   }
   } else if(q.kind==='stacked'){
-   art=`<ellipse cx="${q.cx.toFixed(1)}" cy="${(q.cy+1).toFixed(1)}" rx="${(q.w*.26).toFixed(1)}" ry="${(q.w*.08).toFixed(1)}" fill="rgba(20,14,8,.22)"/>`+(it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w*.46}" font-size="${q.w*.82}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`);
+   art=`<ellipse cx="${q.cx.toFixed(1)}" cy="${(q.cy+1).toFixed(1)}" rx="${(q.w*.28).toFixed(1)}" ry="${(q.w*.09).toFixed(1)}" fill="rgba(20,14,8,.22)"/>`+(NB_ITEMS.has(it.id)?nbSvgSprite(it,q.cx-q.w*.58,q.cy-q.w*1.12,q.w*1.16,q.w*1.16,p.f,q.cx):it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w*.46}" font-size="${q.w*.82}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`);
   } else if(q.kind==='floor'){
-   art=`<ellipse cx="${q.cx.toFixed(1)}" cy="${(q.cy+1).toFixed(1)}" rx="${(q.w*.30).toFixed(1)}" ry="${(q.w*.10).toFixed(1)}" fill="rgba(20,14,8,.22)"/>`+(it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w*.48}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`);
+   art=`<ellipse cx="${q.cx.toFixed(1)}" cy="${(q.cy+1).toFixed(1)}" rx="${(q.w*.32).toFixed(1)}" ry="${(q.w*.11).toFixed(1)}" fill="rgba(20,14,8,.22)"/>`+(NB_ITEMS.has(it.id)?nbSvgSprite(it,q.cx-q.w*.62,q.cy-q.w*1.16,q.w*1.24,q.w*1.24,p.f,q.cx):it.a?FIG[it.a]().replace('<svg ',`<svg x="${q.cx-q.w/2}" y="${q.cy-q.w}" width="${q.w}" height="${q.w}" `):`<text x="${q.cx}" y="${q.cy-q.w*.48}" font-size="${q.w*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`);
   } else {
    const pt=q.kind==='left'?ep(0,q.v,q.h):ep(q.u,0,q.h);
    const sk=q.kind==='left'?`translate(${pt[0].toFixed(1)},${pt[1].toFixed(1)}) skewY(-26.5) translate(${(-pt[0]).toFixed(1)},${(-pt[1]).toFixed(1)})`:`translate(${pt[0].toFixed(1)},${pt[1].toFixed(1)}) skewY(26.5) translate(${(-pt[0]).toFixed(1)},${(-pt[1]).toFixed(1)})`;
    const x=pt[0]-q.w/2,y=pt[1]-q.w/2;
-   art=it.a?`<g transform="${sk}"><rect x="${x-4}" y="${y-4}" width="${q.w+8}" height="${q.w+8}" rx="4" fill="#fbfaf6" stroke="#d9cfc0" stroke-width="1.6"/>${FIG[it.a]().replace('<svg ',`<svg x="${x}" y="${y}" width="${q.w}" height="${q.w}" `)}</g>`:`<text x="${pt[0]}" y="${pt[1]}" font-size="${q.w*.76}" text-anchor="middle" dominant-baseline="middle" transform="${sk}">${esc(it.e||'')}</text>`;
+   art=NB_ITEMS.has(it.id)?`<g transform="${sk}">${nbSvgSprite(it,x-q.w*.12,y-q.w*.12,q.w*1.24,q.w*1.24,p.f,pt[0])}</g>`:it.a?`<g transform="${sk}"><rect x="${x-4}" y="${y-4}" width="${q.w+8}" height="${q.w+8}" rx="4" fill="#fbfaf6" stroke="#d9cfc0" stroke-width="1.6"/>${FIG[it.a]().replace('<svg ',`<svg x="${x}" y="${y}" width="${q.w}" height="${q.w}" `)}</g>`:`<text x="${pt[0]}" y="${pt[1]}" font-size="${q.w*.76}" text-anchor="middle" dominant-baseline="middle" transform="${sk}">${esc(it.e||'')}</text>`;
   }
   let ring='';if(isSel){if(q.kind==='shape'){const gg=fp(p),pp=[ep(q.u-gg.eu/2-.018,q.v-gg.ev/2-.018,2),ep(q.u+gg.eu/2+.018,q.v-gg.ev/2-.018,2),ep(q.u+gg.eu/2+.018,q.v+gg.ev/2+.018,2),ep(q.u-gg.eu/2-.018,q.v+gg.ev/2+.018,2)];ring=`<polygon points="${P2(pp)}" fill="none" stroke="#f5c962" stroke-width="2.8" stroke-dasharray="6 4"/>`}else ring=`<circle cx="${q.cx}" cy="${q.cy-(q.kind==='stacked'||q.kind==='floor'?q.w/2:0)}" r="${q.w*.58}" fill="none" stroke="#f5c962" stroke-width="2.8" stroke-dasharray="6 4"/>`}
   s+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins" style="cursor:${edit?'grab':'pointer'}">${art}${ring}</g>`;
  }
  Object.assign(ISO,prevISO);
 
- // 5) COZY WARM PENDANT LAMP POOL (open front — zero blocking ceiling slab or labels!)
+ // 5) COZY EXTERIOR-MATCHED PENDANT LAMP POOL
  if(!gar){
   const lpTop=ep(.32,.32,EX.WH+40),lpBulb=ep(.32,.32,EX.WH-4);
   s+=`<ellipse cx="${EX.X0}" cy="${EX.Y0+EX.KY}" rx="170" ry="72" fill="url(#${uid}lampglow)" pointer-events="none"/>`;
   s+=`<polygon points="${P2([[lpBulb[0]-9,lpBulb[1]+3],[lpBulb[0]+9,lpBulb[1]+3],[lpBulb[0]+102,lpBulb[1]+162],[lpBulb[0]-102,lpBulb[1]+162]])}" fill="url(#${uid}lampcone)" pointer-events="none"/>`;
-  s+=`<line x1="${lpTop[0].toFixed(1)}" y1="${lpTop[1].toFixed(1)}" x2="${lpBulb[0].toFixed(1)}" y2="${lpBulb[1].toFixed(1)}" stroke="${DARKEN(AC,.1)}" stroke-width="1.8" opacity=".75"/>`;
-  s+=`<path d="M${(lpBulb[0]-12).toFixed(1)} ${(lpBulb[1]+4).toFixed(1)} Q${lpBulb[0].toFixed(1)} ${(lpBulb[1]-10).toFixed(1)} ${(lpBulb[0]+12).toFixed(1)} ${(lpBulb[1]+4).toFixed(1)} Z" fill="#d9ad4e" stroke="#6d5022" stroke-width="1"/>`;
-  s+=`<circle cx="${lpBulb[0].toFixed(1)}" cy="${(lpBulb[1]+5).toFixed(1)}" r="4.2" fill="#fff7cc"/>`;
+  s+=`<line x1="${lpTop[0].toFixed(1)}" y1="${lpTop[1].toFixed(1)}" x2="${lpBulb[0].toFixed(1)}" y2="${lpBulb[1].toFixed(1)}" stroke="${DARKEN(AC,.18)}" stroke-width="1.8" opacity=".82"/>`;
+  if(STY==='lantern'){
+   // Signature glowing paper lantern matching Lantern Courtyard Villa!
+   s+=`<ellipse cx="${lpBulb[0].toFixed(1)}" cy="${(lpBulb[1]+7).toFixed(1)}" rx="12" ry="14" fill="#df6e4a" stroke="#6c3422" stroke-width="1.1"/>`;
+   s+=`<ellipse cx="${lpBulb[0].toFixed(1)}" cy="${(lpBulb[1]+7).toFixed(1)}" rx="6" ry="13" fill="none" stroke="#f5b874" stroke-width=".9" opacity=".85"/>`;
+   s+=`<line x1="${(lpBulb[0]-7).toFixed(1)}" y1="${(lpBulb[1]-6).toFixed(1)}" x2="${(lpBulb[0]+7).toFixed(1)}" y2="${(lpBulb[1]-6).toFixed(1)}" stroke="#5e2c1c" stroke-width="2.2"/>`;
+   s+=`<line x1="${(lpBulb[0]-6).toFixed(1)}" y1="${(lpBulb[1]+20).toFixed(1)}" x2="${(lpBulb[0]+6).toFixed(1)}" y2="${(lpBulb[1]+20).toFixed(1)}" stroke="#5e2c1c" stroke-width="2"/>`;
+  } else {
+   const shade=STY==='hearth'?'#b86342':STY==='bluebrick'?'#4a6882':STY==='greenhouse'?'#8a7099':STY==='cottage'?'#6d8a64':STY==='clocktower'?'#3e7b76':'#d9ad4e';
+   s+=`<path d="M${(lpBulb[0]-13).toFixed(1)} ${(lpBulb[1]+4).toFixed(1)} Q${lpBulb[0].toFixed(1)} ${(lpBulb[1]-11).toFixed(1)} ${(lpBulb[0]+13).toFixed(1)} ${(lpBulb[1]+4).toFixed(1)} Z" fill="${shade}" stroke="#4a392a" stroke-width="1"/>`;
+   s+=`<circle cx="${lpBulb[0].toFixed(1)}" cy="${(lpBulb[1]+5).toFixed(1)}" r="4.2" fill="#fff7cc"/>`;
+  }
  }
 
  return `<svg viewBox="0 0 ${EX.W} ${EX.H}" class="exp-svg" role="img" aria-label="${esc(R_.n)} decorated inside ${esc(rt.def.n)}">${s}</svg>`;
@@ -847,7 +1019,7 @@ function uEnter(){if(!UW)return;UW.ri=UW.startRoom!=null?UW.startRoom:(UW.ri||0)
 const uTour=h=>`<section class="card"><h3>Everything in this house</h3><p><small>${h.placed.length} things · worth 🪙 ${fmt(hVal(h))}. Tap one to jump to it.</small></p><div class="tour">${h.placed.length?h.placed.slice().sort((a,b)=>a.r-b.r||a.x-b.x).map(p=>{const it=IT[p.k];return `<button class="tourit" onclick="uGo('${esc(p.i)}')"><span class="ti">${artHTML(it)}</span><span><b>${esc(it.n)}</b><br><small>${ROOMS[p.r].n} · 🪙 ${it.p}</small></span></button>`}).join(''):'<p><small>Nothing here yet.</small></p>'}</div></section>`;
 function uWalkPage(){if(!UW)return;const h=UW.h;UW.inside=true;UW.view=UW.view||getUView();const is2d=UW.view==='2d';
  if(is2d){UW.x=UW.ri*360+180;UW.tx=null;UW.cam=UW.ri*360;
-  app.innerHTML=`<div class="row between"><h2 style="font-size:1.35rem">${esc(hName(h,UW.owner))}</h2><span class="pill" id="uroom">${ROOMS[UW.ri].e} ${ROOMS[UW.ri].n}</span></div>
+  app.innerHTML=`<div class="row between"><h2 style="font-size:1.35rem">${esc(hName(h,UW.owner))}</h2>${houseInteriorChipHTML(h)}</div>
   <div class="utool">${uRoomTabs()}${uViewToggleHTML()}</div>
   <div class="uview" id="uview" role="group" aria-label="House in 2D view. Use arrows or walk buttons to move around."><div class="ustage" id="ustage" onclick="uStageTap(event)">${ROOMS.map((r,i)=>roomHTML(i,h,'walk')).join('')}<div class="me" id="uavatar" aria-hidden="true"><span>${typeof avImgHTML==='function'?avImgHTML(S.av,'av-walk','wave'):S.av}</span></div></div></div>
   <div class="walkpad" aria-label="Walk controls"><button class="btn ghost wbtn" aria-label="Walk left" onpointerdown="uDir(-1)" onpointerup="uDir(0)" onpointerleave="uDir(0)" onpointercancel="uDir(0)">◀</button><div class="wmid"><button class="btn ghost" onclick="uRoomTab((UW.ri+3)%4)">⏮ Prev room</button><button class="btn ghost" onclick="uRoomTab((UW.ri+1)%4)">Next room ⏭</button></div><button class="btn ghost wbtn" aria-label="Walk right" onpointerdown="uDir(1)" onpointerup="uDir(0)" onpointerleave="uDir(0)" onpointercancel="uDir(0)">▶</button></div>
@@ -855,7 +1027,7 @@ function uWalkPage(){if(!UW)return;const h=UW.h;UW.inside=true;UW.view=UW.view||
   <p class="row center">${UW.mode==='visit'?'':'<button class="btn alt" onclick="nav(\'uedit\')">✏️ Decorate</button>'}<button class="btn ghost" onclick="uLeave()">🚪 Leave house</button></p>`;
   UW.sc=uSc();const v=$('uview');v.style.height=(300*UW.sc)+'px';$('ustage').style.transform=`translateX(${-UW.cam*UW.sc}px) scale(${UW.sc})`;UW.on=true;UW.t=0;requestAnimationFrame(uLoop);return}
  UW.on=false;
- app.innerHTML=`<div class="row between"><h2 style="font-size:1.35rem">${esc(hName(h,UW.owner))}</h2><span class="pill">${h.placed.length} things · 🪙 ${fmt(hVal(h))}</span></div>
+ app.innerHTML=`<div class="row between"><h2 style="font-size:1.35rem">${esc(hName(h,UW.owner))}</h2>${houseInteriorChipHTML(h)}</div>
  <div class="utool">${uRoomTabs()}${uViewToggleHTML()}</div>
  <div class="isowrap" id="iso"></div>
  <p class="ustage-cap">${UW.view==="exploded"?"Cozy 3D view of how this room is decorated — matched to the house outside. Tap any item to inspect it!":"Tap any item in the room to inspect it, or tap Decorate to rearrange."}</p>
@@ -936,7 +1108,7 @@ function uEditRender(){const h=UW.h;UW.view=UW.view||getUView();const is2d=UW.vi
  const roomPills=ROOMS.map((r,i)=>`<button type="button" class="ps-rpill" aria-pressed="${UW.ri===i}" onclick="uRoomTab(${i})">${r.e} ${r.n}</button>`).join('');
  app.innerHTML=`<div class="ps-head">
   <div><h2>✏️ Room Studio</h2><small style="color:var(--mute)">Pick a palette, add items from your shelf, or drag furniture right inside your room!</small></div>
-  <div class="ps-head-acts"><span class="pill coin" id="ucoins">🪙 ${fmt(S.coins||0)}</span><button class="btn ghost" onclick="nav('ushop')">🛍️ Shop</button><button class="btn alt" onclick="nav('uwalk')">🚪 Enter house</button></div>
+  <div class="ps-head-acts">${houseInteriorChipHTML(h)}<span class="pill coin" id="ucoins">🪙 ${fmt(S.coins||0)}</span><button class="btn ghost" onclick="nav('ushop')">🛍️ Shop</button><button class="btn alt" onclick="nav('uwalk')">🚪 Enter house</button></div>
  </div>
  <div class="ps-studio">
   <div class="ps-canvas">

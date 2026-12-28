@@ -190,12 +190,12 @@
   /* ---------- Player-Avatar-Matched Waving Mascots ---------- */
   const HOSTS = [
     { id: 'fox',      av: '🦊', n: 'Fox',      wave: 'shopkeeper-fox.webp',   port: 'char-fox.webp',      hasAcc: true  },
-    { id: 'panda',    av: '🐼', n: 'Panda',    wave: 'mascot-panda.svg',      port: 'char-panda.svg',    hasAcc: false },
-    { id: 'elephant', av: '🐘', n: 'Elephant', wave: 'mascot-elephant.webp',  port: 'char-elephant.webp', hasAcc: false },
-    { id: 'unicorn',  av: '🦄', n: 'Unicorn',  wave: 'mascot-unicorn.webp',   port: 'char-unicorn.webp',  hasAcc: false },
-    { id: 'frog',     av: '🐸', n: 'Frog',     wave: 'mascot-frog.webp',      port: 'char-frog.webp',     hasAcc: false },
-    { id: 'octopus',  av: '🐙', n: 'Octopus',  wave: 'mascot-octopus.webp',   port: 'char-octopus.webp',  hasAcc: false },
-    { id: 'rocket',   av: '🚀', n: 'Rocket',   wave: 'mascot-rocket.svg',     port: 'char-rocket.svg',    hasAcc: false },
+    { id: 'panda',    av: '🐼', n: 'Panda',    wave: 'mascot-giant-panda.webp', port: 'char-giant-panda.webp', hasAcc: false },
+    { id: 'elephant', av: '🐘', n: 'Elephant', wave: 'mascot-elephant.webp',    port: 'char-elephant.webp',    hasAcc: false },
+    { id: 'unicorn',  av: '🦄', n: 'Unicorn',  wave: 'mascot-unicorn.webp',     port: 'char-unicorn.webp',     hasAcc: false },
+    { id: 'frog',     av: '🐸', n: 'Frog',     wave: 'mascot-frog.webp',        port: 'char-frog.webp',        hasAcc: false },
+    { id: 'octopus',  av: '🐙', n: 'Octopus',  wave: 'mascot-octopus.webp',     port: 'char-octopus.webp',     hasAcc: false },
+    { id: 'rocket',   av: '🚀', n: 'Rocket',   wave: 'mascot-rocket.webp',      port: 'char-rocket.webp',      hasAcc: false },
     { id: 'dragon',   av: '🐲', n: 'Dragon',   wave: 'mascot-dragon.webp',    port: 'char-dragon.webp',   hasAcc: false },
     { id: 'bunny',    av: '🐰', n: 'Bunny',    wave: 'shopkeeper-bunny.webp', port: 'char-bunny.webp',    hasAcc: true  },
     { id: 'corgi',    av: '🐶', n: 'Corgi',    wave: 'shopkeeper-corgi.webp', port: 'char-corgi.webp',    hasAcc: true  },
