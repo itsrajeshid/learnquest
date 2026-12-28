@@ -305,6 +305,10 @@ html.rm .pond::before,html.rm .moss-rain,html.rm .lantern-glow,html.rm .spot.pad
 .selc{padding:14px 16px}.selc-grp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.selc-lbl{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:6px;display:block}
 .selc .iconbtn{min-height:36px;padding:4px 12px;font-size:.84rem}
 .selc .btn{min-height:38px;padding:5px 12px;font-size:.85rem}
+.selc-rot-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.selc-rot-row label{font-size:.76rem;font-weight:700;color:var(--mute);min-width:96px;white-space:nowrap}
+.selc-rot-row input[type=range]{flex:1;min-width:90px;accent-color:var(--acc);cursor:pointer}
+.selc-rot-val{font-size:.76rem;font-weight:700;min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
 /* Voice assistant panel */
 .vpanel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:18px 0 8px;box-shadow:0 6px 20px rgba(20,20,19,.06)}
 .vpanel-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -1340,8 +1344,8 @@ function start(mode,topic){let queue;
     if(r<.90)return w[R(0,Math.min(4,w.length-1))];
     return w[R(0,w.length-1)];
   })}
- G={mode,topic,queue,i:0,right:0,stat:{},lvlDelta:{},active:true};S.paused=null;frogInit(queue.length);next()}
-function next(){if(G.i>=G.queue.length)return finish();G.q=makeQ(G.queue[G.i]);G.tries=0;G.hinted=0;game();if(ST.auto)readQ()}
+ G={mode,topic,queue,i:0,right:0,stat:{},lvlDelta:{},usedSigs:[],active:true};S.paused=null;frogInit(queue.length);next()}
+function next(){if(G.i>=G.queue.length)return finish();G.usedSigs=G.usedSigs||[];G.q=makeQ(G.queue[G.i],G.usedSigs);G.tries=0;G.hinted=0;game();if(ST.auto)readQ()}
 function game(){const q=G.q,n=G.queue.length;G._frogAnim=false;G._frogSad=false;
  app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="pause()" aria-label="Pause game">⏸ Pause</button><span class="pill">${T[q.t].e} ${T[q.t].n} · Lv ${S.st[q.t].lvl}</span><button class="btn ghost" onclick="readQ()" aria-label="Read question aloud">🔊</button><span class="pill" aria-label="Question ${G.i+1} of ${n}">${G.i+1}/${n}</span></div>
  ${frogPathHTML()}
@@ -1751,10 +1755,10 @@ function afterRender(){const on=!!P.cur&&!app.querySelector('.nc');$('side').hid
  const h=app.querySelector('h1,h2'),t=h?h.textContent:'';if(t&&t!==lastH){lastH=t;scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}}
 /* ----- pause / resume ----- */
 function savePaused(){if(!G||!G.queue||G.i>=G.queue.length)return;
- S.paused={mode:G.mode,topic:G.topic||null,queue:G.queue,i:G.i,right:G.right||0,stat:G.stat||{},lvlDelta:G.lvlDelta||{},frog:G.frog||0,frogN:G.frogN,frogStreak:G.frogStreak||0,frogCatch:G.frogCatch||0,at:Date.now()};
+ S.paused={mode:G.mode,topic:G.topic||null,queue:G.queue,i:G.i,right:G.right||0,stat:G.stat||{},lvlDelta:G.lvlDelta||{},usedSigs:Array.isArray(G.usedSigs)?G.usedSigs.slice():[],frog:G.frog||0,frogN:G.frogN,frogStreak:G.frogStreak||0,frogCatch:G.frogCatch||0,at:Date.now()};
  G.active=false;save();cloudSync()}
 function resumeGame(){const p=S.paused;if(!p||!Array.isArray(p.queue)||p.i>=p.queue.length){S.paused=null;save();return home()}
- G=Object.assign({},p,{tries:0,hinted:0,active:true});S.paused=null;save();next()}
+ G=Object.assign({},p,{usedSigs:Array.isArray(p.usedSigs)?p.usedSigs.slice():[],tries:0,hinted:0,active:true});S.paused=null;save();next()}
 async function discardPaused(){if(await ask('Start a new game?','Your paused game will be discarded.',[['Start new game'],['Keep it paused','ghost']])!==0)return;S.paused=null;save();cloudSync();start(S.placed?'practice':'place')}
 async function pause(){if($('dlg').open)return;const i=await ask('Game paused ⏸️','Save your spot and come back any time, or keep playing.',[['▶ Keep playing'],['💾 Save and exit','alt'],['🔄 Restart','ghost']]);
  if(i==1){savePaused();toast('Game saved. Resume it from Home.');nav('home')}else if(i==2)start(G.mode,G.topic)}

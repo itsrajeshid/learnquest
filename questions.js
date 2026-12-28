@@ -327,13 +327,15 @@ function sci(l){const a=SC.filter(x=>x[0]==l);const x=a.length?a[R(0,a.length-1)
    - no repeats: every question is fingerprinted and remembered (per child)
    - Math Kangaroo style five-choice problems, split into 3 age groups
    ===================================================================== */
-const QE_BAND=[{min:2,max:3},{min:2,max:4},{min:3,max:4},{min:3,max:5},{min:4,max:5},{min:5,max:5}]; // index = grade (K,1,2,3,4,5)
+const QE_BAND=[{min:1,max:2},{min:1,max:3},{min:2,max:3},{min:2,max:4},{min:3,max:5},{min:4,max:5}]; // index = grade (K,1,2,3,4,5), aligned with fl(g)..MAXL[g]
 const QE_SEEN_MAX=800;
-const qeGrade=()=>S.grade==null?5:S.grade;
-const qeSig=q=>(String(q.q)+'|'+String(q.ans)+'|'+[...q.opts].map(String).sort().join(',')).replace(/<[^>]+>/g,'').toLowerCase().slice(0,400);
+const qeGrade=()=>S.grade==null?5:Math.max(0,Math.min(5,S.grade));
+const qeCleanAns=v=>String(v||'').replace(/^[A-E]\)\s*/i,'').trim();
+const qeSig=q=>(String(q.q)+'|'+qeCleanAns(q.ans)+'|'+[...q.opts].map(qeCleanAns).sort().join(',')).replace(/<[^>]+>/g,'').toLowerCase().slice(0,400);
+const qePromptKey=(t,q)=>((t||q.t||'')+'|'+String(q.q||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()+'|'+qeCleanAns(q.ans)).toLowerCase();
 function qeSeenHas(sig){return (S.seen||[]).indexOf(sig)>=0}
 function qeRemember(sig){S.seen=S.seen||[];S.seen.push(sig);if(S.seen.length>QE_SEEN_MAX)S.seen.splice(0,S.seen.length-QE_SEEN_MAX)}
-function qeBand(t){const b=QE_BAND[qeGrade()];const l=S.st[t]?S.st[t].lvl:1;return Math.max(b.min,Math.min(b.max,l))}
+function qeBand(t){const b=QE_BAND[qeGrade()];const l=S.st[t]?S.st[t].lvl:b.min;return Math.max(b.min,Math.min(b.max,l))}
 /* --- Math Kangaroo --- */
 const KL=g=>g<=1?1:g<=3?2:3;                 // K-G1 -> 1, G2-G3 -> 2, G4-G5 -> 3
 const KLET=['A','B','C','D','E'];
@@ -378,19 +380,50 @@ function makeQDirect(t){
  if(t==='sci')return sci(g===0?1:Math.min(5,Math.max(1,g)));
  return null;
 }
-function makeQ(t){
- if(!S.st[t])S.st[t]={lvl:1,rec:[],run:0};
- let q=null;
- for(let tries=0;tries<60;tries++){
-  let cand=makeQDirect(t);
-  if(!cand){const saved=S.st[t].lvl,b=QE_BAND[qeGrade()];S.st[t].lvl=Math.random()<0.6?qeBand(t):R(b.min,b.max);try{cand=makeQLegacy(t)}finally{S.st[t].lvl=saved}}
-  if(!cand||!cand.opts)continue;
-  const sig=qeSig(cand);
-  if(!qeSeenHas(sig)){q=cand;qeRemember(sig);break}
-  q=cand;
+function genCand(t){
+ const b=QE_BAND[qeGrade()];
+ if(!S.st[t])S.st[t]={lvl:b.min,rec:[],run:0};
+ const direct=makeQDirect(t);
+ if(direct)return direct;
+ const saved=S.st[t].lvl;
+ S.st[t].lvl=Math.max(b.min,Math.min(b.max,Math.random()<0.6?qeBand(t):R(b.min,b.max)));
+ try{return makeQLegacy(t)}finally{S.st[t].lvl=saved}
+}
+function makeQ(t,sessionUsed){
+ const usedArr=Array.isArray(sessionUsed)?sessionUsed:((typeof G!=='undefined'&&G&&Array.isArray(G.usedSigs))?G.usedSigs:null);
+ const usedSet=new Set(usedArr||[]);
+ const pickFrom=(topic)=>{
+  let sessionFresh=null;
+  // Pass 1: unseen both in THIS session AND across recent history
+  for(let tries=0;tries<100;tries++){
+   const cand=genCand(topic);
+   if(!cand||!cand.opts)continue;
+   const pk=qePromptKey(topic,cand);
+   if(usedSet.has(pk))continue;
+   const sig=qeSig(cand);
+   if(!qeSeenHas(sig))return {q:cand,sig,pk,t:topic};
+   if(!sessionFresh)sessionFresh={q:cand,sig,pk,t:topic};
+  }
+  // Pass 2: if history already saw every question in this grade bank, still NEVER repeat within this session!
+  if(sessionFresh)return sessionFresh;
+  return null;
+ };
+ let picked=pickFrom(t);
+ // Pass 3: if a single topic literally exhausted all unique grade-appropriate questions this session, pull an unseen question from another grade-allowed topic
+ if(!picked&&typeof AV==='function'){
+  const alts=shuf(AV().filter(k=>k!==t));
+  for(const alt of alts){picked=pickFrom(alt);if(picked)break}
  }
- if(!q){q=makeQDirect(t)||makeQLegacy(t)}
- if(q)q.t=t;
+ if(!picked){
+  const fallback=genCand(t);
+  picked={q:fallback,sig:fallback?qeSig(fallback):'',pk:fallback?qePromptKey(t,fallback):'',t};
+ }
+ const q=picked.q;
+ if(q){
+  q.t=picked.t;
+  if(picked.sig)qeRemember(picked.sig);
+  if(usedArr&&picked.pk&&!usedSet.has(picked.pk))usedArr.push(picked.pk);
+ }
  save();
  return q}
 
