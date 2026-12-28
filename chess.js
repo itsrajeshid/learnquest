@@ -890,7 +890,6 @@
       if (typeof save === 'function') save();
       if (typeof cloudSync === 'function') cloudSync();
       if (typeof logResult === 'function') logResult('chess', isWin ? 1 : 0, 1);
-      if (typeof checkBadges === 'function') checkBadges();
       if (typeof uSyncCoins === 'function') uSyncCoins();
       if (typeof sfx === 'function') sfx(isWin ? 'win' : 'catch');
       if (typeof rewardPop === 'function') {
@@ -1325,7 +1324,7 @@
           </div>
         </div>
         <div class="ch-tray">
-          <div class="ch-tray-who"><span class="ch-av">${(typeof S !== 'undefined' && S.av) || '🦊'}</span><b>${(typeof S !== 'undefined' && S.name) || 'You'}</b></div>
+          <div class="ch-tray-who"><span class="ch-av">${typeof avImgHTML === 'function' ? avImgHTML((typeof S !== 'undefined' && S.av) || '🦊', 'av-top', 'port') : ((typeof S !== 'undefined' && S.av) || '🦊')}</span><b>${(typeof S !== 'undefined' && S.name) || 'You'}</b></div>
           <div class="ch-caps">${cap.byWhite.map(p => `<span class="ch-cap">${CH_SVG[p]}</span>`).join('')}${cap.diff > 0 ? `<span class="ch-mat">+${cap.diff}</span>` : ''}</div>
         </div>
         <div class="ch-status" role="status">${statusText}</div>
