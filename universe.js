@@ -223,9 +223,25 @@ function houseInteriorChipHTML(h){
  const src=(typeof STREET_CORE!=='undefined'&&STREET_CORE&&STREET_CORE.ASSET_BASE?STREET_CORE.ASSET_BASE:'assets/street/')+rt.styleFile;
  return `<span class="hmatch-chip" title="Room interior matches ${esc(rt.def.n)}"><img src="${src}" alt=""><span><b>${esc(rt.def.e)} ${esc(rt.def.n)}</b><small>Inside your house</small></span></span>`;
 }
-function nbSvgSprite(it,x,y,w,h,flip,cx){
+const FURN_BASE_TILT={sofa:18,bed:20,desk:17,books:18,dresser:20,piano:16,tv:17,tub:18,mirror:17,chest:18,chair:-16};
+function itemNetSkew(p,flipX){
+ const id=p&&p.k,base=(FURN_BASE_TILT[id]||0);
+ const raw=(flipX?-base:base)+(Number(p&&p.tilt)||0);
+ return Math.max(-26,Math.min(26,raw));
+}
+function nbSvgSprite(it,x,y,w,h,flip,cx,opts){
  const href=`assets/items/${it.id}.webp`;
- const tr=flip?` transform="translate(${(cx*2).toFixed(1)},0) scale(-1,1)"`:'';
+ const o=opts||{},flipX=!!flip,flipY=!!o.flipY,ang=Number(o.ang)||0,skew=Number(o.skew)||0;
+ const cy=(o.cy!=null?o.cy:(y+h/2));
+ const parts=[];
+ if(ang||skew||flipX||flipY){
+  parts.push(`translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
+  if(ang)parts.push(`rotate(${ang.toFixed(1)})`);
+  if(skew)parts.push(`skewY(${skew.toFixed(1)})`);
+  if(flipX||flipY)parts.push(`scale(${flipX?-1:1},${flipY?-1:1})`);
+  parts.push(`translate(${(-cx).toFixed(1)},${(-cy).toFixed(1)})`);
+ }
+ const tr=parts.length?` transform="${parts.join(' ')}"`:'';
  return `<image href="${href}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${tr}/>`;
 }
 
@@ -1025,11 +1041,13 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
  for(const{p,g:q}of items){
   const it=IT[p.k],isSel=sel===p.i;
   let art='',ring='';
+  const fx=!!p.f,fy=!!p.fv,ang=Number(p.ang)||0;
+  const skew=itemNetSkew(p,fx);
   if(q.kind==='rug'){
    const x=isoClamp(q.u,.16,.84),z=isoClamp(q.v,.22,.82),pt=rmP(x,0,z);
    const rw=(130+z*56)*(p.z||1);
    if(NB_ITEMS.has(it.id)){
-    art=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(pt[1]+2).toFixed(1)}" rx="${(rw*.48).toFixed(1)}" ry="${(rw*.20).toFixed(1)}" fill="rgba(54,38,24,.13)"/>${nbSvgSprite(it,pt[0]-rw/2,pt[1]-rw/2,rw,rw,p.f,pt[0])}`;
+    art=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(pt[1]+2).toFixed(1)}" rx="${(rw*.48).toFixed(1)}" ry="${(rw*.20).toFixed(1)}" fill="rgba(54,38,24,.13)"/>${nbSvgSprite(it,pt[0]-rw/2,pt[1]-rw/2,rw,rw,fx,pt[0],{flipY:fy,ang,skew:Number(p.tilt)||0,cy:pt[1]})}`;
    } else {
     art=poly([rmP(x-.18,0,z-.16),rmP(x+.18,0,z-.16),rmP(x+.20,0,z+.16),rmP(x-.20,0,z+.16)],'#c46245',WC_INK,1);
    }
@@ -1037,21 +1055,26 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
   } else if(q.kind==='left'||q.kind==='right'){
    const bx=isoClamp((p.x+(it.s||46)/2)/360,.12,.88),by=isoClamp((200-(p.y+(it.s||46)))/200,.24,.82);
    const pt=rmP(bx,by,0),sz=Math.max(44,Math.min(110,(it.s||46)*(p.z||1)*1.08));
-   art=NB_ITEMS.has(it.id)?nbSvgSprite(it,pt[0]-sz/2,pt[1]-sz/2,sz,sz,p.f,pt[0]):`<text x="${pt[0]}" y="${pt[1]}" font-size="${sz*.78}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`;
+   art=NB_ITEMS.has(it.id)?nbSvgSprite(it,pt[0]-sz/2,pt[1]-sz/2,sz,sz,fx,pt[0],{flipY:fy,ang,skew,cy:pt[1]}):`<text x="${pt[0]}" y="${pt[1]}" font-size="${sz*.78}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${pt[0]} ${pt[1]})">${esc(it.e||'')}</text>`;
    if(isSel)ring=`<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${(sz*.54).toFixed(1)}" fill="none" stroke="#f5c962" stroke-width="3" stroke-dasharray="6 4"/>`;
   } else if(q.kind==='stacked'){
    const host=h.placed.find(w=>w.i===p.on);const hg=host?isoGeom(host,h):{u:.5,v:.5};
    const x=isoClamp(hg.u||.5,.10,.90),z=isoClamp(hg.v||.5,.12,.88),pt=rmP(x,0,z);
    const lift=(stackHeightZ(h,p)*150)*(0.78+0.28*z),sz=(it.s||50)*(p.z||1)*(0.74+0.28*z);
-   const cy=pt[1]-lift;
-   art=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(cy+2).toFixed(1)}" rx="${(sz*.28).toFixed(1)}" ry="${(sz*.08).toFixed(1)}" fill="rgba(54,38,24,.20)"/>`+(NB_ITEMS.has(it.id)?nbSvgSprite(it,pt[0]-sz/2,cy-sz*.92,sz,sz,p.f,pt[0]):`<text x="${pt[0]}" y="${cy-sz*.46}" font-size="${sz*.78}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`);
-   if(isSel)ring=`<circle cx="${pt[0].toFixed(1)}" cy="${(cy-sz*.46).toFixed(1)}" r="${(sz*.54).toFixed(1)}" fill="none" stroke="#f5c962" stroke-width="3" stroke-dasharray="6 4"/>`;
+   const cy=pt[1]-lift,pivY=cy-sz*.46;
+   art=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(cy+2).toFixed(1)}" rx="${(sz*.28).toFixed(1)}" ry="${(sz*.08).toFixed(1)}" fill="rgba(54,38,24,.20)"/>`+(NB_ITEMS.has(it.id)?nbSvgSprite(it,pt[0]-sz/2,cy-sz*.92,sz,sz,fx,pt[0],{flipY:fy,ang,skew,cy:pivY}):`<text x="${pt[0]}" y="${pivY}" font-size="${sz*.78}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${pt[0]} ${pivY})">${esc(it.e||'')}</text>`);
+   if(isSel)ring=`<circle cx="${pt[0].toFixed(1)}" cy="${pivY.toFixed(1)}" r="${(sz*.54).toFixed(1)}" fill="none" stroke="#f5c962" stroke-width="3" stroke-dasharray="6 4"/>`;
   } else {
    const x=isoClamp(q.u||.5,.09,.91),z=isoClamp(q.v||.5,.10,.90),pt=rmP(x,0,z);
    const depthSc=0.78+0.34*z;
    const mult=q.kind==='shape'?1.62:1.22;
    const sz=Math.max(48,Math.min(182,(it.s||56)*(p.z||1)*mult*depthSc));
-   art=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(pt[1]+3).toFixed(1)}" rx="${(sz*.34).toFixed(1)}" ry="${(sz*.09).toFixed(1)}" fill="rgba(54,38,24,.22)"/>`+(NB_ITEMS.has(it.id)?nbSvgSprite(it,pt[0]-sz/2,pt[1]-sz*.94,sz,sz,!!(p.f||((p.rot||0)%2===1)),pt[0]):it.a?FIG[it.a]().replace('<svg ',`<svg x="${pt[0]-sz/2}" y="${pt[1]-sz}" width="${sz}" height="${sz}" `):`<text x="${pt[0]}" y="${pt[1]-sz*.46}" font-size="${sz*.8}" text-anchor="middle" dominant-baseline="middle">${esc(it.e||'')}</text>`);
+   const pivY=pt[1]-sz*.47;
+   const inner=NB_ITEMS.has(it.id)
+    ?nbSvgSprite(it,pt[0]-sz/2,pt[1]-sz*.94,sz,sz,fx,pt[0],{flipY:fy,ang,skew,cy:pivY})
+    :(it.a?`<g transform="translate(${pt[0].toFixed(1)},${pivY.toFixed(1)}) rotate(${ang.toFixed(1)}) skewY(${skew.toFixed(1)}) scale(${fx?-1:1},${fy?-1:1}) translate(${(-pt[0]).toFixed(1)},${(-pivY).toFixed(1)})">${FIG[it.a]().replace('<svg ',`<svg x="${pt[0]-sz/2}" y="${pt[1]-sz}" width="${sz}" height="${sz}" `)}</g>`
+    :`<text x="${pt[0]}" y="${pt[1]-sz*.46}" font-size="${sz*.8}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${pt[0]} ${pivY})">${esc(it.e||'')}</text>`);
+   art=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(pt[1]+3).toFixed(1)}" rx="${(sz*.34).toFixed(1)}" ry="${(sz*.09).toFixed(1)}" fill="rgba(54,38,24,.22)"/>`+inner;
    if(isSel)ring=`<ellipse cx="${pt[0].toFixed(1)}" cy="${(pt[1]+2).toFixed(1)}" rx="${(sz*.42).toFixed(1)}" ry="${(sz*.14).toFixed(1)}" fill="none" stroke="#f5c962" stroke-width="3" stroke-dasharray="6 4"/>`;
   }
   s+=`<g class="isoit${isSel?' isosel':''}" data-i="${esc(p.i)}" role="button" tabindex="0" aria-label="${esc(it.n)}, ${it.p} coins" style="cursor:${edit?'grab':'pointer'}">${art}${ring}</g>`;
@@ -1271,26 +1294,51 @@ function uPlaceOn(childId,hostId){const h=HM(),child=h.placed.find(q=>q.i===chil
  child.on=host.i;child.r=host.r;uSyncChildrenRoom(h,child);save();cloudSync();try{sfx('hop')}catch(e){}return true}
 function uUnstack(childId){const h=HM(),child=h.placed.find(q=>q.i===childId);if(!child||!child.on)return false;const host=h.placed.find(q=>q.i===child.on);delete child.on;if(host){child.x=host.x;child.y=Math.max(204,host.y)}save();cloudSync();return true}
 function uSelBar(){const e=$('selbar');if(!e)return;const p=uSel();
- if(!p){e.innerHTML='<p class="ps-sel-empty">👆 Tap any furniture or toy in the room to move, turn, resize, stack, or put away.</p>';return}
- const h=UW.h,it=IT[p.k],z=Math.round((p.z||1)*100),canTurn=SHAPE_IDS.has(p.k),facing=['front','right','back','left'][(p.rot||0)%4];
+ if(!p){e.innerHTML='<p class="ps-sel-empty">👆 Tap any furniture or toy in the room to move, rotate, align with walls, resize, stack, or put away.</p>';return}
+ const h=UW.h,it=IT[p.k],z=Math.round((p.z||1)*100),canTurn=SHAPE_IDS.has(p.k),isWall=it.k==='w';
+ const ang=Math.round(Number(p.ang)||0),tilt=Math.round(Number(p.tilt)||0);
  const host=p.on?h.placed.find(q=>q.i===p.on):null;
  const targets=h.placed.filter(q=>q.r===p.r&&q.i!==p.i&&canHost(q.k)&&!wouldCycle(h,p.i,q.i)).slice(0,5);
  e.innerHTML=`<section class="card ps-sel-card"><div class="row between"><span><b>${esc(it.n)}</b> · <small>in ${ROOMS[p.r].n}${host?' · on '+esc(IT[host.k].n.split(' (')[0]):''}</small></span><button class="btn ghost" style="padding:5px 10px;font-size:.8rem" onclick="uAway()">📦 Put away</button></div>
- <div class="selc-grp"><span class="selc-lbl">Move &amp; align</span><div class="row" style="gap:5px"><button class="iconbtn" onclick="uNudge(-14,0)" aria-label="Left">◀</button><button class="iconbtn" onclick="uNudge(0,-12)" aria-label="Up">▲</button><button class="iconbtn" onclick="uNudge(0,12)" aria-label="Down">▼</button><button class="iconbtn" onclick="uNudge(14,0)" aria-label="Right">▶</button><button class="iconbtn" onclick="uFlip()">⇋ Flip</button>${it.k==='w'?`<button class="iconbtn" onclick="uSwapWall()">🧱 Wall</button>`:''}<button class="iconbtn" onclick="uCenter()">⌖ Center</button>${canTurn?`<button class="iconbtn" onclick="uRotate()">↻ Turn (${facing})</button><button class="iconbtn" onclick="uLineUp()">⊞ Align wall</button>`:''}</div></div>
+ <div class="selc-grp"><span class="selc-lbl">Move &amp; align with walls</span><div class="row" style="gap:5px"><button class="iconbtn" onclick="uNudge(-14,0)" aria-label="Left">◀</button><button class="iconbtn" onclick="uNudge(0,-12)" aria-label="Up">▲</button><button class="iconbtn" onclick="uNudge(0,12)" aria-label="Down">▼</button><button class="iconbtn" onclick="uNudge(14,0)" aria-label="Right">▶</button><button class="iconbtn" onclick="uCenter()">⌖ Center</button>${isWall?`<button class="iconbtn" onclick="uSwapWall()">🧱 Wall</button>`:`<button class="iconbtn" onclick="uAlignWall('left')" title="Align along left wall">← Left wall</button><button class="iconbtn" onclick="uAlignWall('back')" title="Straighten flat against back wall">↑ Back wall</button><button class="iconbtn" onclick="uAlignWall('right')" title="Align along right wall">→ Right wall</button>`}</div></div>
+ <div class="selc-grp"><span class="selc-lbl">Rotate horizontally &amp; vertically</span>
+  <div class="row" style="gap:5px"><button class="iconbtn" onclick="uFlip()" aria-pressed="${!!p.f}">⇋ Flip H</button><button class="iconbtn" onclick="uFlipV()" aria-pressed="${!!p.fv}">⇅ Flip V</button>${canTurn?`<button class="iconbtn" onclick="uRotate()">↻ Face</button>`:''}<button class="iconbtn" onclick="uResetAngle()">↺ Straighten</button></div>
+  <div class="selc-rot-row"><label for="uAngRng">Horizontal turn</label><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepAng(-15)" aria-label="Rotate left">↶</button><input id="uAngRng" type="range" min="-180" max="180" step="1" value="${ang}" oninput="uSetAng(this.value,1)" onchange="uSetAng(this.value,0)"><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepAng(15)" aria-label="Rotate right">↷</button><span class="selc-rot-val" id="uAngVal">${ang}°</span></div>
+  <div class="selc-rot-row"><label for="uTiltRng">Vertical wall tilt</label><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepTilt(-5)" aria-label="Tilt down left">◰</button><input id="uTiltRng" type="range" min="-36" max="36" step="1" value="${tilt}" oninput="uSetTilt(this.value,1)" onchange="uSetTilt(this.value,0)"><button type="button" class="iconbtn" style="padding:2px 8px;min-height:28px" onclick="uStepTilt(5)" aria-label="Tilt up right">◱</button><span class="selc-rot-val" id="uTiltVal">${tilt}°</span></div>
+ </div>
  <div class="selc-grp"><span class="selc-lbl">Size (${z}%) &amp; place on</span><div class="row" style="gap:5px"><button class="iconbtn" onclick="uSize(-1)">−</button><button class="iconbtn" onclick="uNorm()">100%</button><button class="iconbtn" onclick="uSize(1)">+</button>${host?`<button class="iconbtn" onclick="uUnstackSel()">⬇️ Floor</button>`:''}${targets.map(t=>`<button class="iconbtn" onclick="uStackSel('${esc(t.i)}')">⬆️ On ${esc(IT[t.k].n.split(' (')[0])}</button>`).join('')}</div></div>
  <div class="selc-grp"><span class="selc-lbl">Move to room</span><div class="row" style="gap:5px">${ROOMS.map((r,i)=>`<button class="ps-filt${i===p.r?' on':''}" onclick="uMoveTo(${i})">${r.e} ${r.n}</button>`).join('')}</div></div></section>`}
 function uNudge(dx,dy){if(!UW||UW.mode!=='edit')return;const p=uSel();if(!p)return;if(p.on)delete p.on;const s=IT[p.k].s*(p.z||1);p.x=Math.max(-20,Math.min(340,p.x+dx));p.y=Math.max(10,Math.min(290-s*.4,p.y+dy));save();cloudSync();uStageRefresh();uSelBar()}
-function uFlip(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.f=p.f?0:1;save();cloudSync();uStageRefresh()}
+function uFlip(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.f=p.f?0:1;save();cloudSync();uStageRefresh();uSelBar()}
+function uFlipV(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.fv=p.fv?0:1;save();cloudSync();uStageRefresh();uSelBar()}
+function uSetAng(v,live){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.ang=Math.max(-180,Math.min(180,Math.round(Number(v)||0)));const el=$('uAngVal');if(el)el.textContent=p.ang+'°';uStageRefresh();if(!live){save();cloudSync()}}
+function uStepAng(d){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;let a=Math.round((Number(p.ang)||0)+d);if(a>180)a-=360;if(a<-180)a+=360;p.ang=a;save();cloudSync();uStageRefresh();uSelBar()}
+function uSetTilt(v,live){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.tilt=Math.max(-36,Math.min(36,Math.round(Number(v)||0)));const el=$('uTiltVal');if(el)el.textContent=p.tilt+'°';uStageRefresh();if(!live){save();cloudSync()}}
+function uStepTilt(d){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.tilt=Math.max(-36,Math.min(36,Math.round((Number(p.tilt)||0)+d)));save();cloudSync();uStageRefresh();uSelBar()}
+function uResetAngle(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.ang=0;p.tilt=0;p.fv=0;save();cloudSync();uStageRefresh();uSelBar();toast('Straightened with the back wall!')}
+function uAlignWall(wall){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;if(p.on)delete p.on;const s=IT[p.k].s*(p.z||1);
+ const base=FURN_BASE_TILT[p.k]||0;
+ const facesLeftNatural=base<0;
+ if(wall==='left'){
+  // Face RIGHT into the room with natural un-sheared isometric perspective along the left wall
+  p.f=facesLeftNatural?1:0;p.fv=0;p.ang=0;p.tilt=base?Math.round(p.f?base:-base):-18;
+  p.x=Math.round(0.14*360-s/2);p.y=Math.round(200+0.44*100-s);
+  toast('Aligned with the left wall!');
+ } else if(wall==='right'){
+  // Face LEFT into the room with natural un-sheared isometric perspective along the right wall
+  p.f=facesLeftNatural?0:1;p.fv=0;p.ang=0;p.tilt=base?Math.round(p.f?base:-base):18;
+  p.x=Math.round(0.86*360-s/2);p.y=Math.round(200+0.44*100-s);
+  toast('Aligned with the right wall!');
+ } else {
+  p.ang=0;p.tilt=0;p.fv=0;p.y=Math.round(200+0.14*100-s);
+  toast('Aligned flat against the back wall!');
+ }
+ save();cloudSync();uStageRefresh();uSelBar()}
 function uSwapWall(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.side=((p.side||0)+1)%2;save();cloudSync();uStageRefresh();uSelBar()}
 function uCenter(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;if(p.on)delete p.on;const s=IT[p.k].s*(p.z||1);p.x=Math.round(180-s/2);if(IT[p.k].k!=='w')p.y=Math.round(250-s);save();cloudSync();uStageRefresh();uSelBar()}
-function uFace(rot){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.rot=((rot%4)+4)%4;isoSnap(p);save();cloudSync();uStageRefresh();uSelBar()}
+function uFace(rot){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;p.rot=((rot%4)+4)%4;p.f=(p.rot===1||p.rot===2)?1:0;isoSnap(p);save();cloudSync();uStageRefresh();uSelBar()}
 function uRotate(){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;uFace((p.rot||0)+1)}
-function uLineUp(which){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;if(p.on)delete p.on;const s=IT[p.k].s*(p.z||1);const gg=fp(p);
- const cur=isoGeom(p,UW.h);if(which==='left'){p.rot=1;const g2=fp(p);p.x=Math.round((g2.eu/2+.02)*360-s/2);p.y=Math.round(200+(cur.v||.45)*100-s)}
- else if(which==='right'){p.rot=0;const g2=fp(p);p.y=Math.round(200+(g2.ev/2+.02)*100-s);p.x=Math.round((cur.u||.5)*360-s/2)}
- else if((cur.u-gg.eu/2)<(cur.v-gg.ev/2)){p.rot=1;const g2=fp(p);p.x=Math.round((g2.eu/2+.02)*360-s/2);p.y=Math.round(200+cur.v*100-s)}
- else{p.rot=0;const g2=fp(p);p.y=Math.round(200+(g2.ev/2+.02)*100-s);p.x=Math.round(cur.u*360-s/2)}
- isoSnap(p);save();cloudSync();uStageRefresh();uSelBar();toast('Lined up cleanly with the wall')}
+function uLineUp(which){const p=uSel();if(!p||!UW||UW.mode!=='edit')return;uAlignWall(which==='left'?'left':which==='right'?'right':'back')}
 function uStackSel(hostId){const p=uSel();if(!p)return;if(uPlaceOn(p.i,hostId)){uStageRefresh();uSelBar();toast('Placed on top!')}}
 function uUnstackSel(){const p=uSel();if(!p)return;if(uUnstack(p.i)){uStageRefresh();uSelBar();toast('Moved back to the floor')}}
 const ZS=[.7,.85,1,1.2,1.45];
