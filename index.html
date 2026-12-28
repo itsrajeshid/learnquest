@@ -296,6 +296,13 @@ html.rm .pond::before,html.rm .moss-rain,html.rm .lantern-glow,html.rm .spot.pad
 .it{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;line-height:1;transform-origin:50% 100%}
 .it .em{display:block;text-align:center;font-size:calc(var(--s)*.82);line-height:1;filter:drop-shadow(0 3px 3px rgba(20,20,19,.22))}
 .it .svg{display:block;width:100%;height:100%}.it svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px rgba(20,20,19,.22))}
+.nb-it{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.it .nb-it{filter:drop-shadow(0 3px 3px rgba(20,20,19,.24))}
+.sp .nb-it,.ti .nb-it,.ia .nb-it,.ps-shelf-ic .nb-it{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.hmatch-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px rgba(30,22,14,.08);font-size:.8rem;line-height:1.15}
+.hmatch-chip img{width:34px;height:34px;object-fit:contain;border-radius:8px;background:var(--soft);flex:none}
+.hmatch-chip b{display:block;font-size:.82rem}
+.hmatch-chip small{color:var(--mute);font-size:.7rem}
 .it.sel{outline:3px dashed var(--acc);outline-offset:3px;border-radius:10px}.it:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .edit .it{touch-action:none;cursor:grab}
 .ustage .me{position:absolute;top:214px;width:48px;height:60px;z-index:272;font-size:44px;line-height:1;text-align:center;pointer-events:none}
@@ -736,13 +743,13 @@ html[data-theme="dark"] .bk-tx-amt.neg{color:#f0a386}
 const T={kang:{n:'Math Kangaroo',e:'🦘'},add:{n:'Adding',e:'➕'},sub:{n:'Subtracting',e:'➖'},mul:{n:'Times Tables',e:'✖️'},frac:{n:'Fractions',e:'🍕'},pat:{n:'Patterns',e:'🔷'},word:{n:'Spelling',e:'🔤'},vow:{n:'Vowel Sounds',e:'🅰️'},dig:{n:'Digraphs',e:'🗣️'},sci:{n:'Science',e:'🔬'},geo:{n:'World & Maps',e:'🗺️'},nat:{n:'Nature & Space',e:'🌍'},scioly:{n:'Science Olympiad',e:'🏅'},moems:{n:'MOEMS Math',e:'🏆'},nlmc:{n:'Noetic Math',e:'🔢'},invent:{n:'Invention Convention',e:'💡'},explora:{n:'ExploraVision',e:'🚀'},rsm:{n:'Brain Puzzles',e:'🧠'},meas:{n:'Weights & Lengths',e:'⚖️'},gram:{n:'Grammar',e:'✏️'}};
 const AV_MAP={
  '🦊':{n:'Fox',      wave:'shopkeeper-fox.webp',   port:'char-fox.webp'},
- '🐼':{n:'Panda',    wave:'mascot-panda.svg',      port:'char-panda.svg'},
- '🦄':{n:'Unicorn',  wave:'mascot-unicorn.webp',   port:'char-unicorn.webp'},
- '🐙':{n:'Octopus',  wave:'mascot-octopus.webp',   port:'char-octopus.webp'},
- '🐸':{n:'Frog',     wave:'mascot-frog.webp',      port:'char-frog.webp'},
- '🐘':{n:'Elephant', wave:'mascot-elephant.webp',  port:'char-elephant.webp'},
- '🐲':{n:'Dragon',   wave:'mascot-dragon.webp',    port:'char-dragon.webp'},
- '🚀':{n:'Rocket',   wave:'mascot-rocket.svg',     port:'char-rocket.svg'},
+ '🐼':{n:'Panda',    wave:'mascot-giant-panda.webp', port:'char-giant-panda.webp'},
+ '🦄':{n:'Unicorn',  wave:'mascot-unicorn.webp',     port:'char-unicorn.webp'},
+ '🐙':{n:'Octopus',  wave:'mascot-octopus.webp',     port:'char-octopus.webp'},
+ '🐸':{n:'Frog',     wave:'mascot-frog.webp',        port:'char-frog.webp'},
+ '🐘':{n:'Elephant', wave:'mascot-elephant.webp',    port:'char-elephant.webp'},
+ '🐲':{n:'Dragon',   wave:'mascot-dragon.webp',      port:'char-dragon.webp'},
+ '🚀':{n:'Rocket',   wave:'mascot-rocket.webp',      port:'char-rocket.webp'},
  '🐰':{n:'Bunny',    wave:'shopkeeper-bunny.webp', port:'char-bunny.webp'},
  '🐶':{n:'Corgi',    wave:'shopkeeper-corgi.webp', port:'char-corgi.webp'},
  '🐱':{n:'Cat',      wave:'shopkeeper-tabby.webp', port:'char-tabby.webp'},
