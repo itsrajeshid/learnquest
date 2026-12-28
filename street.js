@@ -990,7 +990,7 @@
       <div class="cms-modal cms-cust card">
         <button type="button" class="cms-modal-x" onclick="stCloseModal()" aria-label="Close">✕</button>
         <h3 style="margin:0 0 4px">🎨 Customize My House</h3>
-        <p style="margin:0 0 12px"><small>Pick your residential house style! Inside rooms match the theme outside. Your waving doorstep mascot automatically matches your profile buddy (${_esc(myHost.av)} ${_esc(myHost.n)}).</small></p>
+        <p style="margin:0 0 12px"><small>Pick your residential house style! Inside rooms match the theme outside. Your waving doorstep mascot automatically matches your profile buddy (${_esc(myHost.n)}).</small></p>
 
         <label for="cmsNameInp">House nickname (optional)</label>
         <input id="cmsNameInp" maxlength="22" value="${_esc(h.name || '')}" placeholder="${_esc((S && S.name) || 'My')}’s house" onchange="if(typeof uName==='function')uName(this.value)">
@@ -1006,7 +1006,7 @@
         <div class="cms-host-note">
           <img src="${ASSET_BASE}${myHost.port}" alt="${_esc(myHost.n)}">
           <div>
-            <b>Doorstep Mascot: ${_esc(myHost.av)} ${_esc(myHost.n)}</b><br>
+            <b>Doorstep Mascot: ${_esc(myHost.n)}</b><br>
             <small>Matches your selected profile picture! <a href="#" onclick="stCloseModal();nav('me');return false">Change buddy in Profile</a></small>
           </div>
         </div>

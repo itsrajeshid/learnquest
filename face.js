@@ -377,7 +377,7 @@
       <p class="fl-status" id="flStatus" role="status">${FL.msg || 'Center your face in the oval, then tap Scan My Face.'}</p>
       ${FL.err ? `<p class="err" role="alert">${FL.err}</p>` : ''}
       <button type="button" class="btn full" id="flScanBtn" onclick="faceScan()" ${FL.busy || FL.step === 'nocam' ? 'disabled' : ''}>📸 Scan My Face</button>
-      <p class="fl-enrolled"><small>Saved on this device: ${entries.map(e => `${e.av || '🙂'} ${String(e.name || '').replace(/[<>&"'`]/g, '')}`).join(' · ')}</small></p>
+      <p class="fl-enrolled"><small>Saved on this device: ${entries.map(e => `${typeof avImgHTML === 'function' ? avImgHTML(e.av || '🦊', 'av-chip', 'port') : (e.av || '🦊')} ${String(e.name || '').replace(/[<>&"'`]/g, '')}`).join(' · ')}</small></p>
       <p class="fl-privacy"><small>🔒 Your face stays on this device — photos are never uploaded.</small></p>
     </div>`;
   }

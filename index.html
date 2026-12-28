@@ -127,10 +127,6 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);co
 .reward-pop .inner{background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:28px;text-align:center;animation:popin .5s;box-shadow:0 12px 40px rgba(0,0,0,.2)}
 @keyframes popin{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .coin{display:inline-flex;align-items:center;gap:4px;font-weight:700}
-.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:12px 0}
-.badge{text-align:center;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:.85rem}
-.badge.on{background:#dbe8cf;border-color:var(--green)}
-.badge .ic{font-size:1.8rem;display:block}
 .daily-card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line);margin:8px 0;background:var(--card)}
 .daily-card.done{opacity:.65}
 
@@ -193,12 +189,11 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);co
 .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:60}.skip:focus{left:8px}
 /* home */
 .pcard{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}.pav-big{font-size:3.4rem;line-height:1;background:var(--soft);border-radius:50%;width:84px;height:84px;display:grid;place-items:center}
-.pinfo .sub{color:var(--mute);margin:2px 0 8px}.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.pinfo .sub{color:var(--mute);margin:2px 0 8px}.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .stat{background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center}.stat b{display:block;font-size:1.05rem}.stat small{font-size:.75rem}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin:14px 0}.tagrow{display:flex;gap:8px;flex-wrap:wrap}
-.bdg{display:inline-flex;gap:6px;align-items:center;background:#dbe8cf;color:#1f3a14;border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:600}
 .resume{border:2px solid var(--acc)}.mini-q{font-size:.88rem;margin-top:6px}.mini-q.done{opacity:.7}
-@media(max-width:600px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
 /* leaderboard */
 .lbr{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.lbr:last-child{border-bottom:0}.lbr.me{background:var(--soft);border-radius:12px;font-weight:700;box-shadow:inset 4px 0 0 var(--acc)}
 .lbr .rk{width:44px;font-weight:700;text-align:center}.lbr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -268,31 +263,11 @@ html.rm .pond::before,html.rm .moss-rain,html.rm .lantern-glow,html.rm .spot.pad
 .vseg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .vseg button{font:inherit;font-size:.86rem;font-weight:600;border:0;background:transparent;color:var(--mute);border-radius:999px;padding:6px 13px;min-height:34px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
 .vseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(20,20,19,.1)}
-/* Isometric diorama */
-.isowrap{width:100%;max-width:740px;margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#dce5eb;box-shadow:0 12px 32px rgba(20,20,19,.08)}
+/* Unified 3-wall watercolor 3D room */
+.isowrap{width:100%;max-width:740px;margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid rgba(94,70,51,.22);background:#efe6d5;box-shadow:0 12px 32px rgba(78,56,36,.12)}
 .isowrap svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
 .isoit{transition:opacity .12s}.isosel{filter:drop-shadow(0 0 6px rgba(217,119,87,.85))}
 .ustage-cap{text-align:center;margin:8px 0 0;font-size:.85rem;color:var(--mute)}
-/* 2D studio room */
-.uview{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);background:#e7eff3;width:100%;box-shadow:0 12px 32px rgba(20,20,19,.08)}
-.ustage{position:absolute;left:0;top:0;transform-origin:0 0;width:1440px;height:300px}.ustage.single{width:360px}
-.room{position:absolute;top:0;width:360px;height:300px;overflow:hidden}
-.room .rcrown{position:absolute;left:0;right:0;top:0;height:8px;background:rgba(255,253,248,.92);border-bottom:1px solid rgba(20,20,19,.08);z-index:1}
-.room .floor{position:absolute;left:0;right:0;top:200px;bottom:0;box-shadow:inset 0 8px 14px rgba(20,20,19,.12)}
-.room .base{position:absolute;left:0;right:0;top:188px;height:12px;background:#faf8f3;border-top:1px solid rgba(20,20,19,.1);box-shadow:0 2px 4px rgba(20,20,19,.08)}
-.room .rwin{position:absolute;top:40px;width:96px;height:112px;background:linear-gradient(180deg,#8ac8f0 0%,#d8effc 72%,#f7efe0 100%);border:6px solid #faf8f3;border-radius:3px;box-shadow:0 4px 12px rgba(20,20,19,.14),inset 0 0 0 1px rgba(20,20,19,.08);overflow:hidden;pointer-events:none;z-index:2}
-.room .rwin::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#faf8f3}
-.room .rwin::after{content:"";position:absolute;left:0;right:0;top:52%;height:4px;margin-top:-2px;background:#faf8f3}
-.room .rwin .rwin-cloud{position:absolute;left:10px;top:18px;width:34px;height:12px;border-radius:999px;background:rgba(255,255,255,.88)}
-.room .rwin .rwin-cloud2{position:absolute;right:8px;top:38px;width:28px;height:10px;border-radius:999px;background:rgba(255,255,255,.78)}
-.room .rwin-sill{position:absolute;top:150px;width:108px;height:8px;background:#e6d8c3;border-radius:2px;box-shadow:0 3px 5px rgba(20,20,19,.16);pointer-events:none;z-index:3}
-.room .rsunbeam{position:absolute;top:152px;width:130px;height:148px;background:linear-gradient(180deg,rgba(255,246,204,.42),rgba(255,246,204,0));clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);pointer-events:none;z-index:2}
-.room .dwy{position:absolute;left:0;top:66px;width:18px;height:124px;background:linear-gradient(90deg,rgba(20,20,19,.24),transparent);border-radius:0 36px 0 0;border-right:2px solid rgba(255,253,248,.6);pointer-events:none}
-.room .exitd{position:absolute;left:8px;top:106px;width:42px;height:84px;border-radius:4px 4px 0 0;border:4px solid #faf8f3;border-bottom:0;box-shadow:0 2px 6px rgba(20,20,19,.15);pointer-events:none;z-index:2}
-.room .exitd::after{content:"";position:absolute;right:5px;top:44px;width:5px;height:5px;border-radius:50%;background:#e8c36a}
-.room .rname{position:absolute;right:10px;top:12px;font-size:11px;font-weight:700;background:rgba(255,253,248,.92);color:#141413;border:1px solid rgba(20,20,19,.08);border-radius:999px;padding:2px 10px;z-index:900;box-shadow:0 2px 6px rgba(20,20,19,.08)}
-.sunb{position:absolute;right:28px;top:22px;width:48px;height:48px;border-radius:50%;background:radial-gradient(#fff6bf,#f2cc62)}
-.cld{position:absolute;font-style:normal;width:54px;height:20px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(20,20,19,.06)}.c1{left:36px;top:34px}.c2{left:188px;top:58px;transform:scale(.85)}
 .it{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;line-height:1;transform-origin:50% 100%}
 .it .em{display:block;text-align:center;font-size:calc(var(--s)*.82);line-height:1;filter:drop-shadow(0 3px 3px rgba(20,20,19,.22))}
 .it .svg{display:block;width:100%;height:100%}.it svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px rgba(20,20,19,.22))}
@@ -315,6 +290,7 @@ html.rm .pond::before,html.rm .moss-rain,html.rm .lantern-glow,html.rm .spot.pad
 .invgrid,.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;margin-top:10px}
 .invit{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.invit em{font-style:normal;font-size:.74rem;color:var(--mute)}
 .shopit{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.shopit.got{background:var(--soft)}
+.shopit .btn{white-space:normal;line-height:1.2;padding:7px 10px;height:auto;min-height:38px;font-size:.82rem}
 .sp{width:84px;height:84px;display:grid;place-items:center}.sp .svg{width:78px;height:78px}.sp .em{font-size:58px}
 .swgrid{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.swatch{width:60px;height:60px;border-radius:12px;border:2px solid var(--line);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:2px;transition:transform .1s}.swatch:hover{transform:scale(1.05)}.swatch.on{border:3px solid var(--ink);box-shadow:0 0 0 2px var(--acc)}.swatch.ro{cursor:default}
 .swatch small{background:rgba(255,255,255,.94);color:#141413;border-radius:6px;padding:0 5px;font-size:.68rem;font-weight:700}
@@ -893,21 +869,6 @@ function seenQ(t,sig){const r=S.recentQs[t]||[];return r.includes(sig)}
 function rememberQ(t,sig){const r=S.recentQs[t]=S.recentQs[t]||[];r.push(sig);if(r.length>12)r.shift()}
 
 /* ---------- gamification ---------- */
-const BADGES=[
-{k:'first10',t:'First Steps',d:'Answer 10 questions',ic:'🌱',check:s=>(s.hist||[]).reduce((a,h)=>a+(h.n||0),0)>=10},
-{k:'streak3',t:'On Fire',d:'3-day streak',ic:'🔥',check:s=>(s.streak||0)>=3},
-{k:'streak7',t:'Week Warrior',d:'7-day streak',ic:'🏆',check:s=>(s.streak||0)>=7},
-{k:'coins50',t:'Coin Collector',d:'Earn 50 coins',ic:'🪙',check:s=>(s.coins||0)>=50},
-{k:'coins200',t:'Treasure Hunter',d:'Earn 200 coins',ic:'💎',check:s=>(s.coins||0)>=200},
-{k:'lvl3',t:'Skill Climber',d:'Reach level 3 in any skill',ic:'⬆️',check:s=>Object.values(s.st||{}).some(x=>x.lvl>=3)},
-{k:'lvl5',t:'Master Mind',d:'Reach level 5 in any skill',ic:'🧠',check:s=>Object.values(s.st||{}).some(x=>x.lvl>=5)},
-{k:'perfect',t:'Perfect Mission',d:'Get all questions right once',ic:'⭐',check:s=>(s.hist||[]).some(h=>h.r===h.n&&h.n>=5)},
-{k:'sci3',t:'Lab Explorer',d:'Finish 3 Science Lab lessons',ic:'🔬',check:s=>labDoneCount(s)>=3},
-{k:'sciAll',t:'Science Star',d:'Finish all Science Lab lessons',ic:'🌟',check:s=>labDoneCount(s)>=LABS.length},
-{k:'xp500',t:'Quest Hero',d:'Reach 500 XP',ic:'🦸',check:s=>(s.xp||0)>=500}
-];
-function grantBadge(k){if(S.badges[k])return false;const b=BADGES.find(x=>x.k===k);if(!b)return false;S.badges[k]=Date.now();S.coins=(S.coins||0)+15;if(typeof bankLog==='function')bankLog(15,'quest','Badge: '+b.t);S.xp=(S.xp||0)+25;return b}
-function checkBadges(){const got=[];for(const b of BADGES){if(!S.badges[b.k]&&b.check(S)){const g=grantBadge(b.k);if(g)got.push(g)}}return got}
 function dailyKey(){return ymd(0)}
 function getDaily(){
   const d=dailyKey();
@@ -933,7 +894,7 @@ function bumpDaily(kind,topic,stars){
 function claimDaily(id){
   const d=getDaily();const q=d.quests.find(x=>x.id===id);
   if(!q||q.have<q.need||q.claimed)return;
-  q.claimed=true;S.coins=(S.coins||0)+q.reward;if(typeof bankLog==='function'&&q.reward>0)bankLog(q.reward,'quest',q.t||'Daily quest reward');S.xp=(S.xp||0)+10;save();cloudSync();toast('+'+q.reward+' coins! 🪙');checkBadges();
+  q.claimed=true;S.coins=(S.coins||0)+q.reward;if(typeof bankLog==='function'&&q.reward>0)bankLog(q.reward,'quest',q.t||'Daily quest reward');S.xp=(S.xp||0)+10;save();cloudSync();toast('+'+q.reward+' coins! 🪙');
 }
 function rewardPop(title,body){
   const el=document.createElement('div');el.className='reward-pop';el.innerHTML=`<div class="inner"><div class="big">${title}</div><p>${body}</p></div>`;
@@ -1058,25 +1019,6 @@ const LABS=[
 
 
 
-function rewards(){
-  const d=getDaily();
-  const badgesHtml=BADGES.map(b=>{
-    const on=!!S.badges[b.k];
-    return `<div class="badge ${on?'on':''}"><span class="ic">${b.ic}</span><b>${b.t}</b><br><small>${on?'Unlocked!':b.d}</small></div>`;
-  }).join('');
-  app.innerHTML=`<h2>🏅 Badges & Quests</h2>
-  <div class="card"><div class="row between"><b>Your coins</b><span class="pill coin">🪙 ${S.coins||0}</span></div>
-  <p><small>Earn coins by finishing missions, daily quests, Grand Chess, and Science Lab. Level: ${Math.floor((S.xp||0)/100)+1} · XP ${S.xp||0}</small></p></div>
-  <div class="card"><h3>Daily quests</h3>
-  ${d.quests.map(q=>`<div class="daily-card ${q.have>=q.need?'done':''}">
-    <span>${q.have>=q.need?'✅':'🎯'}</span>
-    <div style="flex:1"><b>${q.t}</b><br><small>${Math.min(q.have,q.need)}/${q.need} · Reward 🪙 ${q.reward}</small></div>
-    ${q.have>=q.need&&!q.claimed?`<button class="btn alt" onclick="claimDaily('${q.id}');nav('rewards')">Claim</button>`:q.claimed?'<span class="pill">Claimed</span>':''}
-  </div>`).join('')}</div>
-  <div class="card"><h3>Badges</h3><div class="badge-grid">${badgesHtml}</div></div>
-  <p class="row center"><button class="btn ghost" onclick="nav('fun')">← Fun Zone</button><button class="btn" onclick="nav('home')">Home</button></p>`;
-}
-
 function scienceLab(){
   const done=S.sciLab||{};
   app.innerHTML=`<h2>🔬 Science Lab</h2>
@@ -1118,12 +1060,11 @@ function labDone(){
   S.sciLab[L.id]={done:1,right:G.right,total:L.qs.length,best:best,at:Date.now(),topic:L.topic||''};
   if(first){S.coins=(S.coins||0)+20;if(typeof bankLog==='function')bankLog(20,'lab',L.title+' completed');S.xp+=30;rewardPop('🔬 Lab complete!','+20 coins · +30 XP')}
   else{S.coins=(S.coins||0)+5;if(typeof bankLog==='function')bankLog(5,'lab',L.title+' review');S.xp+=8}
-  const got=checkBadges();save();cloudSync();
+  save();cloudSync();
   const stars=G.right>=L.qs.length?3:G.right>=2?2:1;
   app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <h2>Lab finished!</h2><p>You got ${G.right} of ${L.qs.length} challenge questions right.</p>
   ${first?'<p class="pill">🪙 +20 coins for first completion</p>':'<p class="pill">🪙 +5 coins for practice</p>'}
-  ${got.length?`<p>New badge: ${got.map(b=>b.ic+' '+b.t).join(', ')}</p>`:''}
   <div class="row center"><button class="btn" onclick="scienceLab()">More labs</button>
   <button class="btn teal" onclick="nav('fun')">Fun Zone</button>
   <button class="btn ghost" onclick="nav('home')">Home</button></div></div>`;
@@ -1345,12 +1286,11 @@ function mathDone(){
   else{S.coins=(S.coins||0)+5;S.xp+=8}
   // gentle skill boost on strong finish
   if(L.skill&&S.st[L.skill]&&G.right>=L.qs.length){const s=S.st[L.skill];s.rec.push(1);if(s.rec.length>8)s.rec.shift()}
-  const got=checkBadges();save();cloudSync();
+  save();cloudSync();
   const stars=G.right>=L.qs.length?3:G.right>=2?2:1;
   app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <h2>Module finished!</h2><p>You got ${G.right} of ${L.qs.length} challenge questions right.</p>
   ${first?'<p class="pill">🪙 +20 coins for first completion</p>':'<p class="pill">🪙 +5 coins for practice</p>'}
-  ${got.length?`<p>New badge: ${got.map(b=>b.ic+' '+b.t).join(', ')}</p>`:''}
   <div class="row center"><button class="btn" onclick="mathLab()">More modules</button>
   ${L.skill?`<button class="btn teal" onclick="start('practice','${L.skill}')">Practice ${T[L.skill]?T[L.skill].n:L.skill}</button>`:''}
   <button class="btn ghost" onclick="nav('learn')">Learn</button></div></div>`;
@@ -1412,7 +1352,7 @@ function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
   bump();let delta=0;let frogEv='';
   if(G.tries==0){delta=record(q.t,1);G.right++;S.xp+=10;frogEv=frogOnCorrect()}
   else S.xp+=3;
-  if(delta>0){S.coins=(S.coins||0)+12;if(typeof bankLog==='function')bankLog(12,'level',(T[q.t]&&T[q.t].n?T[q.t].n+' ':'')+'Level-up bonus');S.xp+=15;checkBadges();rewardPop('⬆️ Level up!','Harder questions ahead · +12 coins')}
+  if(delta>0){S.coins=(S.coins||0)+12;if(typeof bankLog==='function')bankLog(12,'level',(T[q.t]&&T[q.t].n?T[q.t].n+' ':'')+'Level-up bonus');S.xp+=15;rewardPop('⬆️ Level up!','Harder questions ahead · +12 coins')}
   // Only jump forward when answered correctly
   G._frogSad=false;
   const pond=app.querySelector('.pond');
@@ -1447,7 +1387,7 @@ function finish(){G.active=false;S.paused=null;const n=G.queue.length,pct=G.righ
  // also credit topic practice
  if(G.topic)for(let i=0;i<n;i++)bumpDaily('ans',G.topic);
  else for(let i=0;i<G.right;i++)bumpDaily('ans');
- const got=checkBadges();save();cloudSync();logResult(G.mode,G.right,n);
+ save();cloudSync();logResult(G.mode,G.right,n);
  const ks=AV(),strong=ks.filter(k=>status(k)=='strong'),weak=ks.filter(k=>status(k)=='weak');
  app.innerHTML=`<div class="card center"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${G.mode=='place'?'Your Skill Map is ready!':'Mission complete!'}</h2>
  <p>${G.right} of ${n} right on the first try</p>
@@ -1455,7 +1395,7 @@ function finish(){G.active=false;S.paused=null;const n=G.queue.length,pct=G.righ
  <p><small>Adaptive practice aims for about 70–85% success — the best zone for learning.</small></p>
  <p class="coin">🪙 +${coinsEarned} coins · Total ${S.coins}</p>
  ${wasLocked?`<div class="uunlock-banner"><span>🔓 My Universe is now unlocked for this login!</span><button class="btn alt" onclick="nav('universe')">🏡 Open My Universe</button></div>`:''}
- ${got.length?`<p>🏅 New badge: ${got.map(b=>b.ic+' '+b.t).join(', ')}</p>`:''}</div>
+</div>
  ${strong.length?`<div class="card"><h3>💪 Your superpowers</h3><p>${strong.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:''}
  ${weak.length?`<div class="card"><h3>🌱 Let's grow these next</h3><p>${weak.map(k=>T[k].e+' '+T[k].n).join(', ')}</p></div>`:'<div class="card"><h3>🌟 Wow, no weak spots right now!</h3></div>'}
  <div class="row center"><button class="btn" onclick="start('practice')">Play again</button><button class="btn alt" onclick="nav('learn')">My skills</button><button class="btn teal" onclick="nav('bank')">🏦 My Bank</button><button class="btn ghost" onclick="nav('home')">Home</button></div>`}
@@ -1603,7 +1543,7 @@ function scPage(i){window.speechSynthesis&&speechSynthesis.cancel();const x=SCN[
  <div class="card"><h3>🤔 Let's wonder!</h3><p><small>Think about each question first. Then tap it to see an idea.</small></p>${x.wonder.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>
  <div class="card"><h3>🧪 Try it yourself</h3><p>${x.act}</p></div>
  <div class="card"><h3>⭐ Fun fact</h3><p>${x.fun}</p></div>
- <div class="row center">${r[x.n]?'<span class="pill">✅ Badge earned!</span>':`<button class="btn" onclick="scDone(${i})">I read it! +15 XP</button>`}<button class="btn ghost" onclick="nav('scPage',${(i+1)%SCN.length})">Next scientist ➡️</button></div>`;window.scrollTo(0,0)}
+ <div class="row center">${r[x.n]?'<span class="pill">✅ Read! +15 XP</span>':`<button class="btn" onclick="scDone(${i})">I read it! +15 XP</button>`}<button class="btn ghost" onclick="nav('scPage',${(i+1)%SCN.length})">Next scientist ➡️</button></div>`;window.scrollTo(0,0)}
 function scDone(i){rd()[SCN[i].n]=1;S.xp+=15;save();cloudSync();scPage(i)}
 function speak(i){const x=SCN[i];if(!window.speechSynthesis)return toast('Read-aloud is not available on this device.');speechSynthesis.cancel();
  speechSynthesis.speak(new SpeechSynthesisUtterance(`${x.n}. ${x.bio} ${x.inv.map(v=>v[1]+'. '+v[2]).join(' ')}`))}
@@ -1767,7 +1707,7 @@ let pe=null;
 function pdirty(){const b=$('psave');if(b)b.disabled=!((pe.n||'').trim()&&(pe.n!==S.name||pe.a!==S.av||pe.g!==S.grade))}
 function pickAv(b,a){document.querySelectorAll('.pav').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');pe.a=a;pdirty()}
 async function saveProfile(){const n=(pe.n||'').replace(/[<>&"'`]/g,'').trim();if(!n){toast('Please type a name.');return}
- if(pe.g!==S.grade){if(await ask('Change grade?','Your skill levels will restart for '+gname(pe.g)+'. Your XP, badges and past games stay.',[['Change grade'],['Cancel','ghost']])!==0)return;S.st=fresh(pe.g).st;S.placed=false;S.grade=pe.g}
+ if(pe.g!==S.grade){if(await ask('Change grade?','Your skill levels will restart for '+gname(pe.g)+'. Your XP, coins and past games stay.',[['Change grade'],['Cancel','ghost']])!==0)return;S.st=fresh(pe.g).st;S.placed=false;S.grade=pe.g}
  S.name=n;S.av=pe.a;pe=null;save();cloudSync();me();toast('✅ Changes saved')}
 function me(){pe=pe||{n:S.name,a:S.av,g:S.grade};const sy=+localStorage.getItem('lq_sync')||0;
  app.innerHTML=`<h2>My profile</h2>
@@ -1821,20 +1761,19 @@ async function pause(){if($('dlg').open)return;const i=await ask('Game paused �
 /* ----- home ----- */
 function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return CLOUD?authScreen():Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();
  const ks=AV(),strong=ks.filter(k=>status(k)=='strong'),weak=weakest().filter(k=>status(k)=='weak'),nx=weakest()[0],xp=S.xp||0,lv=Math.floor(xp/100)+1,
-  n=S.day&&S.day.d==ymd(0)?S.day.n:0,pz=S.paused&&Array.isArray(S.paused.queue)?S.paused:null,got=BADGES.filter(b=>S.badges&&S.badges[b.k]),uOpen=quizGateDone();
+  n=S.day&&S.day.d==ymd(0)?S.day.n:0,pz=S.paused&&Array.isArray(S.paused.queue)?S.paused:null,uOpen=quizGateDone();
  const main=pz?`<section class="card resume" aria-labelledby="rh"><p class="eyebrow">Paused game</p><h2 id="rh" style="font-size:1.3rem">${MODE[pz.mode]||'Mission'}${pz.topic?' · '+T[pz.topic].n:''}</h2><p>Question ${pz.i+1} of ${pz.queue.length} · ${pz.right} right so far</p><div class="bar" style="margin:8px 0 14px"><i style="width:${pz.i/pz.queue.length*100}%"></i></div><div class="row"><button class="btn alt" onclick="resumeGame()">▶ Resume game</button><button class="btn ghost" onclick="discardPaused()">Start a new game</button></div></section>`
   :`<button class="cta" onclick="start('${S.placed?'practice':'place'}')"><span class="big" style="font-size:2.6rem">▶</span><span><b style="font-size:1.4rem">Start playing</b><br>${S.placed?`A mission picked for you · focus: ${T[nx].e} ${T[nx].n}`:`Begin with the Explorer Quest (${ks.length*2} quick questions)`}</span></button>`;
  app.innerHTML=`<section class="card pcard" aria-label="My scores"><div class="pav-big" aria-hidden="true">${avImgHTML(S.av,'av-hero','wave')}</div><div class="pinfo"><h1>Hi ${S.name}!</h1><p class="sub">${gname(S.grade)} · Level ${lv}</p>
   <div class="bar" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xp%100}"><i style="width:${xp%100}%"></i></div><small>${100-xp%100} XP to Level ${lv+1}</small></div>
-  <div class="stats"><div class="stat"><b>⭐ ${fmt(xp)}</b><small>points</small></div><div class="stat" role="button" tabindex="0" style="cursor:pointer" onclick="nav('bank')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nav('bank')}" title="Open My Bank"><b>🪙 ${fmt(S.coins||0)}</b><small>coins · bank</small></div><div class="stat"><b>🔥 ${streakNow()}</b><small>day streak</small></div><div class="stat"><b>🏅 ${got.length}/${BADGES.length}</b><small>badges</small></div></div></section>
+  <div class="stats"><div class="stat"><b>⭐ ${fmt(xp)}</b><small>points</small></div><div class="stat" role="button" tabindex="0" style="cursor:pointer" onclick="nav('bank')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nav('bank')}" title="Open My Bank"><b>🪙 ${fmt(S.coins||0)}</b><small>coins · bank</small></div><div class="stat"><b>🔥 ${streakNow()}</b><small>day streak</small></div></div></section>
  ${main}
  <div class="two"><section class="card" aria-labelledby="sh"><h3 id="sh">💪 My strengths</h3>${strong.length?`<div class="tagrow">${strong.map(k=>`<span class="tag strong">${T[k].e} ${T[k].n}</span>`).join('')}</div>`:'<p><small>Play a few missions and your strengths will show up here.</small></p>'}</section>
  <section class="card" aria-labelledby="wh"><h3 id="wh">🌱 Let's improve</h3>${weak.length?weak.slice(0,4).map(k=>`<div class="row between" style="margin:6px 0"><span class="tag weak">${T[k].e} ${T[k].n}</span><button class="iconbtn" onclick="start('practice','${k}')">Practice</button></div>`).join(''):'<p><small>No weak spots right now. Great work!</small></p>'}</section></div>
  <section class="card goal" aria-label="Daily goal"><div class="ring" style="--p:${Math.min(100,n*10)}" role="img" aria-label="${n} of 10 questions today"><b>${Math.min(n,10)}/10</b></div><div style="flex:1"><b>Today's goal</b><br><small>${n>=10?'🎉 Goal reached!':'Answer 10 questions'}</small>
   ${getDaily().quests.slice(0,2).map(q=>`<div class="mini-q ${q.have>=q.need?'done':''}">${q.have>=q.need?'✅':'🎯'} ${q.t} <small>${Math.min(q.have,q.need)}/${q.need}</small></div>`).join('')}</div></section>
  <section class="card" aria-labelledby="uh"><div class="row between"><h3 id="uh">${uOpen?'🏡':'🔒'} My Universe</h3>${uOpen?`<button class="iconbtn" onclick="nav('universe')">Open</button>`:`<button class="iconbtn" onclick="start('${S.placed?'practice':'place'}')">Play 1 quiz to unlock</button>`}</div><p><small>${uOpen?`Unlocked for this login! Visit Cozy Main Street and decorate your house. You have 🪙 ${fmt(S.coins||0)}.`:`Complete <b>1 quiz mission</b> this login to unlock My Universe (0/1 done · resets each login). You have 🪙 ${fmt(S.coins||0)}.`}</small></p></section>
- <section class="card inv-home-card" aria-labelledby="invh"><div><h3 id="invh">💌 Invite friends</h3><p><small>Send an email invite so your friends can join Cozy Main Street, learn, and play together!</small></p></div><button class="btn alt" onclick="nav('invite')">Invite a friend</button></section>
- <section class="card" aria-labelledby="bh"><h3 id="bh">🏅 My badges</h3>${got.length?`<div class="tagrow">${got.slice(0,8).map(b=>`<span class="bdg" title="${b.t}"><span aria-hidden="true">${b.ic}</span> ${b.t}</span>`).join('')}</div>`:'<p><small>Answer 10 questions to earn your first badge.</small></p>'}</section>`}
+ <section class="card inv-home-card" aria-labelledby="invh"><div><h3 id="invh">💌 Invite friends</h3><p><small>Send an email invite so your friends can join Cozy Main Street, learn, and play together!</small></p></div><button class="btn alt" onclick="nav('invite')">Invite a friend</button></section>`}
 /* ----- moss sprite rainy bamboo garden ----- */
 const MOSS_BG_SVG='<svg class="moss-bg" viewBox="0 0 640 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
  +'<defs>'
@@ -1985,7 +1924,7 @@ async function board(f){if(f)BF=f;const mine=BF=='grade';
  let h='';
  if(me)h+=`<div class="card"><p class="eyebrow">Your position</p><h3 style="font-size:1.8rem">${medal(me.rank)} of ${fmt(tot)} ${mine?'in '+gname(S.grade):'players'}</h3><p><small>${fmt(me.xp)} points</small></p></div>`;
  else h+=`<div class="card"><p>You are not on the board yet. Play a game to appear here.</p></div>`;
- h+=`<div class="card" style="padding:8px" role="list" aria-label="All players">${rows.map(x=>`<div class="lbr ${x.is_me?'me':''}" role="listitem" ${x.is_me?'id="lbme"':''}><span class="rk">${medal(x.rank)}</span><span style="font-size:1.5rem">${esc(x.avatar||'🙂')}</span><span class="nm">${x.is_me?'You ('+esc(x.nickname)+')':esc(x.nickname)}</span><span class="tag">${x.grade==null?'':gname(x.grade)}</span><b>${fmt(x.xp)}</b></div>`).join('')||'<p>No players yet.</p>'}</div>`;
+ h+=`<div class="card" style="padding:8px" role="list" aria-label="All players">${rows.map(x=>`<div class="lbr ${x.is_me?'me':''}" role="listitem" ${x.is_me?'id="lbme"':''}><span class="rk">${medal(x.rank)}</span>${avImgHTML(x.avatar||'🦊','av-lb','port')}<span class="nm">${x.is_me?'You ('+esc(x.nickname)+')':esc(x.nickname)}</span><span class="tag">${x.grade==null?'':gname(x.grade)}</span><b>${fmt(x.xp)}</b></div>`).join('')||'<p>No players yet.</p>'}</div>`;
  if(tot<2)h+='<p class="lead">You are the first player so far. Invite friends to join the race!</p>';
  el.innerHTML=h;const m=$('lbme');if(m&&m.scrollIntoView)m.scrollIntoView({block:'nearest'})}
 
