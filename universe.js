@@ -565,12 +565,12 @@ function isoWallPatDefs(uid){return `<pattern id="${uid}st" width="24" height="2
 const isoWallPatUrl=(uid,wid)=>({'w-stripes':`url(#${uid}st)`,'w-dots':`url(#${uid}dt)`,'w-stars':`url(#${uid}sr)`,'w-clouds':`url(#${uid}cl)`,'w-rainbow':`url(#${uid}rb)`})[wid]||'';
 function isoKind(it){return it.k==='w'?'wall':'floor'}
 function isoGeom(p,h){const it=IT[p.k],s=it.s*(p.z||1);
- if(p.on&&h){const host=h.placed.find(q=>q.i===p.on&&q.r===p.r);if(host){const hg=isoGeom(host,h),[ou,ov]=stackOffset(h,p,host),u=isoClamp((hg.u!=null?hg.u:.5)+ou,.08,.92),v=isoClamp((hg.v!=null?hg.v:.5)+ov,.08,.92),z=stackHeightZ(h,p)*ISO.WH,[cx,cy]=isoP(u,v,z);return{s,kind:'stacked',u,v,z,cx,cy,w:Math.min(54,s*.78),hostId:host.i}}}
- if(isoKind(it)==='wall'){const left=(p.side||0)%2===1,hh=isoClamp((200-(p.y+s))/200,.14,.86)*ISO.WH;
-  if(left){const v=isoClamp((p.x+s/2)/360,.12,.88),[cx,cy]=isoP(0,v,hh);return{s,kind:'left',v,h:hh,cx,cy,w:s*.86}}
-  const u=isoClamp((p.x+s/2)/360,.12,.88),[cx,cy]=isoP(u,0,hh);return{s,kind:'right',u,h:hh,cx,cy,w:s*.86}}
- if(SHAPE_IDS.has(p.k)){const g=fp(p),cu=isoClamp((p.x+s/2)/360,g.eu/2+.02,1-g.eu/2-.02),cv=isoClamp((p.y+s-200)/100,g.ev/2+.02,1-g.ev/2-.02),[cx,cy]=isoP(cu,cv,0);return{s,kind:'shape',u:cu,v:cv,z:0,cx,cy,w:g.eu*ISO.K,eu:g.eu,ev:g.ev}}
- const fe=it.flat?.44:0,u=isoClamp((p.x+s/2)/360,fe/2+.02,1-fe/2-.02),v=isoClamp((p.y+s-200)/100,fe/2+.02,1-fe/2-.02),[cx,cy]=isoP(u,v,0);
+ if(p.on&&h){const host=h.placed.find(q=>q.i===p.on&&q.r===p.r);if(host){const hg=isoGeom(host,h),[ou,ov]=stackOffset(h,p,host),u=isoClamp((hg.u!=null?hg.u:.5)+ou,.02,.98),v=isoClamp((hg.v!=null?hg.v:.5)+ov,.02,.98),z=stackHeightZ(h,p)*ISO.WH,[cx,cy]=isoP(u,v,z);return{s,kind:'stacked',u,v,z,cx,cy,w:Math.min(54,s*.78),hostId:host.i}}}
+ if(isoKind(it)==='wall'){const left=(p.side||0)%2===1,hh=isoClamp((200-(p.y+s))/200,0,1)*ISO.WH;
+  if(left){const v=isoClamp((p.x+s/2)/360,0,1),[cx,cy]=isoP(0,v,hh);return{s,kind:'left',v,h:hh,cx,cy,w:s*.86}}
+  const u=isoClamp((p.x+s/2)/360,0,1),[cx,cy]=isoP(u,0,hh);return{s,kind:'right',u,h:hh,cx,cy,w:s*.86}}
+ if(SHAPE_IDS.has(p.k)){const g=fp(p),cu=isoClamp((p.x+s/2)/360,0,1),cv=isoClamp((p.y+s-200)/100,0,1),[cx,cy]=isoP(cu,cv,0);return{s,kind:'shape',u:cu,v:cv,z:0,cx,cy,w:g.eu*ISO.K,eu:g.eu,ev:g.ev}}
+ const fe=it.flat?.44:0,u=isoClamp((p.x+s/2)/360,0,1),v=isoClamp((p.y+s-200)/100,0,1),[cx,cy]=isoP(u,v,0);
  return{s,kind:it.flat?'rug':'floor',u,v,z:0,cx,cy,w:s*.88,eu:fe,ev:fe}}
 /* --- Shared storybook watercolor & colored-pencil helpers (matches Nano Banana sprites) --- */
 const WC_INK='#5e4633';
@@ -760,10 +760,10 @@ function rmP(x,y,z){
  return [xL+(xR-xL)*x, yB+(yT-yB)*y];
 }
 function rmInvFloor(sx,sy){
- const z=isoClamp((sy-RM3D.byB)/(RM3D.fyB-RM3D.byB),0.02,0.97);
+ const z=isoClamp((sy-RM3D.byB)/(RM3D.fyB-RM3D.byB),0,0.99);
  const xL=RM3D.bx0+(RM3D.fx0-RM3D.bx0)*z;
  const xR=RM3D.bx1+(RM3D.fx1-RM3D.bx1)*z;
- const x=isoClamp((sx-xL)/(xR-xL),0.03,0.97);
+ const x=isoClamp((sx-xL)/(xR-xL),0,1);
  return [x,z];
 }
 function explodedRoomSVG(h,ri,sel,edit,owner){
@@ -1061,6 +1061,38 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
  return `<svg viewBox="0 0 ${RM3D.W} ${RM3D.H}" class="exp-svg" role="img" aria-label="${esc(R_.n)} in 3-wall 3D view inside ${esc(rt.def.n)}">${s}</svg>`;
 }
 
+function rm3dFloorBounds(p,it,z,kind){
+ const bb=NB_BBOX[it.id]||[0.05,0.05,0.95,0.96];
+ const sx=Math.max(0.35,Math.min(2.6,Number(p.sx)||1));
+ const sy=Math.max(0.35,Math.min(2.6,Number(p.sy)||1));
+ const depthSc=0.78+0.34*z;
+ const base=kind==='rug'?(130+z*56)*(p.z||1):Math.max(48,Math.min(186,(it.s||56)*(p.z||1)*(kind==='shape'?1.62:1.22)*depthSc));
+ const w=base*sx,ht=base*sy,fx=!!p.f;
+ const xL=RM3D.bx0+(RM3D.fx0-RM3D.bx0)*z,xR=RM3D.bx1+(RM3D.fx1-RM3D.bx1)*z,rowW=Math.max(1,xR-xL);
+ const lOff=(fx?(bb[2]-0.5):(0.5-bb[0]))*w;
+ const rOff=(fx?(0.5-bb[0]):(bb[2]-0.5))*w;
+ const xMin=Math.min(0.5,Math.max(0,lOff/rowW));
+ const xMax=Math.max(0.5,Math.min(1,1-rOff/rowW));
+ return {xMin,xMax,xL,xR,rowW,w,ht,base,bb,sx,sy};
+}
+function rm3dWallBounds(p,it){
+ const bb=NB_BBOX[it.id]||[0.05,0.05,0.95,0.96];
+ const sx=Math.max(0.35,Math.min(2.6,Number(p.sx)||1));
+ const sy=Math.max(0.35,Math.min(2.6,Number(p.sy)||1));
+ const base=Math.max(44,Math.min(120,(it.s||46)*(p.z||1)*1.08));
+ const w=base*sx,ht=base*sy,fx=!!p.f;
+ const wallW=RM3D.bx1-RM3D.bx0,wallH=RM3D.byB-RM3D.byT;
+ const lOff=(fx?(bb[2]-0.5):(0.5-bb[0]))*w;
+ const rOff=(fx?(0.5-bb[0]):(bb[2]-0.5))*w;
+ const halfH=(bb[3]-bb[1])*ht/2;
+ return {
+  xMin:Math.min(0.5,Math.max(0,lOff/wallW)),
+  xMax:Math.max(0.5,Math.min(1,1-rOff/wallW)),
+  yMin:Math.min(0.5,Math.max(0,halfH/wallH)),
+  yMax:Math.max(0.5,Math.min(1,1-halfH/wallH)),
+  w,ht,base,bb,sx,sy
+ };
+}
 function rm3dItemMetrics(p,q,h){
  const it=IT[p.k];
  const bb=NB_BBOX[it.id]||[0.05,0.05,0.95,0.96];
@@ -1068,37 +1100,35 @@ function rm3dItemMetrics(p,q,h){
  const sy=Math.max(0.35,Math.min(2.6,Number(p.sy)||1));
  const stretch=Math.abs(sx-sy)>0.015;
  if(q.kind==='rug'){
-  const x=isoClamp(q.u,.12,.88),z=isoClamp(q.v,.14,.90),pt=rmP(x,0,z);
-  const base=(130+z*56)*(p.z||1);
-  const w=base*sx,ht=base*sy;
-  const imgX=pt[0]-w/2,imgY=pt[1]-(bb[1]+bb[3])/2*ht;
-  return {mode:'rug',pt,base,w,ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+bb[0]*w,y0:imgY+bb[1]*ht,x1:imgX+bb[2]*w,y1:imgY+bb[3]*ht}};
+  const z=isoClamp(q.v!=null?q.v:0.5,0.02,0.98);
+  const b=rm3dFloorBounds(p,it,z,'rug');
+  const x=isoClamp(q.u!=null?q.u:0.5,b.xMin,b.xMax),pt=rmP(x,0,z);
+  const imgX=pt[0]-b.w/2,imgY=pt[1]-(b.bb[1]+b.bb[3])/2*b.ht;
+  return {mode:'rug',pt,base:b.base,w:b.w,ht:b.ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+b.bb[0]*b.w,y0:imgY+b.bb[1]*b.ht,x1:imgX+b.bb[2]*b.w,y1:imgY+b.bb[3]*b.ht}};
  }
  if(q.kind==='left'||q.kind==='right'){
-  const bx=isoClamp((p.x+(it.s||46)/2)/360,.06,.94),by=isoClamp((200-(p.y+(it.s||46)))/200,.14,.90);
+  const b=rm3dWallBounds(p,it);
+  const bx=isoClamp((p.x+(it.s||46)/2)/360,b.xMin,b.xMax),by=isoClamp((200-(p.y+(it.s||46)))/200,b.yMin,b.yMax);
   const pt=rmP(bx,by,0);
-  const base=Math.max(44,Math.min(120,(it.s||46)*(p.z||1)*1.08));
-  const w=base*sx,ht=base*sy;
-  const imgX=pt[0]-w/2,imgY=pt[1]-(bb[1]+bb[3])/2*ht;
-  return {mode:'wall',pt,base,w,ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+bb[0]*w,y0:imgY+bb[1]*ht,x1:imgX+bb[2]*w,y1:imgY+bb[3]*ht}};
+  const imgX=pt[0]-b.w/2,imgY=pt[1]-(b.bb[1]+b.bb[3])/2*b.ht;
+  return {mode:'wall',pt,base:b.base,w:b.w,ht:b.ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+b.bb[0]*b.w,y0:imgY+b.bb[1]*b.ht,x1:imgX+b.bb[2]*b.w,y1:imgY+b.bb[3]*b.ht}};
  }
  if(q.kind==='stacked'){
   const host=h.placed.find(w=>w.i===p.on);const hg=host?isoGeom(host,h):{u:.5,v:.5};
-  const x=isoClamp(hg.u||.5,.04,.96),z=isoClamp(hg.v||.5,.04,.96),pt=rmP(x,0,z);
+  const z=isoClamp(hg.v!=null?hg.v:0.5,0,0.99);
+  const x=isoClamp(hg.u!=null?hg.u:0.5,0.01,0.99),pt=rmP(x,0,z);
   const lift=(stackHeightZ(h,p)*150)*(0.78+0.28*z);
   const base=(it.s||50)*(p.z||1)*(0.74+0.28*z);
   const w=base*sx,ht=base*sy,floorY=pt[1]-lift;
   const imgX=pt[0]-w/2,imgY=floorY-bb[3]*ht;
   return {mode:'stacked',pt:[pt[0],floorY],base,w,ht,imgX,imgY,cy:floorY,stretch,box:{x0:imgX+bb[0]*w,y0:imgY+bb[1]*ht,x1:imgX+bb[2]*w,y1:floorY}};
  }
- // Floor item: opaque bottom edge bb[3] lands EXACTLY on pt[1] (zero floating!)
- const x=isoClamp(q.u||.5,.03,.97),z=isoClamp(q.v||.5,.02,.97),pt=rmP(x,0,z);
- const depthSc=0.78+0.34*z;
- const mult=q.kind==='shape'?1.62:1.22;
- const base=Math.max(48,Math.min(186,(it.s||56)*(p.z||1)*mult*depthSc));
- const w=base*sx,ht=base*sy;
- const imgX=pt[0]-w/2,imgY=pt[1]-bb[3]*ht;
- return {mode:'floor',pt,base,w,ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+bb[0]*w,y0:imgY+bb[1]*ht,x1:imgX+bb[2]*w,y1:pt[1]}};
+ // Floor item: opaque bottom edge bb[3] lands EXACTLY on pt[1] and side edges can touch walls flush (0px gap)!
+ const z=isoClamp(q.v!=null?q.v:0.5,0,0.99);
+ const b=rm3dFloorBounds(p,it,z,q.kind);
+ const x=isoClamp(q.u!=null?q.u:0.5,b.xMin,b.xMax),pt=rmP(x,0,z);
+ const imgX=pt[0]-b.w/2,imgY=pt[1]-b.bb[3]*b.ht;
+ return {mode:'floor',pt,base:b.base,w:b.w,ht:b.ht,imgX,imgY,cy:pt[1],stretch,box:{x0:imgX+b.bb[0]*b.w,y0:imgY+b.bb[1]*b.ht,x1:imgX+b.bb[2]*b.w,y1:pt[1]}};
 }
 function rm3dGizmoSVG(m,pid,ang,pivX,pivY,showAng){
  const b=m.box,xm=(b.x0+b.x1)/2,ym=(b.y0+b.y1)/2;
@@ -1230,11 +1260,16 @@ function isoBind(el){let drag=null;
   const tx=sx+drag.offX,ty=sy+drag.offY;
   if(p.on)delete p.on;
   if(isoKind(it)==='wall'){
-   const bx=isoClamp((tx-RM3D.bx0)/(RM3D.bx1-RM3D.bx0),.06,.94);
-   const by=isoClamp((RM3D.byB-ty)/(RM3D.byB-RM3D.byT),.14,.90);
+   const b=rm3dWallBounds(p,it);
+   const bx=isoClamp((tx-RM3D.bx0)/(RM3D.bx1-RM3D.bx0),b.xMin,b.xMax);
+   const by=isoClamp((RM3D.byB-ty)/(RM3D.byB-RM3D.byT),b.yMin,b.yMax);
    p.x=Math.round(bx*360-s/2);p.y=Math.round(200-by*200-s);
   } else {
-   const[u,v]=rmInvFloor(tx,ty);
+   const qk=it.flat?'rug':(SHAPE_IDS.has(p.k)?'shape':'floor');
+   let[u,v]=rmInvFloor(tx,ty);
+   if(qk==='rug')v=isoClamp(v,0.02,0.98);
+   const b=rm3dFloorBounds(p,it,v,qk);
+   u=isoClamp(u,b.xMin,b.xMax);
    p.x=Math.round(u*360-s/2);p.y=Math.round(200+v*100-s);
   }
   drag.moved=true;isoUpdateDynamic();
