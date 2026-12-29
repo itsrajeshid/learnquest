@@ -13,6 +13,7 @@
     lab:     { n: 'Science Lab',       e: '🔬', dir: 'in',  c: '#3f9d8f' },
     math:    { n: 'Math Lab',          e: '🧮', dir: 'in',  c: '#5c7cd6' },
     chess:   { n: 'Grand Chess',       e: '♟️', dir: 'in',  c: '#7f62c7' },
+    lang:    { n: 'World Languages',   e: '🌍', dir: 'in',  c: '#3f9d8f' },
     quest:   { n: 'Daily quests',      e: '🏅', dir: 'in',  c: '#e0a236' },
     opening: { n: 'Opening balance',   e: '🪙', dir: 'in',  c: '#6e9c75' },
     shop:    { n: 'Room shop',         e: '🛍️', dir: 'out', c: '#d97757' },
