@@ -193,3 +193,61 @@ revoke all on function public.accept_invite(text) from public, anon;
 grant execute on function public.accept_invite(text) to authenticated;
 notify pgrst, 'reload schema';
 
+
+-- ===== AI & Daily Crawled Question Bank (safe to re-run) =====
+create table if not exists public.question_bank (
+  id uuid primary key default gen_random_uuid(),
+  topic text not null check (topic in (
+    'add','sub','mul','frac','pat','word','vow','dig',
+    'sci','geo','nat','scioly','moems','nlmc','invent',
+    'explora','rsm','meas','gram','kang'
+  )),
+  min_grade smallint not null default 0 check (min_grade between 0 and 5),
+  max_grade smallint not null default 5 check (max_grade between 0 and 5 and max_grade >= min_grade),
+  prompt text not null,
+  visual text not null default '<span class="big">✨</span>',
+  answer text not null,
+  options jsonb not null check (jsonb_typeof(options) = 'array' and jsonb_array_length(options) between 2 and 6),
+  lesson text not null default '',
+  source text not null default 'crawler',
+  source_url text,
+  difficulty smallint not null default 2 check (difficulty between 1 and 5),
+  fingerprint text not null unique,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  refreshed_at timestamptz not null default now()
+);
+create index if not exists idx_qbank_active_topic_grade
+  on public.question_bank (active, topic, min_grade, max_grade);
+create index if not exists idx_qbank_refreshed_at
+  on public.question_bank (refreshed_at desc);
+alter table public.question_bank enable row level security;
+drop policy if exists "public read active questions" on public.question_bank;
+create policy "public read active questions"
+  on public.question_bank for select
+  to anon, authenticated
+  using (active = true);
+revoke all on public.question_bank from public, anon, authenticated;
+grant select on public.question_bank to anon, authenticated;
+
+create table if not exists public.question_refresh_runs (
+  id bigint generated always as identity primary key,
+  source text not null,
+  fetched_count int not null default 0,
+  inserted_count int not null default 0,
+  skipped_count int not null default 0,
+  status text not null default 'ok' check (status in ('ok','partial','error')),
+  note text,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_qrefresh_created_at
+  on public.question_refresh_runs (created_at desc);
+alter table public.question_refresh_runs enable row level security;
+drop policy if exists "public read refresh runs" on public.question_refresh_runs;
+create policy "public read refresh runs"
+  on public.question_refresh_runs for select
+  to anon, authenticated
+  using (true);
+revoke all on public.question_refresh_runs from public, anon, authenticated;
+grant select on public.question_refresh_runs to anon, authenticated;
+notify pgrst, 'reload schema';

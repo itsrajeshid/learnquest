@@ -65,6 +65,15 @@ input[type=checkbox]{width:26px;height:26px;min-height:0;padding:0;accent-color:
 .auth{max-width:420px;margin:28px auto}.err{color:var(--bad);min-height:1.5em;margin:8px 0;font-weight:500}
 .q{text-align:center}.q .qt{font-size:1.9rem;margin:10px 0 14px}
 .vis{background:var(--soft);border-radius:12px;padding:14px;margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:70px;font-size:2rem}
+.ltr-word{display:inline-flex;align-items:baseline;font-size:2.4rem;letter-spacing:2px;line-height:1.15}
+.ltr-blank{display:inline-block;width:.72em;border-bottom:4px solid currentColor;margin:0 .12em;transform:translateY(.04em);border-radius:2px}
+.q-src{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#eef6ee;color:#3d6b47;border:1px solid #cce2cf;vertical-align:middle}
+.q-src.stretch{background:#fff3e6;color:#b24f1a;border-color:#f3cba6}
+.drill-eq{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:2.4rem;font-weight:800;color:var(--ink);flex-wrap:wrap}
+.drill-eq b{color:var(--acc,#d97757);font-size:2.2rem}
+.drill-box{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.45em;border:3px dashed #d97757;border-radius:12px;background:#fff;color:#d97757;padding:0 10px}
+.spad-wrap{margin-top:12px;background:#fffdf8;border:2px dashed #d9cbb8;border-radius:14px;padding:8px;text-align:center}
+.spad-wrap canvas{width:100%;max-width:460px;height:150px;background:#fff;border-radius:10px;border:1px solid #e6ddd0;touch-action:none;cursor:crosshair;display:block;margin:6px auto 0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .opt{font:inherit;font-weight:600;font-size:1.5rem;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:14px;padding:16px 6px;min-height:64px;cursor:pointer}
 .opt:hover{background:var(--soft)}.opt:active{transform:scale(.98)}
@@ -1360,10 +1369,11 @@ function start(mode,topic){let queue;
  G={mode,topic,queue,i:0,right:0,stat:{},lvlDelta:{},usedSigs:[],active:true};S.paused=null;frogInit(queue.length);next()}
 function next(){if(G.i>=G.queue.length)return finish();G.usedSigs=G.usedSigs||[];G.q=makeQ(G.queue[G.i],G.usedSigs);G.tries=0;G.hinted=0;game();if(ST.auto)readQ()}
 function game(){const q=G.q,n=G.queue.length;G._frogAnim=false;G._frogSad=false;
+ const srcTag=q.sourceLabel?` <span class="q-src${q.sourceLabel.includes('Stretch')?' stretch':''}">${esc(q.sourceLabel)}</span>`:'';
  app.innerHTML=`<span class="nc" hidden></span><div class="row between"><button class="btn ghost" onclick="pause()" aria-label="Pause game">⏸ Pause</button><span class="pill">${T[q.t].e} ${T[q.t].n} · Lv ${S.st[q.t].lvl}</span><button class="btn ghost" onclick="readQ()" aria-label="Read question aloud">🔊</button><span class="pill" aria-label="Question ${G.i+1} of ${n}">${G.i+1}/${n}</span></div>
  ${frogPathHTML()}
- <div class="card q"><div class="vis">${q.vis}</div><h2 class="qt">${q.q}</h2>
- <div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})">${o}</button>`).join('')}</div><div class="row center" style="margin-top:14px"><button class="btn ghost" onclick="hint()">💡 Hint</button><button class="btn ghost" onclick="skip()">⏭ Skip</button></div><div id="fb" aria-live="polite"></div></div>`}
+ <div class="card q">${srcTag?`<div style="margin-bottom:4px">${srcTag}</div>`:''}<div class="vis">${q.vis}</div><h2 class="qt">${q.q}</h2>
+ <div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="pick(${i})">${o}</button>`).join('')}</div><div class="row center" style="margin-top:14px"><button class="btn ghost" onclick="hint()">💡 Hint</button><button class="btn ghost" onclick="toggleScratchPad()">📝 Scratch Pad</button><button class="btn ghost" onclick="skip()">⏭ Skip</button></div><div id="spadWrap" class="spad-wrap" hidden><div class="row between" style="padding:0 4px"><small><b>Work it out here!</b> (finger or mouse)</small><button class="btn ghost" style="padding:4px 10px;min-height:auto;font-size:.82rem" onclick="clearScratchPad()">Clear</button></div><canvas id="spadCv" width="460" height="150" aria-label="Math scratch pad"></canvas></div><div id="fb" aria-live="polite"></div></div>`}
 function pick(i){const q=G.q,b=document.querySelectorAll('.opt')[i];
  if(b.textContent===q.ans){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('good');b.textContent='✓ '+b.textContent;
   bump();let delta=0;let frogEv='';
@@ -1745,6 +1755,7 @@ async function grown(){if(!await pinGate()){back();return}const sy=+localStorage
  <div class="card"><h3>Account and saving</h3><p>${USER?`Signed in as <b>${USER.email}</b>. Progress saves to your account after every game.`:'Progress is saved on this device only.'}</p><p><small>${sy?'Last saved '+new Date(sy).toLocaleString():'Not saved yet.'}</small></p>${USER?'<p style="margin-top:10px"><button class="btn teal" onclick="saveNow()">Save now</button></p>':''}</div>
  <div class="card"><h3>Progress report</h3><p>Includes skill levels, accuracy, and <b>Science Lab</b> completion with quiz scores.</p><p><button class="btn ghost" onclick="nav('report','${P.cur}')">View and print the report</button></p></div>
  <div class="card"><h3>PIN</h3><p><button class="btn ghost" onclick="localStorage.removeItem('lq_pin');toast('PIN cleared. You will make a new one next time.')">Change PIN</button></p></div>
+ <div class="card"><h3>🤖 AI & Daily Question Engine</h3>${(()=>{const st=typeof qeLiveStats==='function'?qeLiveStats():{total:0,byTopic:{},lastRun:null};const lr=st.lastRun;const lrTxt=lr?`Last daily refresh: ${new Date(lr.created_at).toLocaleString()} · <b>+${lr.inserted_count}</b> new (${esc(lr.source)})`:'Waiting for first daily refresh sync.';return `<p><b>${st.total}</b> fresh live questions loaded across <b>${Object.keys(st.byTopic).length}</b> topics (blended automatically with adaptive procedural generators so quizzes stay fresh and never repeat in a session).</p><p><small>${lrTxt}</small></p><p style="margin-top:8px"><button class="btn ghost" onclick="refreshLiveQuestionsBtn(this)">🔄 Sync live questions now</button></p>`})()}</div>
  <div class="card"><h3>Leaderboard</h3><label class="sw"><input type="checkbox" role="switch" ${S.board!==false?'checked':''} onchange="setBoard(this.checked)"> Show this nickname on the leaderboard</label>
  <label class="sw"><input type="checkbox" role="switch" ${HM().pub?'checked':''} onchange="uPub(this.checked)"> Let friends visit this player's house</label></div>
  <div class="card"><h3>Privacy</h3><p>Nickname, buddy, grade and scores are stored in your Supabase project and protected by login. Use a nickname instead of a full name. If a child is under 13, a parent should create the account.</p></div>`}
@@ -2154,7 +2165,26 @@ async function inviteFriends(){
  renderInviteList(await fetchInvites());
 }
 
+function toggleScratchPad(){
+ const w=$('spadWrap');if(!w)return;w.hidden=!w.hidden;
+ if(!w.hidden){const cv=$('spadCv');if(cv&&!cv._lqBound){cv._lqBound=1;const ctx=cv.getContext('2d');let down=false;
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]};
+  ctx.lineWidth=3.2;ctx.lineCap='round';ctx.strokeStyle='#2f3a4a';
+  cv.onpointerdown=e=>{down=true;const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y);try{cv.setPointerCapture(e.pointerId)}catch(err){}};
+  cv.onpointermove=e=>{if(!down)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke()};
+  cv.onpointerup=cv.onpointercancel=()=>{down=false};
+ }}
+}
+function clearScratchPad(){const cv=$('spadCv');if(cv){const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height)}}
+async function refreshLiveQuestionsBtn(btn){
+ if(btn){btn.disabled=true;btn.textContent='Syncing…'}
+ const n=typeof qeLoadLiveBank==='function'?await qeLoadLiveBank(true):0;
+ toast(`✨ Synced ${n} live questions!`);
+ if(CUR==='grown')grown();
+ else if(btn){btn.disabled=false;btn.textContent='🔄 Sync live questions now'}
+}
 init();
+if(typeof qeLoadLiveBank==='function')setTimeout(()=>qeLoadLiveBank(false),400);
 </script>
 </body>
 </html>
