@@ -142,9 +142,9 @@ const gMake10=()=>{const a=R(1,9),b=10-a,cells=Array.from({length:10},(_,i)=>`<s
 const DAYS_W=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const gDaysWeek=()=>{const i=R(0,6),next=R(0,1),ans=DAYS_W[(i+(next?1:6))%7];
  return Q(`Which day of the week comes ${next?'RIGHT AFTER':'RIGHT BEFORE'} ${DAYS_W[i]}?`,'<span class="big">📅</span>',ans,`In order: ${DAYS_W.map(d=>d.slice(0,3)).join(' → ')}. ${next?'After':'Before'} ${DAYS_W[i]} is <b>${ans}</b>!`,shuf([ans,...shuf(DAYS_W.filter(d=>d!==ans&&d!==DAYS_W[i])).slice(0,3)]))};
-const gCompareObj=()=>{const a=R(2,9);let b=R(2,9);while(b===a)b=R(2,9);const e1=K_EM[R(0,3)],e2=K_EM[R(4,7)],more=R(0,1);
- const ans=(more?a>b:a<b)?`Group A (${e1})`:`Group B (${e2})`;
- return Q(`Which group has ${more?'MORE':'FEWER'}?`,`<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center"><div><small><b>Group A</b></small><div style="font-size:1.5rem">${e1.repeat(a)}</div></div><div><small><b>Group B</b></small><div style="font-size:1.5rem">${e2.repeat(b)}</div></div></div>`,ans,`Group A has <b>${a}</b> and Group B has <b>${b}</b>. So <b>${ans}</b> has ${more?'more':'fewer'}!`,shuf([`Group A (${e1})`,`Group B (${e2})`,'They are equal']))};
+const gCompareObj=()=>{const a=R(1,10),b=R(1,10),e1=K_EM[R(0,3)],e2=K_EM[R(4,7)],more=R(0,1);
+ const ans=a===b?'They are equal':(more?a>b:a<b)?`Group A (${e1})`:`Group B (${e2})`;
+ return Q(`Which group has ${more?'MORE':'FEWER'}?`,`<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center"><div><small><b>Group A</b></small><div style="font-size:1.45rem;max-width:160px">${e1.repeat(a)}</div></div><div><small><b>Group B</b></small><div style="font-size:1.45rem;max-width:160px">${e2.repeat(b)}</div></div></div>`,ans,`Group A has <b>${a}</b> and Group B has <b>${b}</b>. So <b>${ans}</b>${a===b?'!':` has ${more?'more':'fewer'}!`}`,shuf([`Group A (${e1})`,`Group B (${e2})`,'They are equal']))};
 
 /* --- Original Grade 3-4 Curriculum Generators (inspired by public Common Core Grade 3-4 topic list) --- */
 const gRound100=l=>{const n=l>=4?R(1050,8950):R(108,988);if(n%100===0)return gRound100(l);
@@ -208,7 +208,100 @@ const gSlideFlipTurn=()=>{
  const svg=`<svg viewBox="0 0 200 100" width="240" height="120" role="img" aria-label="Shape transformation from blue to coral">${shapes}<text x="54" y="96" font-size="9" text-anchor="middle" fill="#2c4a6b">Before</text><text x="142" y="96" font-size="9" text-anchor="middle" fill="#9e472a">After</text></svg>`;
  return Q('How did the blue shape move to become the coral shape?',svg,mode,les,shuf([...modes,'Stretch (resize)']))};
 
-const RSM=[[1,gCountObj],[1,gMake10],[1,gDaysWeek],[1,gCompareObj],[1,gOneMore],[1,gBond],[1,gOdd],[1,gStamps],[1,gFamily],[1,gClock],[1,gBetween],[1,gOrdinal],[1,gAmPm],[2,gPlaceVal],[2,gRound10],[2,gCoins],[2,gBarGraph],[2,gArray],[2,gShapes23],[2,gSlideFlipTurn],[2,gPattern],[2,gCompare],[2,gArrow],[2,gMartian],[2,gFindX],[2,gMissing],[2,gWord],[2,gEasy],[2,gDouble],[2,gColumn],[2,gFrog],[2,gPerim],[3,gRound100],[3,gArea],[3,gDivRem],[3,gAngles],[3,gThought],[3,gBalance],[4,gDecCompare],[4,gFactors],[4,gMult2x1],[4,gVolume],[4,gSquares],[4,gTriangles],[4,gSumDiff],[4,gPEMDAS],[4,gMeanRange],[4,gPercent],[4,gFracUnlike]];
+/* --- 21 Original K / Grade 1 / Grade 2 Math Generators --- */
+const gSkip10s=()=>{const st=R(1,5)*10,seq=[0,1,2,3,4].map(i=>st+i*10),miss=R(1,3),ans=seq[miss];
+ const disp=seq.map((v,i)=>i===miss?'<span class="drill-box">?</span>':`<span>${v}</span>`).join('<b>,</b>');
+ return Q('Count by 10s! What number is missing?',`<div class="drill-eq" style="font-size:1.9rem">${disp}</div>`,ans,`Each jump adds <b>10</b>: ${seq.join(', ')}. The missing number is <b>${ans}</b>!`,shuf([...new Set([ans,ans+10,Math.max(0,ans-10),ans+5,ans+20])].slice(0,4).map(String)))};
+const gCount100=()=>{const st=R(11,92),seq=[0,1,2,3,4].map(i=>st+i),miss=R(0,4),ans=seq[miss];
+ const disp=seq.map((v,i)=>i===miss?'<span class="drill-box">?</span>':`<span>${v}</span>`).join('<b>,</b>');
+ return Q('Count forward by 1s to 100! Which number fits?',`<div class="drill-eq" style="font-size:1.9rem">${disp}</div>`,ans,`Counting one by one: ${seq.join(', ')}. So the missing number is <b>${ans}</b>!`,shuf([...new Set([ans,ans+1,Math.max(1,ans-1),ans+2,ans+10])].slice(0,4).map(String)))};
+const gBase10=l=>{const n=l<=1?R(11,20):R(12,68);
+ return Q('Count the base-ten blocks! Tall bars are tens, little cubes are ones.',blocks(n),n,`There ${Math.floor(n/10)===1?'is':'are'} <b>${Math.floor(n/10)}</b> ten${Math.floor(n/10)===1?'':'s'} (${Math.floor(n/10)*10}) and <b>${n%10}</b> one${n%10===1?'':'s'}. Total = <b>${n}</b>!`,shuf([...new Set([n,n+1,Math.max(1,n-1),n+10,Math.max(1,n-10)])].slice(0,4).map(String)))};
+const CLS_SHAPES=[['Circle','🍪','Cookie','Pizza slice,Book,Door'],['Circle','🕐','Clock face','Triangle sign,Notebook,Brick'],['Square','🧇','Square waffle','Banana,Traffic cone,Globe'],['Triangle','🍕','Pizza slice','Ball,Book,Clock'],['Triangle','⚠️','Yield sign','Cookie,Door,Coin'],['Rectangle','🚪','Door','Ball,Orange,Wheel'],['Rectangle','📒','Notebook','Donut,Pyramid,Sphere']];
+const gClassifyShape=()=>{const pool=shuf(CLS_SHAPES),pick=pool[0],target=pick[0];
+ const others=['Cookie','Pizza slice','Door','Clock face','Square waffle','Notebook','Basketball','Traffic cone','Coin','Book'].filter(x=>x!==pick[2]&&!CLS_SHAPES.some(c=>c[0]===target&&c[2]===x));
+ const opts=shuf([pick[2],...[...new Set([...shuf(pick[3].split(',')),...others].filter(x=>x!==pick[2]&&!CLS_SHAPES.some(c=>c[0]===target&&c[2]===x)))].slice(0,3)]);
+ return Q(`Which real-world object is shaped like a ${target.toUpperCase()}?`,`<span class="big">🔍 ${target}</span>`,pick[2],`A <b>${pick[2]}</b> has the shape of a <b>${target.toLowerCase()}</b>!`,opts)};
+const FLAT_SOLID=[['Circle','Flat (2D)','<circle cx="50" cy="50" r="32" fill="#e89a7a" stroke="#5e4633" stroke-width="3"/>'],['Square','Flat (2D)','<rect x="20" y="20" width="60" height="60" fill="#6a9bcc" stroke="#5e4633" stroke-width="3"/>'],['Triangle','Flat (2D)','<polygon points="50,16 16,80 84,80" fill="#788c5d" stroke="#5e4633" stroke-width="3"/>'],['Cube','Solid (3D)','<polygon points="22,36 56,36 56,74 22,74" fill="#d97757" stroke="#5e4633" stroke-width="2.5"/><polygon points="22,36 42,20 76,20 56,36" fill="#f0b090" stroke="#5e4633" stroke-width="2.5"/><polygon points="56,36 76,20 76,58 56,74" fill="#b4593d" stroke="#5e4633" stroke-width="2.5"/>'],['Sphere','Solid (3D)','<defs><radialGradient id="spG" cx="35%" cy="32%" r="65%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#7eb3e0"/><stop offset="1" stop-color="#35628a"/></radialGradient></defs><circle cx="50" cy="50" r="34" fill="url(#spG)" stroke="#2c4a6b" stroke-width="2.5"/>'],['Cylinder','Solid (3D)','<rect x="26" y="26" width="48" height="48" fill="#89b572" stroke="#425d36" stroke-width="2.5"/><ellipse cx="50" cy="74" rx="24" ry="9" fill="#6f9c58" stroke="#425d36" stroke-width="2.5"/><ellipse cx="50" cy="26" rx="24" ry="9" fill="#a8cf91" stroke="#425d36" stroke-width="2.5"/>']];
+const gFlatSolid=()=>{const [nm,ans,svgIn]=FLAT_SOLID[R(0,FLAT_SOLID.length-1)];
+ const svg=`<svg viewBox="0 0 100 100" width="120" height="120" role="img" aria-label="${nm}">${svgIn}</svg>`;
+ return Q(`Is a ${nm} a FLAT (2D) shape or a SOLID (3D) shape?`,svg,ans,ans==='Flat (2D)'?`A <b>${nm}</b> is completely flat (2D) — you can draw it on paper!`:`A <b>${nm}</b> is a solid (3D) shape — you can hold it in your hand!`,shuf(['Flat (2D)','Solid (3D)']))};
+const gEqualParts=()=>{const eq=R(0,1),horiz=R(0,1),ans=eq?'Yes, equal halves':'No, NOT equal';
+ const line=eq?(horiz?'<line x1="16" y1="46" x2="124" y2="46" stroke="#141413" stroke-width="3"/>':'<line x1="70" y1="12" x2="70" y2="80" stroke="#141413" stroke-width="3"/>'):(horiz?'<line x1="16" y1="28" x2="124" y2="28" stroke="#141413" stroke-width="3"/>':'<line x1="42" y1="12" x2="42" y2="80" stroke="#141413" stroke-width="3"/>');
+ const fill=eq?(horiz?'<rect x="16" y="12" width="108" height="34" fill="#f2b89b"/>':'<rect x="16" y="12" width="54" height="68" fill="#f2b89b"/>'):(horiz?'<rect x="16" y="12" width="108" height="16" fill="#f2b89b"/>':'<rect x="16" y="12" width="26" height="68" fill="#f2b89b"/>');
+ const svg=`<svg viewBox="0 0 140 92" width="175" height="115" role="img" aria-label="${eq?'Equal halves':'Unequal parts'}"><rect x="16" y="12" width="108" height="68" rx="4" fill="#fff" stroke="#141413" stroke-width="3"/>${fill}${line}</svg>`;
+ return Q('Does this shape show EQUAL halves?',svg,ans,eq?'Both parts are the EXACT same size — those are equal halves!':'One piece is bigger than the other, so those are NOT equal halves!',shuf(['Yes, equal halves','No, NOT equal']))};
+const gTallShort=()=>{const h1=R(36,88);let h2=R(36,88);while(Math.abs(h1-h2)<18)h2=R(36,88);const askTall=R(0,1);
+ const ans=(askTall?h1>h2:h1<h2)?'Tree A':'Tree B';
+ const svg=`<svg viewBox="0 0 180 110" width="210" height="128" role="img" aria-label="Comparing two bar heights"><rect x="34" y="${96-h1}" width="38" height="${h1}" rx="6" fill="#6a9bcc" stroke="#2c4a6b" stroke-width="2"/><text x="53" y="108" font-size="11" font-weight="700" text-anchor="middle" fill="#141413">A</text><rect x="108" y="${96-h2}" width="38" height="${h2}" rx="6" fill="#788c5d" stroke="#3c4c2a" stroke-width="2"/><text x="127" y="108" font-size="11" font-weight="700" text-anchor="middle" fill="#141413">B</text><line x1="16" y1="96" x2="164" y2="96" stroke="#5e4633" stroke-width="2"/></svg>`;
+ return Q(`Which one is ${askTall?'TALLER':'SHORTER'}?`,svg,ans,`Compare the tops! Bar <b>${ans.slice(-1)}</b> is ${askTall?'taller':'shorter'}.`,shuf(['Tree A','Tree B','Same height']))};
+const gNumBondSVG=l=>{const maxW=l<=1?5:10,w=R(2,maxW),a=R(0,w),b=w-a,miss=R(0,2);
+ const tW=miss===0?'?':w,tA=miss===1?'?':a,tB=miss===2?'?':b,ans=miss===0?w:miss===1?a:b;
+ const svg=`<svg viewBox="0 0 180 116" width="210" height="135" role="img" aria-label="Number bond whole ${tW}, parts ${tA} and ${tB}"><line x1="90" y1="30" x2="46" y2="86" stroke="#5e4633" stroke-width="4"/><line x1="90" y1="30" x2="134" y2="86" stroke="#5e4633" stroke-width="4"/><circle cx="90" cy="30" r="22" fill="${miss===0?'#fff3e6':'#d97757'}" stroke="#5e4633" stroke-width="3"/><text x="90" y="37" font-size="20" font-weight="800" text-anchor="middle" fill="${miss===0?'#d97757':'#fff'}">${tW}</text><circle cx="46" cy="86" r="21" fill="${miss===1?'#fff3e6':'#6a9bcc'}" stroke="#5e4633" stroke-width="3"/><text x="46" y="93" font-size="20" font-weight="800" text-anchor="middle" fill="${miss===1?'#d97757':'#fff'}">${tA}</text><circle cx="134" cy="86" r="21" fill="${miss===2?'#fff3e6':'#788c5d'}" stroke="#5e4633" stroke-width="3"/><text x="134" y="93" font-size="20" font-weight="800" text-anchor="middle" fill="${miss===2?'#d97757':'#fff'}">${tB}</text></svg>`;
+ const q=miss===0?`Number bond! ${a} and ${b} make what whole number?`:`Number bond! ${miss===1?b:a} + ? = ${w}`;
+ return Q(q,svg,ans,`The two bottom parts add up to the top whole: <b>${a} + ${b} = ${w}</b>!`,shuf([...new Set([ans,ans+1,Math.max(0,ans-1),ans+2,w+1])].slice(0,4).map(String)))};
+const gFactDrill5=()=>{const add=R(0,1);
+ if(add){const a=R(0,5),b=R(0,5-a),ans=a+b;return Q(`${a} + ${b} = ?`,`<div class="drill-eq"><span>${a}</span><b>+</b><span>${b}</span><b>=</b><span class="drill-box">?</span></div>`,ans,`Count together: <b>${a} + ${b} = ${ans}</b>!`,shuf([...new Set([ans,ans+1,Math.max(0,ans-1),ans+2,Math.max(0,ans-2)])].slice(0,4).map(String)))}
+ const a=R(1,5),b=R(0,a),ans=a-b;return Q(`${a} − ${b} = ?`,`<div class="drill-eq"><span>${a}</span><b>−</b><span>${b}</span><b>=</b><span class="drill-box">?</span></div>`,ans,`Start at ${a}, take away ${b}: <b>${a} − ${b} = ${ans}</b>!`,shuf([...new Set([ans,ans+1,Math.max(0,ans-1),ans+2,Math.max(0,a)])].slice(0,4).map(String)))};
+const gPicGraph=()=>{const rows=shuf([['☀️','Sunny'],['🌧️','Rainy'],['☁️','Cloudy'],['❄️','Snowy']]).slice(0,3);
+ const cnts=[R(1,6),R(1,6),R(1,6)];if(new Set(cnts).size<3)return gPicGraph();
+ const table=`<div style="display:grid;gap:6px;text-align:left;background:#fff;padding:10px 14px;border-radius:10px;border:2px solid #e6ddd0">${rows.map((r,i)=>`<div style="display:flex;align-items:center;gap:10px"><b style="width:68px;font-size:.95rem">${r[1]}</b><span style="font-size:1.35rem;letter-spacing:3px">${r[0].repeat(cnts[i])}</span></div>`).join('')}</div>`;
+ const mode=R(0,2);
+ if(mode===0){const k=R(0,2);return Q(`Picture graph: How many ${rows[k][1].toLowerCase()} days?`,table,cnts[k],`Count the ${rows[k][0]} symbols in the ${rows[k][1]} row: <b>${cnts[k]}</b>!`,numOpts(cnts[k]))}
+ if(mode===1){const mx=Math.max(...cnts),k=cnts.indexOf(mx);return Q('Picture graph: Which kind of weather happened the MOST?',table,rows[k][1],`The ${rows[k][1]} row has the most pictures (<b>${mx}</b>)!`,shuf([...rows.map(r=>r[1]),'All equal']))}
+ const i=0,j=1,diff=Math.abs(cnts[i]-cnts[j]);return Q(`How many MORE ${cnts[i]>cnts[j]?rows[i][1].toLowerCase():rows[j][1].toLowerCase()} days than ${cnts[i]>cnts[j]?rows[j][1].toLowerCase():rows[i][1].toLowerCase()} days?`,table,diff,`Subtract the shorter row from the longer row: ${Math.max(cnts[i],cnts[j])} − ${Math.min(cnts[i],cnts[j])} = <b>${diff}</b>!`,numOpts(diff))};
+const gSizeOrder=()=>{const em=['🐸','🍎','⭐','🧸','🎈','🚗'][R(0,5)],askBig=R(0,1);
+ const sizes=shuf([['Small','1.2rem'],['Medium','2.1rem'],['Big','3.4rem']]);
+ const labels=['A','B','C'];
+ const vis=`<div style="display:flex;align-items:flex-end;justify-content:center;gap:28px">${sizes.map((s,i)=>`<div style="text-align:center"><div style="font-size:${s[1]};line-height:1.1">${em}</div><small><b>${labels[i]}</b></small></div>`).join('')}</div>`;
+ const target=askBig?'Big':'Small',idx=sizes.findIndex(s=>s[0]===target);
+ return Q(`Which ${em} is the ${askBig?'BIGGEST':'SMALLEST'}?`,vis,labels[idx],`Look at the sizes side by side: <b>${labels[idx]}</b> is the ${askBig?'biggest':'smallest'}!`,shuf(['A','B','C','All the same']))};
+const gSkip2510=l=>{const step=[2,5,10][R(0,2)],back=l>=2&&R(0,2)===0;
+ const start=l<=1?step*R(1,4):R(10,55);
+ const seq=[0,1,2,3,4].map(i=>start+(back?-step:step)*i);if(seq.some(v=>v<0))return gSkip2510(1);
+ const miss=R(1,3),ans=seq[miss],disp=seq.map((v,i)=>i===miss?'<span class="drill-box">?</span>':`<span>${v}</span>`).join('<b>,</b>');
+ return Q(`Skip count by ${step}s ${back?'backward':'forward'}!`, `<div class="drill-eq" style="font-size:1.85rem">${disp}</div>`,ans,`Each step ${back?'subtracts':'adds'} <b>${step}</b>: ${seq.join(', ')}. Answer = <b>${ans}</b>!`,shuf([...new Set([ans,ans+step,Math.max(0,ans-step),ans+1,Math.max(0,ans-1)])].slice(0,4).map(String)))};
+const gFracSet=()=>{const tot=R(3,6),part=R(1,tot-1),ans=`${part}/${tot}`;
+ const row=shuf([...Array(part).fill('🟠'),...Array(tot-part).fill('⚪')]).join(' ');
+ const opts=shuf([...new Set([ans,`${tot-part}/${tot}`,`${part}/${tot+1}`,`${Math.min(tot,part+1)}/${tot}`,`1/${tot}`])].slice(0,4));
+ return Q('What fraction of the circles are ORANGE?',`<div style="font-size:2rem;letter-spacing:6px">${row}</div>`,ans,`There are <b>${part}</b> orange circles out of <b>${tot}</b> circles total → <b>${ans}</b>!`,opts)};
+const gFracShape=()=>{const d=[2,3,4,5,6,8][R(0,5)],n=R(1,d-1),ans=`${n}/${d}`,cw=32;
+ const rects=Array.from({length:d},(_,i)=>`<rect x="${12+i*cw}" y="16" width="${cw}" height="46" fill="${i<n?'#d97757':'#fff'}" stroke="#5e4633" stroke-width="2.5"/>`).join('');
+ const svg=`<svg viewBox="0 0 ${24+d*cw} 78" width="${Math.min(280,24+d*cw)}" role="img" aria-label="${n} of ${d} shaded">${rects}</svg>`;
+ const opts=shuf([...new Set([ans,`${d-n}/${d}`,`${n}/${d+1}`,`${Math.min(d,n+1)}/${d}`,`1/${d}`])].slice(0,4));
+ return Q('What fraction of the shape is shaded?',svg,ans,`Count shaded parts (<b>${n}</b>) over ALL equal parts (<b>${d}</b>) → <b>${ans}</b>!`,opts)};
+const ONES_W=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS_W=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const numToWords=n=>{if(n<20)return ONES_W[n];const h=Math.floor(n/100),r=n%100;const hw=h?ONES_W[h]+' hundred':'';const rw=r===0?'':r<20?ONES_W[r]:TENS_W[Math.floor(r/10)]+(r%10?'-'+ONES_W[r%10]:'');return [hw,rw].filter(Boolean).join(' ')};
+const gNumWords=()=>{const n=R(105,989),w=numToWords(n);
+ if(R(0,1)){const ds=shuf([n+10,Math.max(100,n-10),n+100<1000?n+100:n-100,Math.floor(n/10)*10+(n%10===0?5:0)]);
+  return Q(`Which number matches "${w}"?`,`<span class="big">🔤→🔢</span>`,String(n),`"${w}" = <b>${Math.floor(n/100)}</b> hundreds, <b>${Math.floor((n%100)/10)}</b> tens, <b>${n%10}</b> ones → <b>${n}</b>!`,shuf([...new Set([n,...ds])].slice(0,4).map(String)))}
+ const ws=[numToWords(n+10<1000?n+10:n-10),numToWords(Math.max(100,n-100)),numToWords(n+1<1000?n+1:n-1)];
+ return Q(`How do you write ${n} in words?`,`<span class="big">${n}</span>`,w,`Break it into hundreds, tens, and ones: <b>${w}</b>!`,shuf([...new Set([w,...ws])].slice(0,4)))};
+const gAssocProp=()=>{const a=R(1,8),b=R(1,8),c=R(1,8),ans=b;
+ return Q('Associative property! Fill in the missing number.',`<div class="drill-eq" style="font-size:1.6rem"><span>(${a} + ${b}) + ${c} = ${a} + (</span><span class="drill-box">?</span><span>+ ${c})</span></div>`,ans,`Grouping numbers in different ways does NOT change the sum! The missing number is <b>${ans}</b>!`,shuf([...new Set([ans,a,c,ans+1,ans+2])].slice(0,4).map(String)))};
+const gAddRegroup=()=>{const o1=R(5,9),o2=R(10-o1,9),t1=R(1,4),t2=R(1,4),a=t1*10+o1,b=t2*10+o2,ans=a+b,os=o1+o2;
+ return Q(`Add WITH regrouping (carry the 1): ${a} + ${b} = ?`,colv(a,b,'+'),ans,`1) <b>Ones:</b> ${o1} + ${o2} = <b>${os}</b> → write <b>${os%10}</b>, carry <b>1</b> ten!<br>2) <b>Tens:</b> ${t1} + ${t2} + 1 = <b>${t1+t2+1}</b><br>Total: <b>${a} + ${b} = ${ans}</b>!`,numOpts(ans))};
+const gMissAdd100=()=>{const a=R(12,68),b=R(10,99-a),tot=a+b,missA=R(0,1),ans=missA?a:b;
+ return Q('Find the missing number to make the equation true!',missA?`<div class="drill-eq"><span class="drill-box">?</span><b>+</b><span>${b}</span><b>=</b><span>${tot}</span></div>`:`<div class="drill-eq"><span>${a}</span><b>+</b><span class="drill-box">?</span><b>=</b><span>${tot}</span></div>`,ans,`Subtract to find the missing part: ${tot} − ${missA?b:a} = <b>${ans}</b>!`,numOpts(ans))};
+const gRepAdd=()=>{const a=R(2,5),b=R(2,5),sumStr=Array(a).fill(b).join(' + '),ans=`${a} × ${b}`;
+ const swapped=`${b} × ${a}`;
+ const ds=[`${a} + ${b}`,`${a+1} × ${b}`,`${a} × ${b+1}`,`${Math.max(1,a-1)} × ${b}`,`${b+1} × ${b}`].filter(x=>x!==ans&&x!==swapped);
+ const opts=shuf([ans,...[...new Set(ds)].slice(0,3)]);
+ return Q('Which multiplication matches this repeated addition?',`<div class="drill-eq" style="font-size:1.85rem"><span>${sumStr}</span></div>`,ans,`We added <b>${b}</b> together <b>${a}</b> times → <b>${a} × ${b} = ${a*b}</b>!`,opts)};
+const gMulDrill5=()=>{const a=R(0,5),b=R(0,5),ans=a*b;
+ return Q(`Multiply quickly: ${a} × ${b} = ?`,`<div class="drill-eq"><span>${a}</span><b>×</b><span>${b}</span><b>=</b><span class="drill-box">?</span></div>`,ans,`Count ${a} groups of ${b} → <b>${ans}</b>!`,shuf([...new Set([ans,a+b,ans+b||1,Math.max(0,ans-1),ans+2])].slice(0,4).map(String)))};
+const gCommProp=()=>{const a=R(2,9);let b=R(2,9);while(b===a)b=R(2,9);
+ return Q('Multiply in any order! Fill in the missing number.',`<div class="drill-eq"><span>${a} × ${b}</span><b>=</b><span>${b} ×</span><span class="drill-box">?</span></div>`,a,`Commutative property: swapping the numbers gives the same product! <b>${a} × ${b} = ${b} × ${a}</b>.`,shuf([...new Set([a,b,a+1,Math.max(1,a-1),a+b])].slice(0,4).map(String)))};
+
+const RSM=[
+ [1,gSkip10s],[1,gCount100],[1,gBase10],[1,gClassifyShape],[1,gFlatSolid],[1,gEqualParts],[1,gTallShort],[1,gNumBondSVG],[1,gFactDrill5],[1,gPicGraph],[1,gSizeOrder],[1,gSkip2510],
+ [1,gCountObj],[1,gMake10],[1,gDaysWeek],[1,gCompareObj],[1,gOneMore],[1,gBond],[1,gOdd],[1,gStamps],[1,gFamily],[1,gClock],[1,gBetween],[1,gOrdinal],[1,gAmPm],
+ [2,gFracSet],[2,gFracShape],[2,gNumWords],[2,gAssocProp],[2,gAddRegroup],[2,gMissAdd100],[2,gRepAdd],[2,gMulDrill5],[2,gCommProp],
+ [2,gPlaceVal],[2,gRound10],[2,gCoins],[2,gBarGraph],[2,gArray],[2,gShapes23],[2,gSlideFlipTurn],[2,gPattern],[2,gCompare],[2,gArrow],[2,gMartian],[2,gFindX],[2,gMissing],[2,gWord],[2,gEasy],[2,gDouble],[2,gColumn],[2,gFrog],[2,gPerim],
+ [3,gRound100],[3,gArea],[3,gDivRem],[3,gAngles],[3,gThought],[3,gBalance],
+ [4,gDecCompare],[4,gFactors],[4,gMult2x1],[4,gVolume],[4,gSquares],[4,gTriangles],[4,gSumDiff],[4,gPEMDAS],[4,gMeanRange],[4,gPercent],[4,gFracUnlike]
+];
 function rsmQ(l){const p=RSM.filter(x=>l>=x[0]&&l<=x[0]+3);return p[R(0,p.length-1)][1](l)}
 
 /* ---------- Weights & Lengths (balance scales, rulers, units) ---------- */
@@ -284,30 +377,29 @@ function makeQLegacy(t){
     if(t=='add'){
       const mx=diffMax(l,[10,20,40,80,200,600]);
       const style=Math.random();
-      if(l<=3&&style<0.32){
+      if(l===1&&style<0.28)q=gFactDrill5();
+      else if(l<=2&&style<0.44)q=gNumBondSVG(l);
+      else if(l>=2&&style<0.56)q=gAddRegroup();
+      else if(l>=2&&style<0.66)q=gAssocProp();
+      else if(l>=2&&style<0.75)q=gMissAdd100();
+      else if(l<=3&&style<0.84){
         // Crisp horizontal fact drill (mental fluency, sums up to 20 at early levels)
         const hi=l===1?9:l===2?10:15;
         const a=R(0,hi),b=R(1,hi),ans=a+b;
         const big=Math.max(a,b),sm=Math.min(a,b);
         q={q:`${a} + ${b} = ?`,vis:`<div class="drill-eq"><span>${a}</span><b>+</b><span>${b}</span><b>=</b><span class="drill-box">?</span></div>`,ans:String(ans),opts:numOpts(ans),
         lesson:`Count up from the bigger number: start at <b>${big}</b> and add <b>${sm}</b> → <b>${ans}</b>.<br><small>${a} + ${b} = ${ans}</small>`}
-      } else if(l>=2&&style<0.55){
+      } else if(l>=2&&style<0.90){
         // Three-addend drill (pairs that make 10 when possible)
         const a=R(1,9),b=10-a,c=R(1,9),order=shuf([a,b,c]),ans=a+b+c;
         q={q:`${order[0]} + ${order[1]} + ${order[2]} = ?`,vis:`<div class="drill-eq"><span>${order[0]}</span><b>+</b><span>${order[1]}</span><b>+</b><span>${order[2]}</span><b>=</b><span class="drill-box">?</span></div>`,ans:String(ans),opts:numOpts(ans),
         lesson:`Spot the friendly pair first! <b>${a} + ${b} = 10</b>, then 10 + ${c} = <b>${ans}</b>.`}
-      } else if(l>=2&&style<0.76){
+      } else if(l>=2&&style<0.96){
         // Vertical 2-digit addition WITHOUT regrouping (ones sum < 10, clear tens/ones place-value alignment)
         const t1=R(1,l>=4?7:5),o1=R(0,8),t2=R(1,Math.min(8-t1,5)),o2=R(1,9-o1);
         const a=t1*10+o1,b=t2*10+o2,ans=a+b;
         q={q:`Add the ones, then the tens: ${a} + ${b} = ?`,vis:colv(a,b,'+'),ans:String(ans),opts:numOpts(ans),
         lesson:`Line up the columns:<br>1) <b>Ones:</b> ${o1} + ${o2} = <b>${o1+o2}</b><br>2) <b>Tens:</b> ${t1} + ${t2} = <b>${t1+t2}</b> (${(t1+t2)*10})<br>Put them together: <b>${a} + ${b} = ${ans}</b>!`}
-      } else if(l>=2&&style<0.88){
-        // Missing addend drill (fact-family fluency)
-        const a=R(Math.max(1,Math.floor(mx/4)),mx-1),b=R(1,mx-a),ans=a+b;
-        const miss=R(0,1);
-        if(miss==0)q={q:`? + ${b} = ${ans}`,vis:`<div class="drill-eq"><span class="drill-box">?</span><b>+</b><span>${b}</span><b>=</b><span>${ans}</span></div>`,ans:String(a),opts:numOpts(a),lesson:`Think: what number plus ${b} makes ${ans}? ${ans} − ${b} = <b>${a}</b>. Check: <b>${a} + ${b} = ${ans}</b>`};
-        else q={q:`${a} + ? = ${ans}`,vis:`<div class="drill-eq"><span>${a}</span><b>+</b><span class="drill-box">?</span><b>=</b><span>${ans}</span></div>`,ans:String(b),opts:numOpts(b),lesson:`Count up from ${a} to ${ans}: ${ans} − ${a} = <b>${b}</b>. Check: <b>${a} + ${b} = ${ans}</b>`};
       } else {
         const a=R(1,mx-1),b=R(1,mx-a),ans=a+b;
         q={q:`${a} + ${b} = ?`,vis:`${blocks(a)}<span class="op">➕</span>${blocks(b)}`,ans:String(ans),opts:numOpts(ans),
@@ -316,7 +408,9 @@ function makeQLegacy(t){
     }
     if(t=='sub'){
       const mx=diffMax(l,[10,20,40,80,200,600]);
-      if(l>=3&&Math.random()<(0.25+0.1*Math.min(l,5))){
+      if(l===1&&Math.random()<0.3)q=gFactDrill5();
+      else if(l<=2&&Math.random()<0.25)q=gNumBondSVG(l);
+      else if(l>=3&&Math.random()<(0.25+0.1*Math.min(l,5))){
         const a=R(Math.floor(mx/3),mx),b=R(1,a-1),ans=a-b;
         const miss=R(0,2);
         if(miss==0)q={q:`? − ${b} = ${ans}`,vis:`❓ ➖ ${b} = ${ans}`,ans:String(a),opts:numOpts(a),lesson:`What number minus ${b} leaves ${ans}?<br><b>${a} − ${b} = ${ans}</b>`};
@@ -329,6 +423,11 @@ function makeQLegacy(t){
       }
     }
     if(t=='mul'){
+      const mr=Math.random();
+      if(l<=3&&mr<0.22)q=gRepAdd();
+      else if(l<=2&&mr<0.44)q=gMulDrill5();
+      else if(l<=4&&mr<0.58)q=gCommProp();
+      else {
       const mx=diffMax(l,[5,8,10,12,14,16]);
       let a,b;
       if(l>=5){a=R(6,mx+2);b=R(4,12)}
@@ -339,19 +438,30 @@ function makeQLegacy(t){
       const g=l>=5?`${blocks(a)}<span class="op">× ${b}</span>`:`<div class="grid" style="--d:${d};grid-template-columns:repeat(${b},var(--d))">${'<span></span>'.repeat(a*b)}</div>`;
       q={q:`${a} × ${b} = ?`,vis:g,ans:String(ans),opts:numOpts(ans),
       lesson:l>=5?`Break it apart! ${a} = ${a-a%10} + ${a%10}.<br>${a-a%10} × ${b} = ${(a-a%10)*b} and ${a%10} × ${b} = ${a%10*b}<br><b>${(a-a%10)*b} + ${a%10*b} = ${ans}</b>`:`Times means equal rows! ${a} rows with ${b} in each.<div class="vis">${g}</div>Skip count by ${b}: ${Array.from({length:a},(_,i)=>b*(i+1)).join(', ')}<br><b>${a} × ${b} = ${ans}</b>`}
+      }
     }
     if(t=='frac'&&l>=4)q=fracHard(l);
     if(t=='frac'&&l<4){
+      const fr=Math.random();
+      if(l===1&&fr<0.38)q=gEqualParts();
+      else if(fr<0.34)q=gFracSet();
+      else if(fr<0.62)q=gFracShape();
+      else {
       const d=[[2,4],[2,3,4,6],[3,4,5,6,8]][l-1];const dd=d[R(0,d.length-1)],n=R(1,dd-1);
       const all=[];for(let i=1;i<dd;i++)all.push(`${i}/${dd}`);
       const alt=[`${n}/${dd+1}`,`${n+1}/${dd}`,`${dd}/${n}`].filter(x=>x!==`${n}/${dd}`);
       const o=new Set([`${n}/${dd}`]);for(const x of shuf(all.concat(alt))){if(o.size>=4)break;o.add(x)}
       q={q:'What fraction is colored?',vis:pie(n,dd),ans:`${n}/${dd}`,opts:shuf([...o]),
       lesson:`The circle is cut into <b>${dd}</b> equal parts. <b>${n}</b> parts are colored.<div class="vis">${pie(n,dd)}</div><b>${n}/${dd}</b> — "${n} out of ${dd}"`}
+      }
     }
     if(t=='pat'){
       const E=shuf(['🍎','🍌','🍇','⭐','🐶','🐱','🚗','🌈','🔵','🟢']);
-      if(l<3){
+      const pr=Math.random();
+      if(l===1&&pr<0.32)q=gSkip10s();
+      else if(l===1&&pr<0.55)q=gCount100();
+      else if(l<=3&&pr<0.38)q=gSkip2510(l);
+      else if(l<3){
         const u=l==1?[E[0],E[1]]:shuf([[E[0],E[1],E[2]],[E[0],E[0],E[1]],[E[0],E[1],E[1]]])[0];
         const len=u.length*2+R(1,u.length-1);const seq=Array.from({length:len},(_,i)=>u[i%u.length]);const ans=u[len%u.length];
         let opts=shuf([...new Set([ans,...u,...E.slice(3)])].slice(0,4));if(!opts.includes(ans))opts[0]=ans;
