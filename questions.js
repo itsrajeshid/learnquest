@@ -94,7 +94,121 @@ const gWord=l=>{const hi=l<=2?50:l<=3?100:l<=4?200:900,n1=nm(),Tm=[];
   Tm.push(()=>{const a=R(10,40+l*10),d=R(5,30);return Q(`${n1} bought a shirt for $${a} and shoes for $${d} more than the shirt. How much did ${n1} spend in all?`,'<span class="big">👕👟</span>',2*a+d,`The shoes cost ${a} + ${d} = $${a+d}. In all: ${a} + ${a+d} = <b>$${2*a+d}</b>.`)})}
  if(l>=4)Tm.push(()=>{const a=R(60,hi),b=R(10,a-10),c=R(2,b-2);return Q(`Brian cuts a ${b} cm piece from ${a} cm of rope. He needs another piece that is ${c} cm shorter than the piece he cut. How long is the other piece?`,'<span class="big">🧵</span>',b-c,`Shorter means subtract: ${b} − ${c} = <b>${b-c}</b> cm.`)});
  return Tm[R(0,Tm.length-1)]()};
-const RSM=[[1,gOneMore],[1,gBond],[1,gOdd],[1,gStamps],[1,gFamily],[1,gClock],[2,gPattern],[2,gCompare],[2,gArrow],[2,gMartian],[2,gFindX],[2,gMissing],[2,gWord],[2,gEasy],[2,gDouble],[2,gColumn],[2,gFrog],[2,gPerim],[3,gThought],[3,gBalance],[4,gSquares],[4,gTriangles],[4,gSumDiff]];
+/* --- Original Grade 2 Curriculum Generators (inspired by public Common Core Grade 2 topic list) --- */
+const gPlaceVal=l=>{const big=l>=3,n=big?R(123,987):R(21,98),s=String(n),idx=R(0,s.length-1),placeNames=s.length===3?['hundreds','tens','ones']:['tens','ones'],mult=10**(s.length-1-idx),dig=+s[idx],val=dig*mult;
+ const hl=s.split('').map((c,i)=>i===idx?`<u style="color:#d97757">${c}</u>`:c).join('');
+ const otherDig=+s.split('').find(c=>+c!==dig&&+c>0)||1;
+ const raw=[val,dig,dig*10,dig*100,otherDig,otherDig*10,otherDig*100,val+10,Math.max(0,val-10)];
+ const uniq=[...new Set(raw.map(String))];
+ const opts=shuf([String(val),...uniq.filter(x=>x!==String(val)).slice(0,3)]);
+ return Q(`What is the VALUE of the underlined digit in ${n}?`,`<span class="big" style="letter-spacing:3px">${hl}</span>`,val,`The underlined digit <b>${dig}</b> is in the <b>${placeNames[idx]}</b> place, so its value is ${dig} × ${mult} = <b>${val}</b>.`,opts)};
+const gRound10=l=>{const n=l>=3?R(105,895):R(12,96);if(n%10===0)return gRound10(l);
+ const lo=Math.floor(n/10)*10,hi=lo+10,ans=(n%10>=5)?hi:lo;
+ return Q(`Round ${n} to the nearest ten.`,`<span class="big">${lo} ··· <b>${n}</b> ··· ${hi}</span>`,ans,`Look at the ones digit (<b>${n%10}</b>). ${n%10>=5?'5 or more? Round UP':'4 or less? Round DOWN'} to <b>${ans}</b>.`,shuf([...new Set([ans,ans===hi?lo:hi,lo-10>=0?lo-10:hi+10,hi+10])].slice(0,4).map(String)))};
+const gBetween=l=>{const max=l>=3?990:95,a=R(10,max),mode=R(0,2);
+ if(mode===0)return Q(`Which number comes just BEFORE ${a}?`,`<span class="big">❓, ${a}, ${a+1}</span>`,a-1,`Count back 1 from ${a}: <b>${a-1}</b>.`);
+ if(mode===1)return Q(`Which number comes just AFTER ${a}?`,`<span class="big">${a-1}, ${a}, ❓</span>`,a+1,`Count forward 1 from ${a}: <b>${a+1}</b>.`);
+ return Q(`Which number is RIGHT BETWEEN ${a} and ${a+2}?`,`<span class="big">${a}, ❓, ${a+2}</span>`,a+1,`The number between ${a} and ${a+2} is <b>${a+1}</b>.`)};
+const ORD_NM=['1st','2nd','3rd','4th','5th','6th','7th','8th'];
+const ORD_EM=['🐢','🐰','🦊','🐼','🐸','🦁','🐧','🐶'];
+const gOrdinal=l=>{const count=l<=2?5:7,arr=shuf(ORD_EM).slice(0,count),pick=R(0,count-1),ans=ORD_NM[pick];
+ return Q(`Starting from the left, what position is ${arr[pick]} in line?`,`<span class="big" style="letter-spacing:4px">${arr.join(' ')}</span>`,ans,`Count from the left: ${arr.map((e,i)=>`${e}=${ORD_NM[i]}`).join(', ')}. So ${arr[pick]} is <b>${ans}</b>.`,shuf([ans,...shuf(ORD_NM.slice(0,count).filter(x=>x!==ans)).slice(0,3)]))};
+const gCoins=l=>{const q=R(0,l>=3?3:2),d=R(1,3),n=R(0,3),p=R(0,4),tot=q*25+d*10+n*5+p;
+ if(tot===0)return gCoins(l);
+ const vis=[...Array(q).fill('25¢'),...Array(d).fill('10¢'),...Array(n).fill('5¢'),...Array(p).fill('1¢')].map(v=>`<span class="pill" style="font-size:1rem;padding:6px 10px">${v}</span>`).join(' ');
+ return Q('How much money is shown altogether?',`<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${vis}</div>`,`${tot}¢`,`Add the coins from biggest to smallest: ${q}×25¢ + ${d}×10¢ + ${n}×5¢ + ${p}×1¢ = <b>${tot}¢</b>.`,shuf([`${tot}¢`,`${tot+5}¢`,`${Math.max(1,tot-5)}¢`,`${tot+10}¢`]))};
+const gBarGraph=l=>{const labels=shuf([['🍎','Apples'],['🍌','Bananas'],['🍓','Berries'],['🍊','Oranges'],['🍇','Grapes']]).slice(0,4);
+ const vals=labels.map(()=>R(2,9));const uniqCheck=new Set(vals);if(uniqCheck.size<3)return gBarGraph(l);
+ const mx=Math.max(...vals),mode=R(0,2);
+ const bars=labels.map(([e,nm],i)=>`<g><rect x="${30+i*62}" y="${110-vals[i]*10}" width="38" height="${vals[i]*10}" rx="4" fill="${['#d97757','#6a9bcc','#788c5d','#e8c36a'][i]}"/><text x="${49+i*62}" y="128" font-size="14" text-anchor="middle">${e}</text><text x="${49+i*62}" y="${104-vals[i]*10}" font-size="11" font-weight="700" text-anchor="middle" fill="#141413">${vals[i]}</text></g>`).join('');
+ const svg=`<svg viewBox="0 0 280 140" width="280" height="140" role="img" aria-label="Bar graph">${bars}<line x1="18" y1="110" x2="268" y2="110" stroke="#141413" stroke-width="2"/></svg>`;
+ if(mode===0){const pick=R(0,3);return Q(`According to the bar graph, how many ${labels[pick][1].toLowerCase()} were counted?`,svg,vals[pick],`Follow the ${labels[pick][1]} bar up to its label: <b>${vals[pick]}</b>.`)}
+ if(mode===1){const i=R(0,3),j=(i+1)%4,diff=Math.abs(vals[i]-vals[j]);return Q(`How many MORE ${vals[i]>=vals[j]?labels[i][1].toLowerCase():labels[j][1].toLowerCase()} than ${vals[i]>=vals[j]?labels[j][1].toLowerCase():labels[i][1].toLowerCase()}?`,svg,diff,`Subtract the shorter bar from the taller bar: ${Math.max(vals[i],vals[j])} − ${Math.min(vals[i],vals[j])} = <b>${diff}</b>.`)}
+ const sum=vals.reduce((a,b)=>a+b,0);return Q('How many fruits were counted in ALL on the bar graph?',svg,sum,`Add every bar together: ${vals.join(' + ')} = <b>${sum}</b>.`)};
+const gAmPm=()=>{const items=[['eating breakfast before school','A.M.'],['watching the stars at bedtime','P.M.'],['seeing the sunrise','A.M.'],['eating dinner with family','P.M.'],['waking up in the morning','A.M.'],['reading a bedtime story','P.M.']];
+ const [act,ans]=items[R(0,items.length-1)];
+ return Q(`When do you usually spend time ${act}?`,'<span class="big">🌅🌙</span>',ans,`A.M. is morning (midnight to noon). P.M. is afternoon and night (noon to midnight). So <b>${ans}</b>!`,shuf(['A.M.','P.M.','Both always','Neither']))};
+const gArray=l=>{const r=R(2,5),c=R(2,5),em=['⭐','🍪','🌸','🍎','🎈'][R(0,4)],grid=Array.from({length:r},()=>`<div>${em.repeat(c)}</div>`).join('');
+ return Q(`Look at the array (${r} rows of ${c}). Which multiplication sentence matches?`,`<div style="line-height:1.25;font-size:1.55rem">${grid}</div>`,`${r} × ${c} = ${r*c}`,`${r} equal rows with ${c} in each row means <b>${r} × ${c} = ${r*c}</b>.`,shuf([`${r} × ${c} = ${r*c}`,`${r} + ${c} = ${r+c}`,`${r} × ${c+1} = ${r*(c+1)}`,`${r+1} × ${c} = ${(r+1)*c}`]))};
+const gShapes23=()=>{const bank=[['How many flat faces does a cube have?','🧊','6','4,8,12','A cube has 6 equal square faces!'],['How many corners (vertices) does a pentagon have?','⬠','5','4,6,8','A pentagon has 5 sides and 5 corners!'],['How many sides does an octagon have?','🛑','8','6,7,9','A stop sign is an octagon with 8 sides!'],['Which shape has NO corners and rolls smoothly?','⚽','Sphere','Cube,Pyramid,Rectangular prism','A sphere is completely round like a ball!'],['How many lines of symmetry does a square have?','🟦','4','1,2,3','You can fold a square vertically, horizontally, or diagonally either way — 4 lines!'],['How many equal faces does a rectangular prism (cereal box) have?','📦','6','4,5,8','A box has top, bottom, front, back, left, and right — 6 faces!']];
+ const [q,em,ans,dis,les]=bank[R(0,bank.length-1)];return Q(q,`<span class="big">${em}</span>`,ans,les,shuf([ans,...dis.split(',')]))};
+
+/* --- Original K-1 Curriculum Generators (inspired by public Common Core K-1 topic list) --- */
+const K_EM=['🍎','⭐','🐸','🐞','🌸','🍪','🦆','🎈'];
+const gCountObj=l=>{const n=l<=1?R(3,10):R(7,16),em=K_EM[R(0,K_EM.length-1)],rows=n<=5?em.repeat(n):`${em.repeat(Math.ceil(n/2))}<br>${em.repeat(Math.floor(n/2))}`;
+ return Q(`Count carefully! How many ${em} are there?`,`<div style="font-size:2rem;line-height:1.4">${rows}</div>`,n,`Point and count each ${em} one by one: there are <b>${n}</b>!`,shuf([...new Set([n,n+1,Math.max(1,n-1),n+2])].slice(0,4).map(String)))};
+const gMake10=()=>{const a=R(1,9),b=10-a,cells=Array.from({length:10},(_,i)=>`<span style="display:inline-flex;width:28px;height:28px;border:2px solid #5e4633;border-radius:6px;align-items:center;justify-content:center;background:${i<a?'#d97757':'#fff'};color:#fff;font-size:.9rem">${i<a?'●':''}</span>`).join('');
+ return Q(`How many more dots do you need to MAKE 10?`,`<div style="display:grid;grid-template-columns:repeat(5,28px);gap:5px;justify-content:center">${cells}</div>`,b,`There are <b>${a}</b> filled squares. Count the empty squares: ${a} + <b>${b}</b> = <b>10</b>!`,shuf([...new Set([b,b+1,Math.max(0,b-1),a])].slice(0,4).map(String)))};
+const DAYS_W=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const gDaysWeek=()=>{const i=R(0,6),next=R(0,1),ans=DAYS_W[(i+(next?1:6))%7];
+ return Q(`Which day of the week comes ${next?'RIGHT AFTER':'RIGHT BEFORE'} ${DAYS_W[i]}?`,'<span class="big">📅</span>',ans,`In order: ${DAYS_W.map(d=>d.slice(0,3)).join(' → ')}. ${next?'After':'Before'} ${DAYS_W[i]} is <b>${ans}</b>!`,shuf([ans,...shuf(DAYS_W.filter(d=>d!==ans&&d!==DAYS_W[i])).slice(0,3)]))};
+const gCompareObj=()=>{const a=R(2,9);let b=R(2,9);while(b===a)b=R(2,9);const e1=K_EM[R(0,3)],e2=K_EM[R(4,7)],more=R(0,1);
+ const ans=(more?a>b:a<b)?`Group A (${e1})`:`Group B (${e2})`;
+ return Q(`Which group has ${more?'MORE':'FEWER'}?`,`<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center"><div><small><b>Group A</b></small><div style="font-size:1.5rem">${e1.repeat(a)}</div></div><div><small><b>Group B</b></small><div style="font-size:1.5rem">${e2.repeat(b)}</div></div></div>`,ans,`Group A has <b>${a}</b> and Group B has <b>${b}</b>. So <b>${ans}</b> has ${more?'more':'fewer'}!`,shuf([`Group A (${e1})`,`Group B (${e2})`,'They are equal']))};
+
+/* --- Original Grade 3-4 Curriculum Generators (inspired by public Common Core Grade 3-4 topic list) --- */
+const gRound100=l=>{const n=l>=4?R(1050,8950):R(108,988);if(n%100===0)return gRound100(l);
+ const lo=Math.floor(n/100)*100,hi=lo+100,ans=(n%100>=50)?hi:lo;
+ return Q(`Round ${fmt(n)} to the nearest hundred.`,`<span class="big">${fmt(lo)} ··· <b>${fmt(n)}</b> ··· ${fmt(hi)}</span>`,fmt(ans),`Look at the tens digit (<b>${Math.floor((n%100)/10)}</b>). ${n%100>=50?'50 or more? Round UP':'Less than 50? Round DOWN'} to <b>${fmt(ans)}</b>.`,shuf([...new Set([ans,ans===hi?lo:hi,Math.max(0,lo-100),hi+100])].slice(0,4).map(fmt)))};
+const gArea=l=>{const w=R(2,l>=4?9:6),h=R(2,l>=4?7:5),ans=w*h,cw=24;
+ const rects=[];for(let r=0;r<h;r++)for(let c=0;c<w;c++)rects.push(`<rect x="${12+c*cw}" y="${12+r*cw}" width="${cw}" height="${cw}" fill="#f6e3c8" stroke="#d97757" stroke-width="1.5"/>`);
+ const svg=`<svg viewBox="0 0 ${24+w*cw} ${24+h*cw}" width="${Math.min(240,24+w*cw)}" role="img" aria-label="${w} by ${h} unit grid">${rects.join('')}</svg>`;
+ return Q(`What is the area of this ${w} × ${h} rectangle (in square units)?`,svg,ans,`Multiply length × width: ${w} × ${h} = <b>${ans}</b> square units!`,shuf([...new Set([ans,2*(w+h),ans+w,Math.max(1,ans-h)])].slice(0,4).map(String)))};
+const gDivRem=l=>{const d=R(2,l>=4?9:6),q=R(2,9),rem=l>=3?R(1,d-1):0,n=d*q+rem,ans=rem?`${q} R ${rem}`:`${q}`;
+ const rawOpts=rem?[ans,`${q+1} R ${rem}`,`${Math.max(1,q-1)} R ${rem}`,`${q} R ${(rem+1)%d}`,`${q+2} R ${rem}`,`${q} R 0`]:numOpts(q);
+ const opts=shuf([...new Set(rawOpts)].slice(0,4));
+ return Q(`${n} ÷ ${d} = ?`,`<div class="drill-eq"><span>${n}</span><b>÷</b><span>${d}</span><b>=</b><span class="drill-box">?</span></div>`,ans,rem?`${d} × ${q} = ${d*q}, and ${n} − ${d*q} = ${rem} left over → <b>${q} R ${rem}</b>!`:`${d} × ${q} = ${n}, so ${n} ÷ ${d} = <b>${q}</b>!`,opts)};
+const gAngles=()=>{const spec=shuf([['Acute','35°','M 40 90 L 120 90 M 40 90 L 104 42','Smaller than a square corner (less than 90°).'],['Right','90°','M 40 90 L 120 90 M 40 90 L 40 20','Forms an exact square corner (exactly 90°).'],['Obtuse','130°','M 60 90 L 130 90 M 60 90 L 18 32','Wider than a square corner (between 90° and 180°).'],['Straight','180°','M 16 70 L 134 70','Opens all the way into a flat straight line (180°).']])[0];
+ const svg=`<svg viewBox="0 0 150 110" width="160" height="110" role="img" aria-label="${spec[1]} angle"><path d="${spec[2]}" fill="none" stroke="#d97757" stroke-width="5" stroke-linecap="round"/><text x="75" y="106" font-size="12" font-weight="700" text-anchor="middle" fill="#5e4633">${spec[1]}</text></svg>`;
+ return Q('What type of angle is shown?',svg,spec[0],`<b>${spec[0]} angle:</b> ${spec[3]}`,shuf(['Acute','Right','Obtuse','Straight']))};
+const gDecCompare=()=>{const a=R(10,99),b=R(10,99),da=(a/100).toFixed(R(0,1)?2:1),db=(b/100).toFixed(R(0,1)?2:1),va=Number(da),vb=Number(db),ans=va<vb?'<':va>vb?'>':'=';
+ return Q('Compare the decimals. Which sign fits?',`<div class="drill-eq"><span>${da}</span><span class="drill-box">◯</span><span>${db}</span></div>`,ans,`Line up the decimal points: ${va.toFixed(2)} is ${ans==='<'?'less than':ans==='>'?'greater than':'equal to'} ${vb.toFixed(2)}. So <b>${ans}</b>!`,shuf(['<','>','=']))};
+const gFactors=()=>{const primes=[7,11,13,17,19,23,29,31],comps=[9,12,15,16,18,21,24,25,27,28];
+ if(R(0,1)){const p=primes[R(0,primes.length-1)],ds=shuf(comps).slice(0,3);return Q('Which number is PRIME (only factors are 1 and itself)?','<span class="big">🔍</span>',p,`<b>${p}</b> has only 2 factors: 1 and ${p}. All the others can be divided evenly by smaller numbers!`,shuf([p,...ds].map(String)))}
+ const n=[12,16,18,20,24,30][R(0,5)],allF=[];for(let i=1;i<=n;i++)if(n%i===0)allF.push(i);
+ const f=allF[R(1,allF.length-2)],bad=[];for(let i=2;i<n;i++)if(n%i!==0)bad.push(i);
+ return Q(`Which number is a FACTOR of ${n}?`,'<span class="big">🧩</span>',f,`${n} ÷ ${f} = <b>${n/f}</b> with zero left over! So ${f} is a factor of ${n}.`,shuf([f,...shuf(bad).slice(0,3)].map(String)))};
+const gMult2x1=()=>{const t=R(1,6),o=R(2,9),a=t*10+o,b=R(2,6),ans=a*b;
+ return Q(`${a} × ${b} = ?`,`<div class="drill-eq"><span>${a}</span><b>×</b><span>${b}</span><b>=</b><span class="drill-box">?</span></div>`,ans,`Break apart ${a} into ${t*10} + ${o}:<br>${t*10} × ${b} = ${t*10*b}, and ${o} × ${b} = ${o*b}.<br>Add: ${t*10*b} + ${o*b} = <b>${ans}</b>!`,numOpts(ans))};
+const gVolume=()=>{const l=R(2,6),w=R(2,5),h=R(2,4),ans=l*w*h;
+ const opts=shuf([...new Set([`${ans} cm³`,`${l+w+h} cm³`,`${l*w+h} cm³`,`${ans+l} cm³`,`${ans+w*h} cm³`,`${Math.max(1,ans-l)} cm³`])].slice(0,4));
+ return Q(`Find the volume of a rectangular box: length ${l} cm, width ${w} cm, height ${h} cm.`,'<span class="big">📦</span>',`${ans} cm³`,`Volume = length × width × height = ${l} × ${w} × ${h} = <b>${ans} cm³</b>!`,opts)};
+
+/* --- Original Grade 5 Curriculum Generators (inspired by public Common Core Grade 5 topic list) --- */
+const gPEMDAS=()=>{const a=R(2,9),b=R(2,6),c=R(2,6),ans=a+b*c,wrong=(a+b)*c;
+ if(R(0,1))return Q(`Use order of operations: ${a} + ${b} × ${c} = ?`,`<div class="drill-eq"><span>${a}</span><b>+</b><span>${b}</span><b>×</b><span>${c}</span><b>=</b><span class="drill-box">?</span></div>`,ans,`Multiply before adding! First ${b} × ${c} = ${b*c}. Then ${a} + ${b*c} = <b>${ans}</b>!`,shuf([...new Set([ans,wrong,ans+b,Math.max(1,ans-c)])].slice(0,4).map(String)));
+ const p=(a+b)*c;return Q(`Solve with parentheses first: (${a} + ${b}) × ${c} = ?`,`<div class="drill-eq"><span>(${a} + ${b})</span><b>×</b><span>${c}</span><b>=</b><span class="drill-box">?</span></div>`,p,`Parentheses go first! ${a} + ${b} = ${a+b}. Then ${a+b} × ${c} = <b>${p}</b>!`,shuf([...new Set([p,a+b*c,p+c,Math.max(1,p-c)])].slice(0,4).map(String)))};
+const gMeanRange=()=>{const mean=R(5,12),d1=R(1,3),d2=R(1,3),arr=shuf([mean-d1,mean-d2,mean+d1,mean+d2]);
+ if(R(0,1))return Q(`Find the MEAN (average) of: ${arr.join(', ')}`,`<span class="big">📊 ${arr.join(' · ')}</span>`,mean,`Add all four numbers (${arr.reduce((x,y)=>x+y,0)}) and divide by 4 → <b>${mean}</b>!`,numOpts(mean));
+ const mx=Math.max(...arr),mn=Math.min(...arr),rng=mx-mn;
+ return Q(`Find the RANGE of: ${arr.join(', ')}`,`<span class="big">📏 ${arr.join(' · ')}</span>`,rng,`Range = biggest − smallest = ${mx} − ${mn} = <b>${rng}</b>!`,numOpts(rng))};
+const gPercent=()=>{const base=[20,40,60,80,100,120,200][R(0,6)],pct=[10,20,25,50,75][R(0,4)],ans=base*pct/100;
+ if(!Number.isInteger(ans))return gPercent();
+ return Q(`What is ${pct}% of ${base}?`,`<div class="drill-eq"><span>${pct}%</span><b>of</b><span>${base}</span><b>=</b><span class="drill-box">?</span></div>`,ans,`${pct}% means ${pct}/100. ${base} × ${pct} ÷ 100 = <b>${ans}</b>!`,shuf([...new Set([ans,ans+5,Math.max(1,ans-5),base-ans===ans?ans+10:base-ans])].slice(0,4).map(String)))};
+const gFracUnlike=()=>{const pairs=[[1,2,1,4,'3/4','1/4'],[1,2,1,3,'5/6','1/6'],[2,3,1,6,'5/6','1/2'],[3,4,1,2,'5/4','1/4'],[1,3,1,6,'1/2','1/6'],[3,4,1,8,'7/8','5/8']];
+ const [n1,d1,n2,d2,sum,diff]=pairs[R(0,pairs.length-1)],add=R(0,1),ans=add?sum:diff;
+ const pool=['1/2','1/4','3/4','5/6','1/6','7/8','5/8','5/4','1/3','2/3'].filter(x=>x!==ans);
+ return Q(`${n1}/${d1} ${add?'+':'−'} ${n2}/${d2} = ?`,`<div class="drill-eq"><span>${n1}/${d1}</span><b>${add?'+':'−'}</b><span>${n2}/${d2}</span><b>=</b><span class="drill-box">?</span></div>`,ans,`Find a common denominator first, then ${add?'add':'subtract'} the top numbers and simplify → <b>${ans}</b>!`,shuf([ans,...shuf(pool).slice(0,3)]))};
+
+/* --- Original Slide / Flip / Turn Geometry Generator --- */
+const gSlideFlipTurn=()=>{
+ const modes=['Slide (translation)','Flip (reflection)','Turn (rotation)'];
+ const mode=modes[R(0,2)];
+ let shapes='',les='';
+ if(mode.startsWith('Slide')){
+  shapes=`<polygon points="30,78 30,28 70,78" fill="#6a9bcc" stroke="#2c4a6b" stroke-width="2"/><line x1="78" y1="53" x2="112" y2="53" stroke="#d97757" stroke-width="3" stroke-dasharray="5 3"/><polygon points="112,53 102,46 102,60" fill="#d97757"/><polygon points="122,78 122,28 162,78" fill="#e89a7a" stroke="#9e472a" stroke-width="2"/>`;
+  les='A <b>slide (translation)</b> moves a shape to a new spot without flipping or turning it — it faces the exact same way!';
+ } else if(mode.startsWith('Flip')){
+  shapes=`<polygon points="44,78 44,26 84,78" fill="#6a9bcc" stroke="#2c4a6b" stroke-width="2"/><line x1="98" y1="14" x2="98" y2="90" stroke="#5e4633" stroke-width="2.5" stroke-dasharray="6 4"/><polygon points="152,78 152,26 112,78" fill="#e89a7a" stroke="#9e472a" stroke-width="2"/>`;
+  les='A <b>flip (reflection)</b> mirrors a shape across a line so it faces the opposite direction — just like in a mirror!';
+ } else {
+  shapes=`<polygon points="40,78 40,30 76,78" fill="#6a9bcc" stroke="#2c4a6b" stroke-width="2"/><path d="M 86 38 A 24 24 0 0 1 114 48" fill="none" stroke="#d97757" stroke-width="3"/><polygon points="116,52 106,46 115,38" fill="#d97757"/><polygon points="120,38 168,38 120,74" fill="#e89a7a" stroke="#9e472a" stroke-width="2"/>`;
+  les='A <b>turn (rotation)</b> spins a shape around a point, changing which way it points!';
+ }
+ const svg=`<svg viewBox="0 0 200 100" width="240" height="120" role="img" aria-label="Shape transformation from blue to coral">${shapes}<text x="54" y="96" font-size="9" text-anchor="middle" fill="#2c4a6b">Before</text><text x="142" y="96" font-size="9" text-anchor="middle" fill="#9e472a">After</text></svg>`;
+ return Q('How did the blue shape move to become the coral shape?',svg,mode,les,shuf([...modes,'Stretch (resize)']))};
+
+const RSM=[[1,gCountObj],[1,gMake10],[1,gDaysWeek],[1,gCompareObj],[1,gOneMore],[1,gBond],[1,gOdd],[1,gStamps],[1,gFamily],[1,gClock],[1,gBetween],[1,gOrdinal],[1,gAmPm],[2,gPlaceVal],[2,gRound10],[2,gCoins],[2,gBarGraph],[2,gArray],[2,gShapes23],[2,gSlideFlipTurn],[2,gPattern],[2,gCompare],[2,gArrow],[2,gMartian],[2,gFindX],[2,gMissing],[2,gWord],[2,gEasy],[2,gDouble],[2,gColumn],[2,gFrog],[2,gPerim],[3,gRound100],[3,gArea],[3,gDivRem],[3,gAngles],[3,gThought],[3,gBalance],[4,gDecCompare],[4,gFactors],[4,gMult2x1],[4,gVolume],[4,gSquares],[4,gTriangles],[4,gSumDiff],[4,gPEMDAS],[4,gMeanRange],[4,gPercent],[4,gFracUnlike]];
 function rsmQ(l){const p=RSM.filter(x=>l>=x[0]&&l<=x[0]+3);return p[R(0,p.length-1)][1](l)}
 
 /* ---------- Weights & Lengths (balance scales, rulers, units) ---------- */
@@ -169,13 +283,31 @@ function makeQLegacy(t){
   do{
     if(t=='add'){
       const mx=diffMax(l,[10,20,40,80,200,600]);
-      // More missing-number / stretch items at higher levels (adaptive variety)
-      if(l>=3&&Math.random()<(0.25+0.1*Math.min(l,5))){
-        const a=R(Math.floor(mx/4),mx-1),b=R(1,mx-a),ans=a+b;
-        const miss=R(0,2); // 0:a 1:b 2:sum
-        if(miss==0)q={q:`? + ${b} = ${ans}`,vis:`❓ ➕ ${blocks(b)} = ${blocks(ans)}`,ans:String(a),opts:numOpts(a),lesson:`What number plus ${b} makes ${ans}?<br><b>${a} + ${b} = ${ans}</b>`};
-        else if(miss==1)q={q:`${a} + ? = ${ans}`,vis:`${blocks(a)} ➕ ❓ = ${blocks(ans)}`,ans:String(b),opts:numOpts(b),lesson:`${a} plus what makes ${ans}?<br><b>${a} + ${b} = ${ans}</b>`};
-        else q={q:`${a} + ${b} = ?`,vis:`${blocks(a)}<span class="op">➕</span>${blocks(b)}`,ans:String(ans),opts:numOpts(ans),lesson:`Put them together.<div class="vis">${blocks(a)}+${blocks(b)}=${blocks(ans)}</div><b>${a} + ${b} = ${ans}</b>`};
+      const style=Math.random();
+      if(l<=3&&style<0.32){
+        // Crisp horizontal fact drill (mental fluency, sums up to 20 at early levels)
+        const hi=l===1?9:l===2?10:15;
+        const a=R(0,hi),b=R(1,hi),ans=a+b;
+        const big=Math.max(a,b),sm=Math.min(a,b);
+        q={q:`${a} + ${b} = ?`,vis:`<div class="drill-eq"><span>${a}</span><b>+</b><span>${b}</span><b>=</b><span class="drill-box">?</span></div>`,ans:String(ans),opts:numOpts(ans),
+        lesson:`Count up from the bigger number: start at <b>${big}</b> and add <b>${sm}</b> → <b>${ans}</b>.<br><small>${a} + ${b} = ${ans}</small>`}
+      } else if(l>=2&&style<0.55){
+        // Three-addend drill (pairs that make 10 when possible)
+        const a=R(1,9),b=10-a,c=R(1,9),order=shuf([a,b,c]),ans=a+b+c;
+        q={q:`${order[0]} + ${order[1]} + ${order[2]} = ?`,vis:`<div class="drill-eq"><span>${order[0]}</span><b>+</b><span>${order[1]}</span><b>+</b><span>${order[2]}</span><b>=</b><span class="drill-box">?</span></div>`,ans:String(ans),opts:numOpts(ans),
+        lesson:`Spot the friendly pair first! <b>${a} + ${b} = 10</b>, then 10 + ${c} = <b>${ans}</b>.`}
+      } else if(l>=2&&style<0.76){
+        // Vertical 2-digit addition WITHOUT regrouping (ones sum < 10, clear tens/ones place-value alignment)
+        const t1=R(1,l>=4?7:5),o1=R(0,8),t2=R(1,Math.min(8-t1,5)),o2=R(1,9-o1);
+        const a=t1*10+o1,b=t2*10+o2,ans=a+b;
+        q={q:`Add the ones, then the tens: ${a} + ${b} = ?`,vis:colv(a,b,'+'),ans:String(ans),opts:numOpts(ans),
+        lesson:`Line up the columns:<br>1) <b>Ones:</b> ${o1} + ${o2} = <b>${o1+o2}</b><br>2) <b>Tens:</b> ${t1} + ${t2} = <b>${t1+t2}</b> (${(t1+t2)*10})<br>Put them together: <b>${a} + ${b} = ${ans}</b>!`}
+      } else if(l>=2&&style<0.88){
+        // Missing addend drill (fact-family fluency)
+        const a=R(Math.max(1,Math.floor(mx/4)),mx-1),b=R(1,mx-a),ans=a+b;
+        const miss=R(0,1);
+        if(miss==0)q={q:`? + ${b} = ${ans}`,vis:`<div class="drill-eq"><span class="drill-box">?</span><b>+</b><span>${b}</span><b>=</b><span>${ans}</span></div>`,ans:String(a),opts:numOpts(a),lesson:`Think: what number plus ${b} makes ${ans}? ${ans} − ${b} = <b>${a}</b>. Check: <b>${a} + ${b} = ${ans}</b>`};
+        else q={q:`${a} + ? = ${ans}`,vis:`<div class="drill-eq"><span>${a}</span><b>+</b><span class="drill-box">?</span><b>=</b><span>${ans}</span></div>`,ans:String(b),opts:numOpts(b),lesson:`Count up from ${a} to ${ans}: ${ans} − ${a} = <b>${b}</b>. Check: <b>${a} + ${b} = ${ans}</b>`};
       } else {
         const a=R(1,mx-1),b=R(1,mx-a),ans=a+b;
         q={q:`${a} + ${b} = ?`,vis:`${blocks(a)}<span class="op">➕</span>${blocks(b)}`,ans:String(ans),opts:numOpts(ans),
@@ -260,17 +392,28 @@ const PH={vow:[
 dig:[
 ['🚢 [sh]ip','🪑 [ch]air','👍 [th]umb','🐋 [wh]ale','👟 [sh]oe','🧀 [ch]eese'],
 ['🐟 fi[sh]','🍽️ di[sh]','🦷 tee[th]','🍱 lun[ch]','🍑 pea[ch]','🦆 du[ck]','🕐 clo[ck]','🛁 ba[th]'],
-['🐬 dol[ph]in','🔪 [kn]ife','✍️ [wr]ite','💍 ri[ng]','🪢 [kn]ot','🎁 [wr]ap','🐘 ele[ph]ant','👻 [gh]ost'],
+['🐬 dol[ph]in','🦵 [kn]ee','✍️ [wr]ite','💍 ri[ng]','🪢 [kn]ot','🎁 [wr]ap','🐘 ele[ph]ant','👻 [gh]ost'],
 ['⌚ wa[tch]','🌉 bri[dge]','💡 l[igh]t','🍊 ora[nge]','🏅 ba[dge]','🌃 n[igh]t'],
 ['3️⃣ [thr]ee','🥤 [str]aw','🌸 [spr]ing','🦐 [shr]imp','🔩 [scr]ew','💦 [spl]ash']]};
 const PP={vow:[['a','e','i','o','u'],['a','e','i','o','u'],['ai','ee','oa','oo','ea','ie'],['ar','er','ir','or','ur'],['ou','ow','oi','oy','aw','au']],
 dig:[['sh','ch','th','wh'],['sh','ch','th','ck','ng'],['ph','kn','wr','ng','gh'],['tch','dge','igh','nge'],['thr','str','spr','shr','scr','spl']]};
 const PHINT={vow:['Short vowels are quick sounds: a, e, i, o, u.','Magic e! The silent e at the end makes the vowel say its name.','When two vowels go walking, the first one does the talking!','A vowel plus r makes a new sound, like ar in car.','These letter pairs glide into one sound, like ow in cow.'],
 dig:['Two letters, one sound! Like sh in ship.','Digraphs can come at the end of a word, too.','Sneaky pairs: the k in kn and the w in wr are silent!','tch says "ch" and dge says "j". Three letters, one sound.','Three letters can blend together: str, spr, thr.']};
-function phon(t,l){const A=PH[t][l-1],[em,w]=A[R(0,A.length-1)].split(' '),m=w.match(/(.*)\[(.*)\](.*)/),a=m[2];
- const o=shuf(PP[t][l-1].filter(x=>x!==a)).slice(0,3);
- return{q:'Look at the picture. Which letters finish the word?',vis:`<span class="big">${em}</span><b style="font-size:2.4rem;letter-spacing:4px">${m[1]}__${m[3]}</b>`,ans:a,opts:shuf([a,...o]),
- lesson:`${PHINT[t][l-1]}<div class="vis"><span class="big">${em}</span><b style="font-size:2.2rem">${m[1]}<u>${a}</u>${m[3]}</b></div>Say it slowly: <b>${(m[1]+a+m[3]).split('').join(' · ')}</b>`}}
+function phon(t,l){const A=PH[t][l-1],[em,w]=A[R(0,A.length-1)].split(' '),m=w.match(/^([^\[]*)\[([^\]]+)\](.*)$/);
+ if(!m)return phon(t,1);
+ const a=m[2],n=a.length;
+ // Only offer distractors of the same length when available so options match the number of dashes!
+ const poolAll=PP[t][l-1].filter(x=>x!==a);
+ const sameLen=poolAll.filter(x=>x.length===n);
+ const extraSameLen=n===1?['a','e','i','o','u','y','r','s','t'].filter(x=>x!==a&&!sameLen.includes(x))
+  :n===2?['sh','ch','th','wh','ck','ng','ph','ai','ee','oa','oo','ea','ou','ow'].filter(x=>x!==a&&!sameLen.includes(x))
+  :n===3?['tch','dge','igh','thr','str','spr','shr','scr','spl','ore','are','air'].filter(x=>x!==a&&!sameLen.includes(x)):[];
+ const o=shuf([...sameLen,...extraSameLen]).slice(0,3);
+ const opts=o.length===3?shuf([a,...o]):shuf([a,...poolAll.slice(0,3)]);
+ const blanks=Array.from({length:n},()=>`<span class="ltr-blank" aria-hidden="true"></span>`).join('');
+ const qTxt=n===1?'Look at the picture. Which letter finishes the word?':`Look at the picture. Which ${n} letters finish the word?`;
+ return{q:qTxt,vis:`<span class="big">${em}</span><b class="ltr-word" aria-label="${esc(m[1])}${' blank'.repeat(n)}${esc(m[3])}">${esc(m[1])}${blanks}${esc(m[3])}</b>`,ans:a,opts,
+ lesson:`${PHINT[t][l-1]}<div class="vis"><span class="big">${em}</span><b style="font-size:2.2rem">${esc(m[1])}<u>${esc(a)}</u>${esc(m[3])}</b></div>Say it slowly: <b>${(m[1]+a+m[3]).split('').join(' · ')}</b>`}}
 
 const SC=[
 [1,'🐦🐶🐟','Which animal can fly?','Bird','Dog,Fish,Cow','Birds have wings and feathers, so they can fly.'],
@@ -332,7 +475,7 @@ const QE_SEEN_MAX=800;
 const qeGrade=()=>S.grade==null?5:Math.max(0,Math.min(5,S.grade));
 const qeCleanAns=v=>String(v||'').replace(/^[A-E]\)\s*/i,'').trim();
 const qeSig=q=>(String(q.q)+'|'+qeCleanAns(q.ans)+'|'+[...q.opts].map(qeCleanAns).sort().join(',')).replace(/<[^>]+>/g,'').toLowerCase().slice(0,400);
-const qePromptKey=(t,q)=>((t||q.t||'')+'|'+String(q.q||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()+'|'+qeCleanAns(q.ans)).toLowerCase();
+const qePromptKey=(t,q)=>((t||q.t||'')+'|'+String(q.q||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()+'|'+String(q.vis||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().slice(0,80)+'|'+qeCleanAns(q.ans)).toLowerCase();
 function qeSeenHas(sig){return (S.seen||[]).indexOf(sig)>=0}
 function qeRemember(sig){S.seen=S.seen||[];S.seen.push(sig);if(S.seen.length>QE_SEEN_MAX)S.seen.splice(0,S.seen.length-QE_SEEN_MAX)}
 function qeBand(t){const b=QE_BAND[qeGrade()];const l=S.st[t]?S.st[t].lvl:b.min;return Math.max(b.min,Math.min(b.max,l))}
@@ -389,14 +532,132 @@ function genCand(t){
  S.st[t].lvl=Math.max(b.min,Math.min(b.max,Math.random()<0.6?qeBand(t):R(b.min,b.max)));
  try{return makeQLegacy(t)}finally{S.st[t].lvl=saved}
 }
+/* --- Live AI & Daily Crawled Question Bank (Supabase-backed + offline-safe) --- */
+const QE_LIVE_KEY='lq_dyn_qbank_v1';
+const QE_LIVE_TTL=6*60*60*1000; // Refresh silently every 6 hours
+const QE_LIVE_TOPICS=new Set(['geo','nat','sci','scioly','moems','nlmc','invent','explora','gram','rsm','kang']);
+const QE_LIVE={rows:[],lastRun:null,at:0,loading:false};
+const QE_SRC_LABEL={
+ ai_gemini:'🤖 AI Fresh',
+ ai_openai:'🤖 AI Fresh',
+ countriesnow:'🌍 Daily Atlas',
+ datamuse:'✏️ Daily Vocab',
+ opentdb:'🌐 Public Quiz',
+ trivia_api:'🌐 Daily Trivia',
+ curated:'✨ Fresh Pack'
+};
+function qeLoadCache(){
+ try{
+  const raw=localStorage.getItem(QE_LIVE_KEY);
+  if(!raw)return;
+  const obj=JSON.parse(raw);
+  if(obj&&Array.isArray(obj.rows)){QE_LIVE.rows=obj.rows;QE_LIVE.lastRun=obj.lastRun||null;QE_LIVE.at=Number(obj.at)||0}
+ }catch(e){}
+}
+function qeSaveCache(){
+ try{localStorage.setItem(QE_LIVE_KEY,JSON.stringify({at:QE_LIVE.at,lastRun:QE_LIVE.lastRun,rows:QE_LIVE.rows.slice(0,450)}))}catch(e){}
+}
+async function qeLoadLiveBank(force){
+ qeLoadCache();
+ if(QE_LIVE.loading)return QE_LIVE.rows.length;
+ if(!force&&QE_LIVE.rows.length&&Date.now()-QE_LIVE.at<QE_LIVE_TTL)return QE_LIVE.rows.length;
+ const url=(typeof SB_URL==='string'?SB_URL:'').replace(/\/$/,'');
+ const key=(typeof SB_KEY==='string'?SB_KEY:'');
+ if(!url||!key)return QE_LIVE.rows.length;
+ QE_LIVE.loading=true;
+ try{
+  const headers={apikey:key,Authorization:'Bearer '+key};
+  const [qRes,rRes]=await Promise.all([
+   fetch(`${url}/rest/v1/question_bank?select=id,topic,min_grade,max_grade,prompt,visual,answer,options,lesson,source,difficulty,refreshed_at&active=eq.true&order=refreshed_at.desc&limit=450`,{headers}),
+   fetch(`${url}/rest/v1/question_refresh_runs?select=source,fetched_count,inserted_count,status,note,created_at&order=created_at.desc&limit=1`,{headers})
+  ]);
+  if(qRes&&qRes.ok){
+   const rows=await qRes.json();
+   if(Array.isArray(rows)&&rows.length){
+    QE_LIVE.rows=rows.filter(r=>r&&r.topic&&r.prompt&&r.answer&&Array.isArray(r.options)&&r.options.length>=3);
+    QE_LIVE.at=Date.now();
+   }
+  }
+  if(rRes&&rRes.ok){
+   const runs=await rRes.json();
+   if(Array.isArray(runs)&&runs[0])QE_LIVE.lastRun=runs[0];
+  }
+  qeSaveCache();
+ }catch(e){}finally{QE_LIVE.loading=false}
+ return QE_LIVE.rows.length;
+}
+function qeLiveStats(){
+ const byTopic={};
+ for(const r of QE_LIVE.rows){byTopic[r.topic]=(byTopic[r.topic]||0)+1}
+ return {total:QE_LIVE.rows.length,byTopic,lastRun:QE_LIVE.lastRun,at:QE_LIVE.at};
+}
+function qeStreakFor(t){
+ const topicRun=(S.st&&S.st[t]&&S.st[t].run)||0;
+ const sessRun=(typeof G!=='undefined'&&G&&G.frogStreak)||0;
+ return Math.max(topicRun,sessRun);
+}
+function qeFormatLive(r,isStretch){
+ const opts=shuf([...new Set(r.options.map(String))]);
+ return{
+  q:r.prompt,
+  vis:r.visual||'<span class="big">✨</span>',
+  ans:String(r.answer),
+  opts,
+  lesson:r.lesson||`Great thinking! The answer is <b>${esc(r.answer)}</b>.`,
+  live:true,
+  source:r.source||'crawler',
+  sourceLabel:isStretch?'🔥 Stretch Challenge':(QE_SRC_LABEL[r.source]||'✨ Daily Fresh'),
+  diff:r.difficulty||2
+ };
+}
+function qeLiveCandidate(topic,usedSet){
+ if(!QE_LIVE.rows.length||!QE_LIVE_TOPICS.has(topic))return null;
+ const g=qeGrade();
+ const pool=QE_LIVE.rows.filter(r=>r.topic===topic&&g>=r.min_grade&&g<=r.max_grade);
+ if(!pool.length)return null;
+ const b=QE_BAND[g];
+ const streak=qeStreakFor(topic);
+ const isStretch=streak>=3;
+ const targetDiff=Math.max(b.min,Math.min(b.max,qeBand(topic)+(isStretch?1:0)));
+ // Rank unseen first, then closest adaptive difficulty to child's current band/streak
+ const ranked=shuf(pool).map(r=>{
+  const cand=qeFormatLive(r,isStretch&&r.difficulty>=targetDiff);
+  const pk=qePromptKey(topic,cand);
+  const sig=qeSig(cand);
+  const inSess=usedSet.has(pk);
+  const seen=qeSeenHas(sig);
+  const diffGap=Math.abs((r.difficulty||2)-targetDiff);
+  const score=(inSess?1000:0)+(seen?100:0)+diffGap*4+(isStretch&&r.difficulty>=targetDiff?-3:0);
+  return {q:cand,sig,pk,t:topic,inSess,score};
+ }).filter(x=>!x.inSess).sort((a,b)=>a.score-b.score);
+ return ranked[0]||null;
+}
+function qeRefreshMeta(cand,topic){
+ if(!cand||cand.sourceLabel)return cand;
+ const streak=qeStreakFor(topic);
+ if(streak>=3&&!cand.live){cand.sourceLabel='🔥 Stretch Challenge'}
+ // Re-shuffle multiple-choice options dynamically so positions are never memorized
+ if(Array.isArray(cand.opts)&&cand.opts.length>=3&&!cand.kang){
+  cand.opts=shuf(cand.opts);
+ }
+ return cand;
+}
+qeLoadCache();
+
 function makeQ(t,sessionUsed){
  const usedArr=Array.isArray(sessionUsed)?sessionUsed:((typeof G!=='undefined'&&G&&Array.isArray(G.usedSigs))?G.usedSigs:null);
  const usedSet=new Set(usedArr||[]);
  const pickFrom=(topic)=>{
+  // Blend ~65% live daily/AI questions (when available for this topic & grade) with procedural generators
+  const tryLiveFirst=QE_LIVE.rows.length>0&&QE_LIVE_TOPICS.has(topic)&&Math.random()<0.65;
+  if(tryLiveFirst){
+   const live=qeLiveCandidate(topic,usedSet);
+   if(live)return live;
+  }
   let sessionFresh=null;
   // Pass 1: unseen both in THIS session AND across recent history
   for(let tries=0;tries<100;tries++){
-   const cand=genCand(topic);
+   const cand=qeRefreshMeta(genCand(topic),topic);
    if(!cand||!cand.opts)continue;
    const pk=qePromptKey(topic,cand);
    if(usedSet.has(pk))continue;
@@ -404,18 +665,21 @@ function makeQ(t,sessionUsed){
    if(!qeSeenHas(sig))return {q:cand,sig,pk,t:topic};
    if(!sessionFresh)sessionFresh={q:cand,sig,pk,t:topic};
   }
-  // Pass 2: if history already saw every question in this grade bank, still NEVER repeat within this session!
+  // Pass 2: if local bank ran low on unseen items, pull from live Supabase bank before repeating
+  const liveFallback=qeLiveCandidate(topic,usedSet);
+  if(liveFallback)return liveFallback;
+  // Pass 3: still NEVER repeat within this session!
   if(sessionFresh)return sessionFresh;
   return null;
  };
  let picked=pickFrom(t);
- // Pass 3: if a single topic literally exhausted all unique grade-appropriate questions this session, pull an unseen question from another grade-allowed topic
+ // Pass 4: if a single topic literally exhausted all unique grade-appropriate questions this session, pull an unseen question from another grade-allowed topic
  if(!picked&&typeof AV==='function'){
   const alts=shuf(AV().filter(k=>k!==t));
   for(const alt of alts){picked=pickFrom(alt);if(picked)break}
  }
  if(!picked){
-  const fallback=genCand(t);
+  const fallback=qeRefreshMeta(genCand(t),t);
   picked={q:fallback,sig:fallback?qeSig(fallback):'',pk:fallback?qePromptKey(t,fallback):'',t};
  }
  const q=picked.q;
@@ -431,15 +695,15 @@ function makeQ(t,sessionUsed){
 const PH_EXTRA={vow:[
 ['🧢 c[a]p','🥭 m[a]ngo','🐸 fr[o]g','🦔 h[e]dgehog','🍭 l[o]lly','🛶 c[a]noe'],
 ['🍰 c[a]ke','🐚 sh[e]ll','🐍 sn[a]ke','🌽 c[o]b','🎈 b[a]lloon','🐝 b[ee]'],
-['🌊 w[a]ve','🥜 p[ea]nut','🛏️ b[ed]','🎣 f[i]sh','🍇 gr[ape]','🚿 sh[ow]'],
-['🌃 n[igh]t','🦉 [owl]','🔑 k[ey]','🪁 k[i]te','🧭 c[o]mpass','🧊 i[ce]'],
-['🥷 n[ai]l','🪵 w[oo]d','🧶 y[ar]n','🎂 c[ake]','🦅 e[a]gle','🏊 sw[i]m']],
+['🌊 w[a]ve','🥜 p[ea]nut','🛏️ b[e]d','🎣 f[i]sh','🍇 gr[a]pe','🚿 sh[ow]er'],
+['🌃 n[igh]t','🦉 [ow]l','🔑 k[ey]','🪁 k[i]te','🧭 c[o]mpass','🧊 i[ce]'],
+['📌 n[ai]l','🪵 w[oo]d','🧶 y[ar]n','🎂 c[a]ke','🦅 [ea]gle','🏊 sw[i]m']],
 dig:[
-['🦈 [sh]ark','🍄 [m]ush[r]oom','🛒 [ch]op','🐟 [sh]ell','🧁 [th]ree','🪖 [wh]y'],
-['🍳 [ph]oto','🧲 [ch]ick','🧽 [sh]ell','🦷 [th]ree','🎭 [ch]eek','🥝 [kn]ee'],
-['🪽 [wr]ing','🦖 [dino]','🧠 [ch]ord','👁️ [ph]oto','🍪 [ck]','🌵 [cr]ack'],
-['🍷 [wh]ale','🧱 [ch]urch','🦕 [gh]ost','🕹️ [ck]ey','🧠 [ch]eck','🌦️ [ph]one'],
-['🍨 [ch]ill','🧵 [thr]ead','🪶 [sph]ere','🧱 [scr]atch','🍉 [spl]ash','🔪 [squ]are']]};
+['🦈 [sh]ark','🍄 mu[sh]room','🛒 [ch]op','🐟 [sh]ell','🧁 [th]ree','🤔 [wh]y'],
+['📸 [ph]oto','🐥 [ch]ick','🧽 [sh]ell','🦷 [th]ree','😊 [ch]eek','🦵 [kn]ee'],
+['🔔 [ri]ng','🎒 ba[ck]pack','🎵 [ch]ord','📷 [ph]oto','🦆 du[ck]','🧱 blo[ck]'],
+['🐋 [wh]ale','🏫 [ch]urch','👻 [gh]ost','🔒 lo[ck]','✅ [ch]eck','📱 [ph]one'],
+['🍨 [ch]ill','🧵 [thr]ead','🌐 [sph]ere','🐱 [scr]atch','🍉 [spl]ash','🟥 [squ]are']]};
 
 for(const k of ["vow","dig"])PH[k].forEach((a,i)=>{if(PH_EXTRA[k]&&PH_EXTRA[k][i])a.push(...PH_EXTRA[k][i])});
 
