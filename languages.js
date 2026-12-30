@@ -1,5 +1,5 @@
 /* ============================================================================
- * LearnQuest · World Languages (Spanish, French, Mandarin)
+ * LearnQuest · World Languages (Spanish, French, Mandarin, Tamil)
  * Daily 5-word illustrated flashcard deck + cumulative spaced review quiz.
  *
  * Rules:
@@ -206,6 +206,66 @@
         ['zh-39','Nature','☀️','assets/lang/sun.webp','太阳','tài yáng','tye yahng','Sun','太阳出来了。','The sun came out.'],
         ['zh-40','Nature','🌙','assets/items/moon.webp','月亮','yuè liang','yweh lyahng','Moon','今晚的月亮很圆。','The moon is round tonight.']
       ]
+    },
+    ta: {
+      code: 'ta', name: 'Tamil', native: 'தமிழ்', flag: '🇮🇳', speech: 'ta-IN',
+      accent: '#9b5c9e', soft: '#f7eef8', tagline: 'Learn classic everyday Tamil with Tamil script & easy sounds!',
+      words: [
+        // Day 1 · Everyday Greetings (Yes and No are separate cards!)
+        ['ta-01','Greetings','👋','assets/lang/hello.webp','வணக்கம்','Vanakkam','vah-NAHK-kahm','Hello','வணக்கம், நண்பா!','Hello, friend!'],
+        ['ta-02','Greetings','🙏','assets/lang/thankyou.webp','நன்றி','Nandri','NAHN-dree','Thank you','மிக்க நன்றி!','Thank you very much!'],
+        ['ta-03','Greetings','😊','assets/lang/please.webp','தயவுசெய்து','Thayavu seithu','thah-YAH-voo SAY-thoo','Please','தயவுசெய்து வாருங்கள்.','Please come in.'],
+        ['ta-04','Greetings','👍','assets/lang/yes.webp','ஆமாம்','Aamaam','AH-maam','Yes','ஆமாம், எனக்குப் பிடிக்கும்!','Yes, I like it!'],
+        ['ta-05','Greetings','✋','assets/lang/no.webp','இல்லை','Illai','EEL-lay','No','இல்லை, நன்றி.','No, thank you.'],
+        // Day 2 · Family & Friends
+        ['ta-06','Family','👩','assets/lang/mom.webp','அம்மா','Ammaa','AHM-maa','Mom','என் அம்மா அன்பானவர்.','My mom is kind.'],
+        ['ta-07','Family','👨','assets/lang/dad.webp','அப்பா','Appaa','AHP-paa','Dad','அப்பா புத்தகம் படிக்கிறார்.','Dad is reading a book.'],
+        ['ta-08','Family','🤝','assets/lang/friend.webp','நண்பன்','Nanban','NAHN-bahn','Friend','நீ என் நல்ல நண்பன்.','You are my good friend.'],
+        ['ta-09','Family','👦','assets/lang/brother.webp','அண்ணன்','Annan','AHN-nahn','Older brother','அண்ணன் சதுரங்கம் விளையாடுகிறார்.','Older brother plays chess.'],
+        ['ta-10','Family','👧','assets/lang/sister.webp','தங்கை','Thangai','THAHN-gay','Little sister','தங்கை படம் வரைகிறாள்.','Little sister is drawing.'],
+        // Day 3 · Polite Words & Nature
+        ['ta-11','Greetings','👋','assets/lang/goodbye.webp','போய் வருகிறேன்','Poy varugiren','poy vah-roo-gee-REHN','Goodbye','போய் வருகிறேன், நாளை பார்க்கலாம்!','Goodbye, see you tomorrow!'],
+        ['ta-12','Greetings','🧸','assets/lang/sorry.webp','மன்னிக்கவும்','Mannikkavum','mahn-NEEK-kah-voom','Sorry','மன்னிக்கவும், பரவாயில்லை.','Sorry, it is okay.'],
+        ['ta-13','Nature','⭐','assets/lang/star.webp','நட்சத்திரம்','Natchathiram','naht-CHAH-thee-rahm','Star','ஒரு பிரகாசமான நட்சத்திரம்.','A bright star.'],
+        ['ta-14','Nature','🌧️','assets/lang/rain.webp','மழை','Mazhai','MAH-zhay','Rain','மழை பெய்கிறது!','It is raining!'],
+        ['ta-15','Nature','🌸','assets/items/rose.webp','பூ','Poo','poo','Flower','இந்தப் பூ அழகாக உள்ளது.','This flower is pretty.'],
+        // Day 4 · Everyday Food & Drink
+        ['ta-16','Food','💧','assets/lang/water.webp','தண்ணீர்','Thanneer','THAHN-neer','Water','குளிர்ந்த தண்ணீர் வேண்டும்.','I want cold water.'],
+        ['ta-17','Food','🥛','assets/lang/milk.webp','பால்','Paal','paal','Milk','காலையில் பால் குடிக்கிறேன்.','I drink milk in the morning.'],
+        ['ta-18','Food','🍚','assets/lang/rice.webp','சோறு','Soru','SOH-roo','Rice','எனக்குச் சோறு பிடிக்கும்.','I like eating rice.'],
+        ['ta-19','Food','🍎','assets/lang/apple.webp','ஆப்பிள்','Aappil','AHP-peel','Apple','ஒரு சிவப்பு ஆப்பிள்.','One red apple.'],
+        ['ta-20','Food','🍌','assets/lang/banana.webp','வாழைப்பழம்','Vaazhaippazham','VAA-zhay-pah-zhahm','Banana','வாழைப்பழம் இனிப்பாக உள்ளது.','The banana is sweet.'],
+        // Day 5 · Numbers 1–5
+        ['ta-21','Numbers','1️⃣','assets/lang/one.webp','ஒன்று','Ondru','OHN-droo','One','ஒரு நட்சத்திரம்.','One star.'],
+        ['ta-22','Numbers','2️⃣','assets/lang/two.webp','இரண்டு','Irandu','ee-RAHN-doo','Two','இரண்டு வாத்துகள்.','Two ducks.'],
+        ['ta-23','Numbers','3️⃣','assets/lang/three.webp','மூன்று','Moondru','MOON-droo','Three','மூன்று பழங்கள்.','Three fruits.'],
+        ['ta-24','Numbers','4️⃣','assets/lang/four.webp','நான்கு','Naangu','NAHN-goo','Four','நான்கு பருவங்கள்.','Four seasons.'],
+        ['ta-25','Numbers','5️⃣','assets/lang/five.webp','ஐந்து','Ainthu','EYE-nthoo','Five','கையில் ஐந்து விரல்கள்.','Five fingers on a hand.'],
+        // Day 6 · Colors
+        ['ta-26','Colors','🔴','assets/lang/red.webp','சிவப்பு','Sivappu','see-VAHP-poo','Red','பூ சிவப்பாக உள்ளது.','The flower is red.'],
+        ['ta-27','Colors','🔵','assets/lang/blue.webp','நீலம்','Neelam','NEE-lahm','Blue','வானம் நீலமாக உள்ளது.','The sky is blue.'],
+        ['ta-28','Colors','🟢','assets/lang/green.webp','பச்சை','Pachai','PAH-chay','Green','இலை பச்சையாக உள்ளது.','The leaf is green.'],
+        ['ta-29','Colors','🟡','assets/lang/yellow.webp','மஞ்சள்','Manjal','MAHN-jahl','Yellow','சூரியன் மஞ்சளாக உள்ளது.','The sun is yellow.'],
+        ['ta-30','Colors','⚪','assets/lang/white.webp','வெள்ளை','Vellai','VEHL-lay','White','மேகம் வெள்ளையாக உள்ளது.','The cloud is white.'],
+        // Day 7 · Home & Day-to-Day
+        ['ta-31','Home','🏠','assets/items/cottage.webp','வீடு','Veedu','VEE-doo','House','என் வீடு அழகானது.','My house is lovely.'],
+        ['ta-32','Home','🚪','assets/lang/door.webp','கதவு','Kathavu','KAH-thah-voo','Door','கதவைத் திறக்கவும்.','Open the door.'],
+        ['ta-33','Home','🪟','assets/items/window.webp','ஜன்னல்','Jannal','JAHN-nahl','Window','ஜன்னலைத் திற.','Open the window.'],
+        ['ta-34','Home','🪑','assets/items/chair.webp','நாற்காலி','Naarkaali','NAAR-kaa-lee','Chair','நாற்காலியில் உட்கார்.','Sit on the chair.'],
+        ['ta-35','Home','🛏️','assets/items/bed.webp','படுக்கை','Padukkai','PAH-dook-kay','Bed','தூங்கும் நேரம் வந்தது.','Time to go to bed.'],
+        // Day 8 · School & Learning
+        ['ta-36','School','📖','assets/items/books.webp','புத்தகம்','Puththagam','POOT-thah-gahm','Book','இந்தப் புத்தகம் அருமை.','This book is fun.'],
+        ['ta-37','School','✏️','assets/lang/pencil.webp','பென்சில்','Pensil','PEHN-seel','Pencil','எனக்கு ஒரு பென்சில் வேண்டும்.','I need a pencil.'],
+        ['ta-38','School','🏫','assets/lang/school.webp','பள்ளி','Palli','PAHL-lee','School','நான் பள்ளிக்குச் செல்கிறேன்.','I go to school.'],
+        ['ta-39','School','👩‍🏫','assets/lang/teacher.webp','ஆசிரியர்','Aasiriyar','AH-see-ree-yahr','Teacher','ஆசிரியர் நன்றாகக் கற்பிக்கிறார்.','The teacher teaches well.'],
+        ['ta-40','School','🎒','assets/lang/backpack.webp','பள்ளிப் பை','Pallip pai','PAHL-leep pay','Backpack','என் பள்ளிப் பை தயாராக உள்ளது.','My backpack is ready.'],
+        // Day 9 · Animals & Sky
+        ['ta-41','Animals','🐶','assets/items/puppy.webp','நாய்','Naai','naaye','Dog','நாய்க்குட்டி ஓடுகிறது.','The puppy is running.'],
+        ['ta-42','Animals','🐱','assets/items/kitten.webp','பூனை','Poonai','POO-nay','Cat','பூனை மெதுவாகத் தூங்குகிறது.','The cat is sleeping softly.'],
+        ['ta-43','Animals','🐦','assets/lang/bird.webp','பறவை','Paravai','PAH-rah-vay','Bird','பறவை பாடுகிறது.','The bird sings.'],
+        ['ta-44','Nature','☀️','assets/lang/sun.webp','சூரியன்','Sooriyan','SOO-ree-yahn','Sun','இன்று சூரியன் ஒளிர்கிறது.','Today the sun shines.'],
+        ['ta-45','Nature','🌙','assets/items/moon.webp','நிலா','Nilaa','nee-LAA','Moon','இரவில் நிலா வட்டமாக உள்ளது.','The moon is round at night.']
+      ]
     }
   };
 
@@ -317,6 +377,16 @@
     return `<img class="${cls || 'lang-pic'}" src="${_esc(src)}" alt="${_esc(w[W_EN])}" loading="eager" onerror="this.outerHTML='<span class=&quot;lang-em-fb&quot;>${em}</span>'">`;
   }
 
+  function splitGraphemes(text, locale) {
+    const s = String(text || '');
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      try {
+        return Array.from(new Intl.Segmenter(locale || 'en', { granularity: 'grapheme' }).segment(s), seg => seg.segment);
+      } catch (e) {}
+    }
+    return s.match(/[\u0B80-\u0BFF][\u0BBE-\u0BCD\u0BD7]*|./gu) || Array.from(s);
+  }
+
   function spellingHtml(code, w) {
     const target = w[W_TG];
     const sp = w[W_SP];
@@ -325,6 +395,13 @@
       return `<div class="lang-spell-label">Characters &amp; Pinyin</div>
         <div class="lang-spell-chips">${chars}</div>
         <div class="lang-pinyin">${_esc(sp)}</div>`;
+    }
+    if (code === 'ta') {
+      const groups = String(target).split(/\s+/).filter(Boolean);
+      const tiles = groups.map(grp => `<span class="lang-word-grp">${splitGraphemes(grp, 'ta').map(ch => `<span class="lang-ch tamil">${_esc(ch)}</span>`).join('')}</span>`).join('<span class="lang-sp-gap"></span>');
+      return `<div class="lang-spell-label">Tamil Letters &amp; Spelling</div>
+        <div class="lang-spell-chips">${tiles}</div>
+        <div class="lang-translit">${_esc(sp)}</div>`;
     }
     const groups = String(target).split(/\s+/).filter(Boolean);
     const tiles = groups.map(grp => `<span class="lang-word-grp">${Array.from(grp).map(ch => `<span class="lang-ch">${_esc(ch)}</span>`).join('')}</span>`).join('<span class="lang-sp-gap"></span>');
@@ -356,7 +433,7 @@
       const [id, cat, em, img, target, sp, pron, eng, exT, exE] = w;
       const qType = idx % 3; // 0: Target->Eng, 1: Eng->Target, 2: Listen/Clue->Eng
       const peers = _shuf(allDistractorWords.filter(x => x[W_ID] !== id && x[W_EN] !== eng && x[W_TG] !== target)).slice(0, 3);
-      const spLabel = code === 'zh' ? `${sp} · ${pron}` : pron;
+      const spLabel = (code === 'zh' || code === 'ta') ? `${sp} · ${pron}` : pron;
       const pic = imgHtml(w, 'lang-qpic');
       const lesson = `<div class="lang-lesson-row">${imgHtml(w, 'lang-lpic')}<div><b>${_esc(target)}</b> <small class="lang-pron">(${_esc(spLabel)})</small> = <b>${_esc(eng)}</b><br><small>Example: "${_esc(exT)}" (${_esc(exE)})</small></div></div>`;
       if (qType === 1) {
@@ -469,7 +546,7 @@
       const badge = rec
         ? `<span class="lang-fc-badge is-ok" title="Learned ${rec.first}">${masteryStars(rec)}</span>`
         : `<span class="lang-fc-badge is-new">New</span>`;
-      const spKey = code === 'zh' ? 'Pinyin' : 'Spell';
+      const spKey = code === 'zh' ? 'Pinyin' : code === 'ta' ? 'Letters' : 'Spell';
       return `<article class="lang-fc${isToday ? ' is-today' : ''}" style="--la:${L.accent}" onclick="langStartLearn('${code}',${idx},'${deckType}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();langStartLearn('${code}',${idx},'${deckType}')}">
         <div class="lang-fc-top"><span class="lang-fc-cat">${_esc(w[W_CAT])}</span>${badge}</div>
         <div class="lang-fc-img">${imgHtml(w, 'lang-fc-pic')}</div>
