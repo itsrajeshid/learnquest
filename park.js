@@ -46,15 +46,15 @@
     const av = (typeof S !== 'undefined' && S && S.av) ? S.av : 'fox';
     if (typeof avMeta === 'function') {
       const m = avMeta(av);
-      return { src: `assets/street/${m.port || m.wave || 'char-fox.webp'}`, name: (typeof S !== 'undefined' && S && S.name) || m.n || 'You' };
+      return { src: `assets/street/${m.wave || m.port || 'shopkeeper-fox.webp'}`, name: (typeof S !== 'undefined' && S && S.name) || m.n || 'You' };
     }
-    return { src: 'assets/street/char-fox.webp', name: (typeof S !== 'undefined' && S && S.name) || 'You' };
+    return { src: 'assets/street/shopkeeper-fox.webp', name: (typeof S !== 'undefined' && S && S.name) || 'You' };
   }
 
   function buddyInfo() {
     const av = (typeof S !== 'undefined' && S && S.av) ? S.av : 'fox';
-    const pick = av === 'bunny' ? 'char-corgi.webp' : 'char-bunny.webp';
-    return { src: `assets/street/${pick}`, name: av === 'bunny' ? 'Corgi' : 'Bunny' };
+    const pick = av === '🐰' || av === 'bunny' ? 'shopkeeper-corgi.webp' : 'shopkeeper-bunny.webp';
+    return { src: `assets/street/${pick}`, name: av === '🐰' || av === 'bunny' ? 'Corgi' : 'Bunny' };
   }
 
   function companionPet() {
@@ -295,20 +295,15 @@
     ${tint}`;
   }
 
-  function avatarNode(x, y, sz, imgSrc, flip, bob, tilt, label, isRound) {
+  function avatarNode(x, y, sz, imgSrc, flip, bob, tilt, label, noShadow) {
     const sx = flip ? -1 : 1;
     const b = bob || 0, tl = tilt || 0;
     const r = sz / 2;
-    const clipId = isRound ? `pkc-${Math.round(x * 10)}-${Math.round(y * 10)}-${Math.round(sz)}` : '';
-    const imgMarkup = isRound
-      ? `<defs><clipPath id="${clipId}"><circle cx="0" cy="${-r + 2}" r="${r - 3}"/></clipPath></defs>
-         <circle cx="0" cy="${-r + 2}" r="${r - 1.5}" fill="#fffdf8" stroke="#6f5a44" stroke-width="2.2"/>
-         <image href="${_esc(imgSrc)}" x="${-r}" y="${-sz + 2}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>`
-      : `<image href="${_esc(imgSrc)}" x="${-r}" y="${-sz + 6}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet"/>`;
+    const sh = noShadow ? '' : `<ellipse cx="0" cy="-2" rx="${(sz * 0.30).toFixed(1)}" ry="5.5" fill="rgba(40,46,32,.2)"/>`;
     return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
-      <ellipse cx="0" cy="-2" rx="${(sz * 0.34).toFixed(1)}" ry="6" fill="rgba(40,46,32,.2)"/>
+      ${sh}
       <g transform="translate(0,${b.toFixed(1)}) rotate(${tl.toFixed(1)}) scale(${sx},1)">
-        ${imgMarkup}
+        <image href="${_esc(imgSrc)}" x="${-r}" y="${-sz + 6}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet"/>
       </g>
       ${label ? `<g transform="translate(0,11)"><rect x="-32" y="-8" width="64" height="15" rx="7.5" fill="rgba(255,253,248,.92)" stroke="#a99c88" stroke-width="1"/><text x="0" y="3" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2f2a24">${_esc(label)}</text></g>` : ''}
     </g>`;
@@ -350,6 +345,7 @@
     if (PK.phase === 'walk') {
       const moving = Math.hypot(PK.tx - PK.ax, PK.ty - PK.ay) > 4;
       avBob = moving ? -Math.abs(Math.sin(now * 10)) * 7 : Math.sin(now * 2.4) * 1.4;
+      avTilt = moving ? Math.sin(now * 10) * 5 : 0;
     } else if (PK.act === 'slide') {
       avatarSliding = true;
       if (PK.phase === 'climb') {
@@ -357,15 +353,17 @@
         avX = 342 + p * 34;
         avY = 396 - p * 166;
         avBob = -Math.abs(Math.sin(p * Math.PI * 6)) * 5;
+        avTilt = Math.sin(p * Math.PI * 6) * 7;
       } else if (PK.phase === 'top') {
         avX = 414; avY = 230;
         avBob = -Math.abs(Math.sin(PK.phaseT * 8)) * 7;
+        avTilt = Math.sin(PK.phaseT * 8) * 4;
       } else if (PK.phase === 'down') {
         const p = Math.min(1, PK.phaseT / 1.35);
         const e = p * p * (3 - 2 * p);
         avX = 450 + e * 114;
         avY = 238 + Math.pow(p, 0.85) * 160;
-        avTilt = 18 * (1 - p * 0.4);
+        avTilt = 22 * (1 - p * 0.45);
       } else {
         avX = 568; avY = 402;
         avBob = -Math.abs(Math.sin(PK.phaseT * 11)) * 12;
@@ -388,7 +386,7 @@
       <line x1="${pivX - 8}" y1="${pivY}" x2="${(sx - 8).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#4a4a45" stroke-width="2"/>
       <line x1="${pivX + 8}" y1="${pivY}" x2="${(sx + 8).toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#4a4a45" stroke-width="2"/>
       <rect x="${(sx - 16).toFixed(1)}" y="${(sy - 2).toFixed(1)}" width="32" height="7" rx="3" fill="#d97757" stroke="#6d3a2a" stroke-width="1.1"/>
-      ${avatarOnSwing ? `<g transform="translate(${sx.toFixed(1)},${(sy + 4).toFixed(1)}) rotate(${(-swAngle * 0.7).toFixed(1)})">${avatarNode(0, 0, 52, av.src, false, 0, 0, '', true)}</g>` : ''}
+      ${avatarOnSwing ? `<g transform="translate(${sx.toFixed(1)},${(sy + 2).toFixed(1)}) rotate(${(-swAngle * 0.72).toFixed(1)})">${avatarNode(0, 0, 64, av.src, false, 0, 0, '', true)}</g>` : ''}
     </g>`;
 
     // Seesaw plank & buddy (plus player avatar if riding!)
@@ -399,8 +397,8 @@
     frontHTML += `<g>
       <line x1="${seatL.x.toFixed(1)}" y1="${seatL.y.toFixed(1)}" x2="${seatR.x.toFixed(1)}" y2="${seatR.y.toFixed(1)}" stroke="#6e4b30" stroke-width="10" stroke-linecap="round"/>
       <line x1="${seatL.x.toFixed(1)}" y1="${seatL.y.toFixed(1)}" x2="${seatR.x.toFixed(1)}" y2="${seatR.y.toFixed(1)}" stroke="#f0c85c" stroke-width="5" stroke-linecap="round"/>
-      ${avatarOnSeesaw ? avatarNode(seatL.x, seatL.y + 4, 52, av.src, false, 0, 0, av.name, true) : ''}
-      ${avatarNode(seatR.x, seatR.y + 4, 48, bd.src, true, 0, 0, '', true)}
+      ${avatarOnSeesaw ? avatarNode(seatL.x, seatL.y + 2, 62, av.src, false, 0, 0, av.name, true) : ''}
+      ${avatarNode(seatR.x, seatR.y + 2, 58, bd.src, true, 0, 0, '', true)}
     </g>`;
 
     // Carousel avatar orbiting around the pole (passes behind or in front!)
@@ -408,7 +406,7 @@
       const ca = carAngle;
       const cx = 195 + Math.cos(ca) * 48;
       const cy = 398 + Math.sin(ca) * 12;
-      const node = avatarNode(cx, cy, 52, av.src, Math.sin(ca) < 0, -Math.abs(Math.sin(now * 5)) * 3, 0, av.name, true);
+      const node = avatarNode(cx, cy, 62, av.src, Math.sin(ca) < 0, -Math.abs(Math.sin(now * 5)) * 3, 0, av.name, false);
       if (Math.sin(ca) < 0) backHTML += node; else frontHTML += node;
     }
 
@@ -428,7 +426,8 @@
 
     // Free-roaming or sliding avatar
     if (!avatarOnSwing && !avatarOnSeesaw && !avatarOnCarousel) {
-      frontHTML += avatarNode(avX, avY, 56, av.src, PK.facing < 0, avBob, avTilt, av.name, true);
+      const onAir = avatarSliding && (PK.phase === 'climb' || PK.phase === 'down');
+      frontHTML += avatarNode(avX, avY, 68, av.src, PK.facing < 0, avBob, avTilt, av.name, onAir);
     }
 
     backG.innerHTML = backHTML;
