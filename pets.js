@@ -165,11 +165,22 @@
     stepPhase: 0,
     strideFrame: 0,
     lastStrideAt: 0,
+    lastFrameAt: 0,
+    lookAt: 0,
+    cycleCount: 0,
     messPts: [
       { x: 245, y: 424 },
       { x: 472, y: 412 },
       { x: 356, y: 438 }
     ]
+  };
+
+  // Tail-wag arc offsets (in sprite-local coords where right is forward, feet at y=0)
+  const TAIL_POS = {
+    puppy:  { x: -30, y: -38, c: '#c9975a' },
+    kitten: { x: -30, y: -44, c: '#c97e42' },
+    bunny:  { x: -28, y: -24, c: '#bfa082' },
+    duck:   { x: -27, y: -28, c: '#d8b648' }
   };
 
   const _preloaded = {};
@@ -188,8 +199,14 @@
   }
 
   function pickNewTarget() {
-    PET_UI.tx = 165 + Math.random() * 430;
+    // Deliberately pick a spot across the room (opposite half if possible) so the pet
+    // naturally explores left ↔ right ↔ center instead of stalling in one corner.
+    const goRight = PET_UI.x < 380 ? (Math.random() < 0.82) : (Math.random() < 0.18);
+    PET_UI.tx = goRight ? (400 + Math.random() * 195) : (155 + Math.random() * 195);
     PET_UI.ty = 368 + Math.random() * 72;
+    if (Math.hypot(PET_UI.tx - PET_UI.x, PET_UI.ty - PET_UI.y) < 95) {
+      PET_UI.tx = PET_UI.x < 380 ? 545 : 210;
+    }
     PET_UI.pose = 'walk';
     PET_UI.stateUntil = 0;
   }
@@ -251,6 +268,21 @@
     mg.innerHTML = html;
   }
 
+  function tailWagSVG(key, pose, now) {
+    const tp = TAIL_POS[key] || TAIL_POS.puppy;
+    // Energetic tail-wag speed when happy/standing/hopping, cozy gentle wag when sitting
+    const freq = pose === 'sit' ? 145 : 95;
+    const wag = Math.sin(now / freq);
+    const yOff = pose === 'sit' ? tp.y + 8 : tp.y;
+    const xOff = pose === 'sit' ? tp.x + 2 : tp.x;
+    const op1 = wag > 0.15 ? 0.85 : 0.18;
+    const op2 = wag < -0.15 ? 0.85 : 0.18;
+    return `<g pointer-events="none" transform="translate(${xOff},${yOff}) rotate(${(wag * 14).toFixed(1)})">
+      <path d="M-2,-10 Q-11,-3 -5,6" fill="none" stroke="${tp.c}" stroke-width="2.1" stroke-linecap="round" opacity="${op1.toFixed(2)}"/>
+      <path d="M-9,-13 Q-19,-3 -11,9" fill="none" stroke="${tp.c}" stroke-width="1.6" stroke-linecap="round" opacity="${op2.toFixed(2)}"/>
+    </g>`;
+  }
+
   function renderPetLayer() {
     const pg = document.getElementById('rm3d-pets');
     if (!pg) return;
@@ -265,18 +297,25 @@
 
     // Pick REAL pose frame: alternating walk1 / walk2 when walking with legs, stand when alert, sit when resting!
     let frame = 'stand';
-    if (hopping) frame = (Math.floor(now / 110) % 2 === 0) ? 'walk1' : 'stand';
+    if (hopping) frame = (Math.floor(now / 105) % 2 === 0) ? 'walk1' : 'stand';
     else if (isMoving) frame = PET_UI.strideFrame === 0 ? 'walk1' : 'walk2';
     else if (PET_UI.pose === 'sit') frame = 'sit';
     else frame = 'stand';
 
     const src = petPoseSrc(ap.key, frame);
+    // Keep the pet continuously alive with breathing, tail-wag body wiggle, and playful hop!
+    const wagOsc = Math.sin(now / (PET_UI.pose === 'sit' ? 145 : 105));
     const bob = hopping
       ? -Math.abs(Math.sin(now / 85)) * 18
-      : (isMoving ? -Math.abs(Math.sin(PET_UI.stepPhase)) * 3.5 : (PET_UI.pose === 'sit' ? 0 : Math.sin(now / 650) * 0.8));
+      : (isMoving ? -Math.abs(Math.sin(PET_UI.stepPhase)) * 4.5 : -Math.abs(Math.sin(now / 480)) * 1.8);
+    const wiggleRot = hopping
+      ? Math.sin(now / 70) * 6
+      : (isMoving ? Math.sin(PET_UI.stepPhase) * 2.2 : wagOsc * (PET_UI.pose === 'sit' ? 2.4 : 3.2));
+    const breathY = isMoving ? 1 : (1 + Math.sin(now / 360) * 0.025);
     const sx = PET_UI.facing >= 0 ? 1 : -1;
     const mood = petMoodText(ap);
     const nameLbl = _esc(ap.rec.name || ap.def.n);
+    const showWag = !isMoving || hopping;
 
     const bubbleHTML = mood
       ? `<g transform="translate(0,${(-sz - 6 + bob).toFixed(1)})">
@@ -289,7 +328,8 @@
 
     pg.innerHTML = `<g class="live-pet-grp" transform="translate(${px.toFixed(1)},${py.toFixed(1)})" onclick="event.stopPropagation();petTap()" role="button" tabindex="0" aria-label="${nameLbl} (${PET_UI.pose}), tap to pet" style="cursor:pointer">
       <ellipse cx="0" cy="-2" rx="${PET_UI.pose === 'sit' ? 26 : 31}" ry="7" fill="rgba(54,44,34,.18)"/>
-      <g transform="translate(0,${bob.toFixed(1)}) scale(${sx},1)">
+      <g transform="translate(0,${bob.toFixed(1)}) scale(${sx},${breathY.toFixed(3)}) rotate(${wiggleRot.toFixed(1)})">
+        ${showWag ? tailWagSVG(ap.key, PET_UI.pose, now) : ''}
         <image href="${_esc(src)}" x="${-sz / 2}" y="${-sz + 6}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet"/>
       </g>
       <g transform="translate(0,12)">
@@ -307,6 +347,9 @@
       return;
     }
     const now = Date.now();
+    const dt = PET_UI.lastFrameAt ? Math.min(0.08, Math.max(0.008, (now - PET_UI.lastFrameAt) / 1000)) : 0.016;
+    PET_UI.lastFrameAt = now;
+
     const dx = PET_UI.tx - PET_UI.x, dy = PET_UI.ty - PET_UI.y;
     const dist = Math.hypot(dx, dy);
 
@@ -314,26 +357,46 @@
       PET_UI.pose = 'sit';
     } else if (PET_UI.mode === 'stand') {
       PET_UI.pose = 'stand';
-    } else if (PET_UI.pose === 'walk' && dist > 3) {
-      const spd = 2.4;
-      PET_UI.x += (dx / dist) * Math.min(spd, dist);
-      PET_UI.y += (dy / dist) * Math.min(spd, dist);
+      if (now >= PET_UI.lookAt) {
+        PET_UI.facing = -PET_UI.facing;
+        PET_UI.lookAt = now + 1800 + Math.random() * 1400;
+      }
+    } else if (PET_UI.pose === 'walk' && dist > 4) {
+      const spd = 128; // px/sec — lively, smooth, consistent across 60Hz & 120Hz displays!
+      const step = spd * dt;
+      PET_UI.x += (dx / dist) * Math.min(step, dist);
+      PET_UI.y += (dy / dist) * Math.min(step, dist);
       if (Math.abs(dx) > 1.2) PET_UI.facing = dx >= 0 ? 1 : -1;
-      PET_UI.stepPhase += 0.28;
-      if (now - PET_UI.lastStrideAt > 210) {
+      PET_UI.stepPhase += dt * 16;
+      if (now - PET_UI.lastStrideAt > 175) {
         PET_UI.strideFrame = 1 - PET_UI.strideFrame;
         PET_UI.lastStrideAt = now;
       }
     } else if (PET_UI.pose === 'walk') {
-      // Arrived! Pause standing alert on all 4 legs
+      // Arrived! Alternate between quick alert sniff + tail wag and cozy sit + tail wag
+      PET_UI.cycleCount = (PET_UI.cycleCount || 0) + 1;
       PET_UI.pose = 'stand';
-      PET_UI.stateUntil = now + 2200 + Math.random() * 1400;
-    } else if (PET_UI.pose === 'stand' && now >= PET_UI.stateUntil) {
-      // Sit down to rest for a cozy moment
-      PET_UI.pose = 'sit';
-      PET_UI.stateUntil = now + 3600 + Math.random() * 2000;
+      PET_UI.stateUntil = now + 900 + Math.random() * 450;
+      PET_UI.lookAt = now + 450;
+    } else if (PET_UI.pose === 'stand') {
+      if (now >= PET_UI.lookAt) {
+        PET_UI.facing = -PET_UI.facing;
+        PET_UI.lookAt = now + 900;
+      }
+      if (now >= PET_UI.stateUntil) {
+        if (PET_UI.cycleCount % 2 === 1) {
+          // Sit down and wag tail happily before setting off again!
+          PET_UI.pose = 'sit';
+          PET_UI.stateUntil = now + 2100 + Math.random() * 900;
+        } else {
+          // Hop with excitement and walk straight across to the other side!
+          PET_UI.hopUntil = now + 460;
+          pickNewTarget();
+        }
+      }
     } else if (PET_UI.pose === 'sit' && now >= PET_UI.stateUntil) {
-      // Get up and walk to a new spot on the floor!
+      // Get right back up, wag, and walk across to explore a new spot!
+      PET_UI.hopUntil = now + 380;
       pickNewTarget();
     }
     renderPetLayer();
@@ -352,11 +415,13 @@
     PET_UI.pose = 'walk';
     PET_UI.x = 128;
     PET_UI.y = 424;
-    PET_UI.tx = 320 + Math.random() * 140;
+    PET_UI.tx = 420 + Math.random() * 140;
     PET_UI.ty = 408 + Math.random() * 28;
     PET_UI.facing = 1;
     PET_UI.lastStrideAt = Date.now();
-    sayBubble(`${ap.def.sound} Coming!`, 2000);
+    PET_UI.lastFrameAt = Date.now();
+    PET_UI.cycleCount = 0;
+    sayBubble(`${ap.def.sound} Coming!`, 1800);
     renderMessLayer();
     renderPetLayer();
     PET_UI.timer = requestAnimationFrame(stepPetLoop);

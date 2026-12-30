@@ -420,8 +420,9 @@
       if (petDist > 6) petPose = (Math.floor(now * 4.5) % 2 === 0) ? 'walk1' : 'walk2';
       else if (PK.act !== 'idle') petPose = 'sit';
       const petSrc = (typeof petPoseSrc === 'function' && pet.key) ? petPoseSrc(pet.key, petPose) : pet.src;
-      const petBob = petDist > 6 ? -Math.abs(Math.sin(now * 10)) * 3.5 : 0;
-      frontHTML += avatarNode(PK.px, PK.py, 52, petSrc, PK.pfacing < 0, petBob, 0, pet.name, false);
+      const petBob = petDist > 6 ? -Math.abs(Math.sin(now * 10)) * 3.5 : -Math.abs(Math.sin(now * 2.8)) * 1.4;
+      const petTilt = petDist > 6 ? Math.sin(now * 10) * 2.5 : Math.sin(now * 6.5) * 2.4;
+      frontHTML += avatarNode(PK.px, PK.py, 52, petSrc, PK.pfacing < 0, petBob, petTilt, pet.name, false);
     }
 
     // Free-roaming or sliding avatar

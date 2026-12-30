@@ -1160,7 +1160,8 @@ function rm3dGizmoSVG(m,pid,ang,pivX,pivY,showAng){
  return `<g${tr}>${g}</g>`;
 }
 function rm3dRenderDynamic(h,ri,sel,edit,showAng){
- const items=h.placed.filter(p=>p.r===ri).map(p=>({p,g:isoGeom(p,h),root:stackRoot(h,p),sd:stackDepth(h,p)}));
+ const livePet=(!edit&&typeof UW!=='undefined'&&UW&&UW.mode!=='visit'&&typeof petActive==='function')?petActive():null;
+ const items=h.placed.filter(p=>p.r===ri&&!(livePet&&p.k===livePet.key)).map(p=>({p,g:isoGeom(p,h),root:stackRoot(h,p),sd:stackDepth(h,p)}));
  const zKey=item=>{const rg=item.root===item.p?item.g:isoGeom(item.root,h);if(rg.kind==='rug')return -2;if(rg.kind==='left'||rg.kind==='right')return -1;return rg.v||0};
  items.sort((a,b)=>(zKey(a)-zKey(b))||(a.sd-b.sd)||((a.g.z||0)-(b.g.z||0)));
  let itemsSVG='',gizmoSVG='';
