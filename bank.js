@@ -19,6 +19,7 @@
     shop:    { n: 'Room shop',         e: '🛍️', dir: 'out', c: '#d97757' },
     paint:   { n: 'Paint & finishes',  e: '🎨', dir: 'out', c: '#cf6f8d' },
     elev:    { n: 'House looks',       e: '🏡', dir: 'out', c: '#b8764f' },
+    pets:    { n: 'Pet care & treats', e: '🐾', dir: 'out', c: '#b56d8c' },
     other:   { n: 'Other',             e: '✨', dir: 'both',c: '#8b8a84' }
   };
 

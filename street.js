@@ -730,6 +730,7 @@
       </div>
       <div class="cms-head-right">
         <span class="pill coin">🪙 ${typeof fmt === 'function' ? fmt((S && S.coins) || 0) : (S && S.coins) || 0}</span>
+        <button type="button" class="btn ghost" onclick="nav('park')">🛝 Sunny Park</button>
         <button type="button" class="btn alt" onclick="stOpenCustomize()">🎨 My house look</button>
       </div>
     </div>

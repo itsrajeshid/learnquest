@@ -145,6 +145,35 @@ input[type=checkbox]{width:26px;height:26px;min-height:0;padding:0;accent-color:
 .lang-lpic{width:64px;height:64px;border-radius:12px;background:#fcfaf4;border:1px solid #e5dccd;object-fit:contain;flex-shrink:0}
 .lang-fb.good{background:#e7f3e4;border:1px solid #96c78f;border-radius:14px;padding:10px 14px;font-weight:600}
 @media(max-width:520px){.lang-fc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lang-fc-img{width:104px;height:104px}.lang-fimg-wrap{width:168px;height:168px}.lang-bigword{font-size:2.1rem}}
+/* Live Pets & Monthly Treats */
+.pet-panel{margin-top:12px;border:2px solid #dfcfbb;background:#fffcf6}
+.pet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pet-id{display:flex;align-items:center;gap:12px}
+.pet-av{width:54px;height:54px;border-radius:14px;background:#f7f1e6;border:1.5px solid #dfd3c0;object-fit:contain;padding:3px}
+.pet-ren{border:0;background:transparent;cursor:pointer;font-size:.9rem;padding:2px 4px;opacity:.75}.pet-ren:hover{opacity:1}
+.pet-badges{display:flex;gap:6px;flex-wrap:wrap}
+.pet-pill{font-size:.76rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid transparent}
+.pet-pill.ok{background:#e7f3e4;color:#255c28;border-color:#b6dbb1}
+.pet-pill.warn{background:#fff1e3;color:#a84917;border-color:#efc8a2}
+.pet-switch{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pet-sw{font:inherit;font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid #d9cbb8;background:#fff;cursor:pointer}
+.pet-sw.on{background:#e7f3e4;border-color:#7fb57a;color:#225326}
+.pet-meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.pet-meter{background:#f9f4eb;border:1px solid #e9dfd0;border-radius:12px;padding:8px 10px}
+.pet-mlbl{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:5px;color:#4f4940}
+.pet-mbar{height:8px;background:#e6dfd2;border-radius:999px;overflow:hidden}.pet-mbar span{display:block;height:100%;border-radius:999px;transition:width .25s ease}
+.pet-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pet-actions .btn{padding:8px 13px;min-height:40px;font-size:.88rem}
+.pet-note{margin:10px 0 0;color:#665e54}
+/* Sunny Park distant camera playground */
+.pk-stage{padding:0;overflow:hidden;border:2px solid #d6cbb8;background:#cfe6f5;border-radius:20px;margin-top:10px}
+.pk-svg{display:block;width:100%;height:auto;max-height:540px;cursor:pointer;user-select:none}
+.pk-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.pk-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pk-lbl{font-size:.82rem;font-weight:800;color:#665d52;text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.pk-act-btn,.pk-cam-btn{padding:7px 12px;min-height:38px;font-size:.86rem}
+.pk-act-btn.on,.pk-cam-btn.on{background:#3f9d8f;color:#fff;border-color:#2f7d71}
+@media(max-width:560px){.pet-meters{grid-template-columns:1fr}}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .opt{font:inherit;font-weight:600;font-size:1.5rem;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:14px;padding:16px 6px;min-height:64px;cursor:pointer}
 .opt:hover{background:var(--soft)}.opt:active{transform:scale(.98)}
@@ -810,6 +839,8 @@ html[data-theme="dark"] .bk-tx-amt.neg{color:#f0a386}
 <script src="chess.js"></script>
 <script src="face.js"></script>
 <script src="universe.js"></script>
+<script src="pets.js"></script>
+<script src="park.js"></script>
 <script src="street.js"></script>
 <script src="bank.js"></script>
 <script src="languages.js"></script>
@@ -1880,9 +1911,9 @@ function frogSfx(ev){
   else if(ev==='stay')sfx('stay');
 }
 
-const U_ROUTES=/^(universe|uwalk|uedit|ushop|uvisit|uview)$/;
-const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>home(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),chess:()=>chess(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),lang:code=>languages(code),mathlab:()=>home(),bank:()=>myBank(),rewards:()=>home(),board:()=>board(),invite:()=>inviteFriends(),universe:()=>universe(),uwalk:()=>uWalk(),uedit:()=>uEdit(),ushop:c=>uShop(c),uvisit:()=>uVisit(),uview:id=>uView(id)};
-const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',lab:'lab',lang:'lang',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',chess:'chess',bank:'bank',board:'board',invite:'invite',report:'grown',me:'me',setup:'me',grown:'grown',universe:'universe',uwalk:'universe',uedit:'universe',ushop:'universe',uvisit:'universe',uview:'universe'};
+const U_ROUTES=/^(universe|uwalk|uedit|ushop|uvisit|uview|park)$/;
+const ROUTES={home:()=>home(),learn:()=>learn(),fun:()=>fun(),progress:()=>home(),me:()=>{pe=null;me()},scientists:()=>scientists(),scPage:i=>scPage(+i),sudoku:()=>sudoku(),chess:()=>chess(),grown:()=>grown(),report:id=>report(id),setup:()=>setup(),skills:()=>skills(),lab:()=>scienceLab(),lang:code=>languages(code),mathlab:()=>home(),bank:()=>myBank(),rewards:()=>home(),board:()=>board(),invite:()=>inviteFriends(),universe:()=>universe(),uwalk:()=>uWalk(),uedit:()=>uEdit(),ushop:c=>uShop(c),uvisit:()=>uVisit(),uview:id=>uView(id),park:()=>sunnyPark()};
+const TAB={home:'home',fun:'home',learn:'learn',skills:'learn',lab:'lab',lang:'lang',scientists:'scientists',scPage:'scientists',sudoku:'sudoku',chess:'chess',bank:'bank',board:'board',invite:'invite',report:'grown',me:'me',setup:'me',grown:'grown',universe:'universe',uwalk:'universe',uedit:'universe',ushop:'universe',uvisit:'universe',uview:'universe',park:'park'};
 function nav(n,...a){const d=(history.state?.d||0)+1;history.pushState({n,a,d},'','#'+n+(a.length?'/'+a.join('/'):''));draw({n,a})}
 function draw(s){if(typeof faceStopCam==='function')faceStopCam();if(typeof chCancelAI==='function'&&s.n!=='chess')chCancelAI();if(G&&G.active&&G.queue&&G.i<G.queue.length){savePaused();toast('Game paused. Resume it from Home.')}if(typeof vStop==='function'&&!/^(universe|uwalk|uedit|ushop|uview)$/.test(s.n))vStop();if(typeof uStop==='function'&&!/^(uwalk|uedit|uview)$/.test(s.n))uStop();CUR=s.n;document.body.classList.toggle('wide-studio',s.n==='uedit'||s.n==='uwalk');if(U_ROUTES.test(s.n)&&!quizGateDone()){uLockedScreen();return}(ROUTES[s.n]||ROUTES.home)(...(s.a||[]))}
 function back(){history.state&&history.state.d>0?history.back():nav('home')}
@@ -1918,7 +1949,7 @@ async function grown(){if(!await pinGate()){back();return}const sy=+localStorage
 /* ---------- side navigation, home, pause/resume, moss garden, leaderboard ---------- */
 const SIDE=[['Play and Earn',[['home','🏠','Home'],['chess','♟️','Grand Chess'],['sudoku','🧩','Sudoku']]],
  ['Learn and Earn',[['learn','📚','My skills'],['lang','🌍','Languages'],['lab','🔬','Science Lab'],['scientists','🔭','Meet Scientists']]],
- ['Explore and Spend',[['universe','🏡','My Universe']]],
+ ['Explore and Spend',[['universe','🏡','My Universe'],['park','🛝','Sunny Park']]],
  ['My space',[['board','🏆','Leaderboard'],['bank','🏦','My Bank'],['invite','💌','Invite friends'],['me','👤','Profile & settings'],['grown','👨‍👩‍👧','Grown-ups']]]];
 function renderSide(){const sd=$('side'),act=TAB[CUR]||'home',lv=Math.floor((S.xp||0)/100)+1,uLock=!quizGateDone(),had=document.activeElement&&sd.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.r:null;
  sd.innerHTML=`<div class="side-head"><div class="side-brand"><span aria-hidden="true">🐸</span> LearnQuest</div><button class="iconbtn side-x" onclick="closeSide()" aria-label="Close menu">✕</button></div>
@@ -2165,7 +2196,7 @@ function report(id){const p=P.list[id]||S,ks=GT[p.grade==null?5:p.grade],ac=k=>{
  <p><b>Science labs:</b> ${notStarted.length?notStarted.slice(0,4).join(', ')+(notStarted.length>4?'…':''):'All science labs done!'}</p></div>
  <p class="noprint center"><small>Grown-ups: this report is designed for printing or sharing at conferences.</small></p>`}
 async function reset(){if(await ask('Reset progress?','This erases all of '+S.name+'’s scores and levels on this device.',[['Yes, reset','alt'],['Keep my progress','ghost']])!==0)return;
- const bak=JSON.stringify(S),f=fresh(S.grade||0);Object.assign(S,{xp:0,coins:0,bank:null,lang:null,placed:false,st:f.st,hist:[],read:{},streak:0,day:null,badges:{},daily:{},sciLab:{},mathLab:{},recentQs:{},home:null,wish:{}});save();cloudSync();home();
+ const bak=JSON.stringify(S),f=fresh(S.grade||0);Object.assign(S,{xp:0,coins:0,bank:null,lang:null,pets:null,placed:false,st:f.st,hist:[],read:{},streak:0,day:null,badges:{},daily:{},sciLab:{},mathLab:{},recentQs:{},home:null,wish:{}});save();cloudSync();home();
  toast('Progress reset.','Undo',()=>{Object.assign(S,JSON.parse(bak));save();cloudSync();home()})}
 
 /* ---------- My Universe per-login quiz gate ---------- */
