@@ -60,7 +60,7 @@
   function companionPet() {
     if (typeof petActive === 'function') {
       const ap = petActive();
-      if (ap) return { src: ap.def.img, name: ap.rec.name || ap.def.n, sound: ap.def.sound };
+      if (ap) return { key: ap.key, src: ap.def.img, name: ap.rec.name || ap.def.n, sound: ap.def.sound };
     }
     return null;
   }
@@ -412,9 +412,18 @@
       if (Math.sin(ca) < 0) backHTML += node; else frontHTML += node;
     }
 
-    // Companion live pet waits loyally beside the player! (transparent cutout)
+    // Companion live pet walks with real legs, stands alert, or sits watching you play!
     if (pet) {
-      frontHTML += avatarNode(PK.px, PK.py, 46, pet.src, PK.pfacing < 0, Math.hypot(PK.tx - PK.px, PK.ty - PK.py) > 55 ? -Math.abs(Math.sin(now * 10)) * 5 : 0, 0, pet.name, false);
+      const petDist = Math.hypot(
+        (PK.act === 'slide' ? 500 : (PK.act === 'swing' ? 660 : (PK.act === 'seesaw' ? 812 : (PK.act === 'carousel' ? 276 : PK.ax - 54 * PK.facing)))) - PK.px,
+        (PK.act === 'idle' ? PK.ay + 8 : 426) - PK.py
+      );
+      let petPose = 'stand';
+      if (petDist > 6) petPose = (Math.floor(now * 4.5) % 2 === 0) ? 'walk1' : 'walk2';
+      else if (PK.act !== 'idle') petPose = 'sit';
+      const petSrc = (typeof petPoseSrc === 'function' && pet.key) ? petPoseSrc(pet.key, petPose) : pet.src;
+      const petBob = petDist > 6 ? -Math.abs(Math.sin(now * 10)) * 3.5 : 0;
+      frontHTML += avatarNode(PK.px, PK.py, 52, petSrc, PK.pfacing < 0, petBob, 0, pet.name, false);
     }
 
     // Free-roaming or sliding avatar

@@ -17,11 +17,18 @@
 (function (window) {
   'use strict';
 
+  const _poses = k => ({
+    stand: `assets/pets/${k}-stand.webp`,
+    walk1: `assets/pets/${k}-walk1.webp`,
+    walk2: `assets/pets/${k}-walk2.webp`,
+    sit:   `assets/pets/${k}-sit.webp`
+  });
+
   const PET_DEFS = {
-    puppy:  { k: 'puppy',  n: 'Puppy',  e: '🐕', img: 'assets/items/puppy.webp',  treat: 'Crunchy Bones',  sound: 'Woof!',  verb: 'wags its tail',    messE: '🐾' },
-    kitten: { k: 'kitten', n: 'Kitten', e: '🐈', img: 'assets/items/kitten.webp', treat: 'Salmon Treats',  sound: 'Meow!',  verb: 'purrs loudly',     messE: '🧶' },
-    bunny:  { k: 'bunny',  n: 'Bunny',  e: '🐇', img: 'assets/items/bunny.webp',  treat: 'Carrot Bites',   sound: 'Hop!',   verb: 'hops with joy',    messE: '🥕' },
-    duck:   { k: 'duck',   n: 'Duck',   e: '🦆', img: 'assets/items/duck.webp',   treat: 'Berry Seeds',    sound: 'Quack!', verb: 'flaps its wings',  messE: '🌾' }
+    puppy:  { k: 'puppy',  n: 'Puppy',  e: '🐕', img: 'assets/items/puppy.webp',  poses: _poses('puppy'),  treat: 'Crunchy Bones',  sound: 'Woof!',  verb: 'wags its tail',    messE: '🐾' },
+    kitten: { k: 'kitten', n: 'Kitten', e: '🐈', img: 'assets/items/kitten.webp', poses: _poses('kitten'), treat: 'Salmon Treats',  sound: 'Meow!',  verb: 'purrs loudly',     messE: '🧶' },
+    bunny:  { k: 'bunny',  n: 'Bunny',  e: '🐇', img: 'assets/items/bunny.webp',  poses: _poses('bunny'),  treat: 'Carrot Bites',   sound: 'Hop!',   verb: 'hops with joy',    messE: '🥕' },
+    duck:   { k: 'duck',   n: 'Duck',   e: '🦆', img: 'assets/items/duck.webp',   poses: _poses('duck'),   treat: 'Berry Seeds',    sound: 'Quack!', verb: 'flaps its wings',  messE: '🌾' }
   };
 
   const PET_KEYS = Object.keys(PET_DEFS);
@@ -149,16 +156,67 @@
     tx: 380,
     ty: 416,
     facing: 1, // 1 = right, -1 = left
+    pose: 'walk', // 'walk' | 'stand' | 'sit'
+    mode: 'auto', // 'auto' | 'sit' | 'stand' | 'walk'
+    stateUntil: 0,
     bubble: '',
     bubbleUntil: 0,
     hopUntil: 0,
     stepPhase: 0,
+    strideFrame: 0,
+    lastStrideAt: 0,
     messPts: [
       { x: 245, y: 424 },
       { x: 472, y: 412 },
       { x: 356, y: 438 }
     ]
   };
+
+  const _preloaded = {};
+  function preloadPoses(key) {
+    const def = PET_DEFS[key];
+    if (!def || !def.poses || _preloaded[key] || typeof Image === 'undefined') return;
+    _preloaded[key] = true;
+    Object.values(def.poses).forEach(src => { const i = new Image(); i.src = src; });
+  }
+
+  function petPoseSrc(key, pose) {
+    const def = PET_DEFS[key];
+    if (!def) return '';
+    if (def.poses && def.poses[pose]) return def.poses[pose];
+    return def.img;
+  }
+
+  function pickNewTarget() {
+    PET_UI.tx = 165 + Math.random() * 430;
+    PET_UI.ty = 368 + Math.random() * 72;
+    PET_UI.pose = 'walk';
+    PET_UI.stateUntil = 0;
+  }
+
+  function petCommand(cmd) {
+    const ap = getActivePet();
+    if (!ap) return;
+    if (cmd === 'sit') {
+      PET_UI.mode = 'sit';
+      PET_UI.pose = 'sit';
+      PET_UI.tx = PET_UI.x;
+      PET_UI.ty = PET_UI.y;
+      sayBubble('Good sit! 🐾', 2200);
+    } else if (cmd === 'stand') {
+      PET_UI.mode = 'stand';
+      PET_UI.pose = 'stand';
+      PET_UI.tx = PET_UI.x;
+      PET_UI.ty = PET_UI.y;
+      sayBubble('Standing tall! ✨', 2200);
+    } else {
+      PET_UI.mode = 'auto';
+      pickNewTarget();
+      sayBubble(`${ap.def.sound} Walk!`, 2000);
+    }
+    refreshPanel();
+    renderPetLayer();
+  }
 
   function sayBubble(text, ms) {
     PET_UI.bubble = text;
@@ -199,34 +257,43 @@
     const ap = getActivePet();
     if (!ap) { pg.innerHTML = ''; return; }
     if (typeof UW !== 'undefined' && UW && UW.mode === 'visit') { pg.innerHTML = ''; return; }
-    const sz = 78;
+    const sz = 88;
+    const now = Date.now();
     const px = PET_UI.x, py = PET_UI.y;
-    const isMoving = Math.hypot(PET_UI.tx - px, PET_UI.ty - py) > 4;
-    const hopping = Date.now() < PET_UI.hopUntil;
+    const hopping = now < PET_UI.hopUntil;
+    const isMoving = PET_UI.pose === 'walk' && Math.hypot(PET_UI.tx - px, PET_UI.ty - py) > 3;
+
+    // Pick REAL pose frame: alternating walk1 / walk2 when walking with legs, stand when alert, sit when resting!
+    let frame = 'stand';
+    if (hopping) frame = (Math.floor(now / 110) % 2 === 0) ? 'walk1' : 'stand';
+    else if (isMoving) frame = PET_UI.strideFrame === 0 ? 'walk1' : 'walk2';
+    else if (PET_UI.pose === 'sit') frame = 'sit';
+    else frame = 'stand';
+
+    const src = petPoseSrc(ap.key, frame);
     const bob = hopping
-      ? -Math.abs(Math.sin(Date.now() / 85)) * 18
-      : (isMoving ? -Math.abs(Math.sin(PET_UI.stepPhase)) * 7 : Math.sin(Date.now() / 620) * 1.4);
-    const tilt = isMoving ? Math.sin(PET_UI.stepPhase) * 3.5 : 0;
+      ? -Math.abs(Math.sin(now / 85)) * 18
+      : (isMoving ? -Math.abs(Math.sin(PET_UI.stepPhase)) * 3.5 : (PET_UI.pose === 'sit' ? 0 : Math.sin(now / 650) * 0.8));
     const sx = PET_UI.facing >= 0 ? 1 : -1;
     const mood = petMoodText(ap);
     const nameLbl = _esc(ap.rec.name || ap.def.n);
 
     const bubbleHTML = mood
-      ? `<g transform="translate(0,${(-sz - 12 + bob).toFixed(1)})">
-          <rect x="-46" y="-22" width="92" height="24" rx="12" fill="#fffdf8" stroke="#7d6a58" stroke-width="1.3"/>
+      ? `<g transform="translate(0,${(-sz - 6 + bob).toFixed(1)})">
+          <rect x="-48" y="-22" width="96" height="24" rx="12" fill="#fffdf8" stroke="#7d6a58" stroke-width="1.3"/>
           <polygon points="-5,2 5,2 0,8" fill="#fffdf8" stroke="#7d6a58" stroke-width="1.1"/>
           <line x1="-4" y1="2" x2="4" y2="2" stroke="#fffdf8" stroke-width="2"/>
           <text x="0" y="-6" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2f2a24">${_esc(mood)}</text>
         </g>`
       : '';
 
-    pg.innerHTML = `<g class="live-pet-grp" transform="translate(${px.toFixed(1)},${py.toFixed(1)})" onclick="event.stopPropagation();petTap()" role="button" tabindex="0" aria-label="${nameLbl}, tap to pet" style="cursor:pointer">
-      <ellipse cx="0" cy="-2" rx="26" ry="7" fill="rgba(54,44,34,.18)"/>
-      <g transform="translate(0,${bob.toFixed(1)}) rotate(${tilt.toFixed(1)}) scale(${sx},1)">
-        <image href="${_esc(ap.def.img)}" x="${-sz / 2}" y="${-sz + 6}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet"/>
+    pg.innerHTML = `<g class="live-pet-grp" transform="translate(${px.toFixed(1)},${py.toFixed(1)})" onclick="event.stopPropagation();petTap()" role="button" tabindex="0" aria-label="${nameLbl} (${PET_UI.pose}), tap to pet" style="cursor:pointer">
+      <ellipse cx="0" cy="-2" rx="${PET_UI.pose === 'sit' ? 26 : 31}" ry="7" fill="rgba(54,44,34,.18)"/>
+      <g transform="translate(0,${bob.toFixed(1)}) scale(${sx},1)">
+        <image href="${_esc(src)}" x="${-sz / 2}" y="${-sz + 6}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet"/>
       </g>
       <g transform="translate(0,12)">
-        <rect x="-34" y="-9" width="68" height="16" rx="8" fill="rgba(255,253,248,.92)" stroke="#b8a894" stroke-width="1"/>
+        <rect x="-36" y="-9" width="72" height="16" rx="8" fill="rgba(255,253,248,.92)" stroke="#b8a894" stroke-width="1"/>
         <text x="0" y="3" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3a322a">${nameLbl}</text>
       </g>
       ${bubbleHTML}
@@ -239,18 +306,35 @@
       petStopRoom();
       return;
     }
+    const now = Date.now();
     const dx = PET_UI.tx - PET_UI.x, dy = PET_UI.ty - PET_UI.y;
     const dist = Math.hypot(dx, dy);
-    if (dist > 3) {
-      const spd = 2.6;
+
+    if (PET_UI.mode === 'sit') {
+      PET_UI.pose = 'sit';
+    } else if (PET_UI.mode === 'stand') {
+      PET_UI.pose = 'stand';
+    } else if (PET_UI.pose === 'walk' && dist > 3) {
+      const spd = 2.4;
       PET_UI.x += (dx / dist) * Math.min(spd, dist);
       PET_UI.y += (dy / dist) * Math.min(spd, dist);
-      if (Math.abs(dx) > 1.5) PET_UI.facing = dx >= 0 ? 1 : -1;
-      PET_UI.stepPhase += 0.34;
-    } else if (Math.random() < 0.018) {
-      // Pick a gentle new spot on the room floor so the pet feels alive
-      PET_UI.tx = 165 + Math.random() * 430;
-      PET_UI.ty = 368 + Math.random() * 72;
+      if (Math.abs(dx) > 1.2) PET_UI.facing = dx >= 0 ? 1 : -1;
+      PET_UI.stepPhase += 0.28;
+      if (now - PET_UI.lastStrideAt > 210) {
+        PET_UI.strideFrame = 1 - PET_UI.strideFrame;
+        PET_UI.lastStrideAt = now;
+      }
+    } else if (PET_UI.pose === 'walk') {
+      // Arrived! Pause standing alert on all 4 legs
+      PET_UI.pose = 'stand';
+      PET_UI.stateUntil = now + 2200 + Math.random() * 1400;
+    } else if (PET_UI.pose === 'stand' && now >= PET_UI.stateUntil) {
+      // Sit down to rest for a cozy moment
+      PET_UI.pose = 'sit';
+      PET_UI.stateUntil = now + 3600 + Math.random() * 2000;
+    } else if (PET_UI.pose === 'sit' && now >= PET_UI.stateUntil) {
+      // Get up and walk to a new spot on the floor!
+      pickNewTarget();
     }
     renderPetLayer();
     PET_UI.timer = requestAnimationFrame(stepPetLoop);
@@ -261,13 +345,17 @@
     const ap = getActivePet();
     if (!ap) return;
     if (typeof UW !== 'undefined' && UW && UW.mode === 'visit') return;
-    // Pet trots in from the left doorway edge into the new room!
+    preloadPoses(ap.key);
+    // Pet walks in on all 4 legs from the left doorway edge into the new room!
     PET_UI.ri = ri || 0;
+    PET_UI.mode = 'auto';
+    PET_UI.pose = 'walk';
     PET_UI.x = 128;
     PET_UI.y = 424;
     PET_UI.tx = 320 + Math.random() * 140;
     PET_UI.ty = 408 + Math.random() * 28;
     PET_UI.facing = 1;
+    PET_UI.lastStrideAt = Date.now();
     sayBubble(`${ap.def.sound} Coming!`, 2000);
     renderMessLayer();
     renderPetLayer();
@@ -455,6 +543,12 @@
         <button type="button" class="btn ${paid ? 'ghost' : ''}" onclick="petBuyTreats('monthly')">📅 Monthly Treats (🪙 ${PACK_MONTHLY.price})</button>
         <button type="button" class="btn ghost" onclick="petBuyTreats('mini')">🍪 5 Snacks (🪙 ${PACK_MINI.price})</button>
       </div>
+      <div class="pet-actions" style="margin-top:8px">
+        <span style="font-size:.78rem;font-weight:800;color:#6c6256;text-transform:uppercase;letter-spacing:.05em;align-self:center;margin-right:2px">Tricks:</span>
+        <button type="button" class="btn ${PET_UI.mode === 'auto' ? '' : 'ghost'}" onclick="petCommand('walk')">🚶 Walk</button>
+        <button type="button" class="btn ${PET_UI.mode === 'stand' ? '' : 'ghost'}" onclick="petCommand('stand')">🐾 Stand</button>
+        <button type="button" class="btn ${PET_UI.mode === 'sit' ? '' : 'ghost'}" onclick="petCommand('sit')">🪑 Sit</button>
+      </div>
       <p class="pet-note"><small>Earn coins from quizzes, chess, sudoku &amp; languages to buy <b>${_esc(ap.def.treat)}</b> every month (🪙 ${coins} available). Tap messes on the floor to clean up too!</small></p>
     </section>`;
   }
@@ -467,6 +561,8 @@
   window.PET_DEFS = PET_DEFS;
   window.petOwned = ownedPetKeys;
   window.petActive = getActivePet;
+  window.petPoseSrc = petPoseSrc;
+  window.petCommand = petCommand;
   window.petMountRoom = petMountRoom;
   window.petStopRoom = petStopRoom;
   window.petTap = petTap;
@@ -477,5 +573,5 @@
   window.petRename = petRename;
   window.petsBarHTML = petsBarHTML;
   window.petIsMonthlyPaid = isMonthlyPaid;
-  window._petsTest = { ensureStore, applyDecay, ymKey, PACK_MONTHLY, PACK_MINI };
+  window._petsTest = { ensureStore, applyDecay, ymKey, PACK_MONTHLY, PACK_MINI, PET_UI };
 })(window);
