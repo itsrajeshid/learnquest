@@ -63,6 +63,9 @@ input[type=checkbox]{width:26px;height:26px;min-height:0;padding:0;accent-color:
 .pwrow{display:flex;gap:8px}.pwrow input{flex:1}
 .diag{font-size:.9rem;font-weight:500;margin:0 0 12px}.okc{color:var(--ok)}.badc{color:var(--bad)}
 .auth{max-width:420px;margin:28px auto}.err{color:var(--bad);min-height:1.5em;margin:8px 0;font-weight:500}
+.ok-box{background:#eaf5e6;border:1.5px solid #96c78f;color:#1e4d23;border-radius:14px;padding:14px 16px;margin:12px 0;font-size:.95rem;line-height:1.45}
+.ok-box b{color:#173d1b}
+.auth-hint{font-size:.9rem;color:#625c54;margin:8px 0 0;text-align:center}
 .q{text-align:center}.q .qt{font-size:1.9rem;margin:10px 0 14px}
 .vis{background:var(--soft);border-radius:12px;padding:14px;margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:70px;font-size:2rem}
 .ltr-word{display:inline-flex;align-items:baseline;font-size:2.4rem;letter-spacing:2px;line-height:1.15}
@@ -1667,7 +1670,21 @@ async function diag(){const set=(ok,t)=>{const e=$('diag');if(e){e.textContent=t
    if(c!='42501')return set(0,'Connected, but the database answered: '+(c?c+' ':'')+m)}
   if(j.mailer_autoconfirm===false)return set(0,'Connected, but Confirm email is still ON in Supabase. Turn it off so new users can play right away.');
   set(1,'✅ Connected to Supabase')}catch(e){set(0,'Cannot reach Supabase. Check that the Project URL looks like https://xxxx.supabase.co')}}
-let SB=null,USER=null,SYNC={s:'off'},syncT;
+let SB=null,USER=null,SYNC={s:'off'},syncT,RECOVERY_MODE=false,RECOVERY_ERR='',RECOVERY_URL=false;
+function captureAuthUrl(){
+ const h=location.hash||'',q=location.search||'';
+ const hp=new URLSearchParams(h.replace(/^#/,'')),qp=new URLSearchParams(q.replace(/^\?/,''));
+ const type=hp.get('type')||qp.get('type')||'';
+ const hasTok=hp.has('access_token')||hp.has('refresh_token')||qp.has('code')||type==='recovery';
+ const errCode=hp.get('error_code')||qp.get('error_code')||hp.get('error')||qp.get('error')||'';
+ const errDesc=hp.get('error_description')||qp.get('error_description')||'';
+ if(type==='recovery')RECOVERY_MODE=true;
+ if(hasTok||errCode)RECOVERY_URL=true;
+ if(errCode&&(type==='recovery'||/otp_expired|access_denied|expired|invalid/i.test(errCode+' '+errDesc))){
+  RECOVERY_MODE=false;
+  RECOVERY_ERR='That password reset link expired or was already used. Send yourself a fresh link below.';
+ }
+}
 function sbInit(){try{if(CLOUD&&window.supabase)SB=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){SB=null}}
 function setSync(s){SYNC={s,t:Date.now()};if(s=='ok')try{localStorage.setItem('lq_sync',Date.now())}catch(e){}
  const e=$('sync');if(e){e.textContent=s=='ok'?'☁️ Saved':s=='busy'?'☁️ Saving…':'⚠️ Not saved';e.className='sync '+s}}
@@ -1679,50 +1696,120 @@ async function pushRemote(){if(!SB||!USER||!S.name)return;const{w,g}=wsList();
  setSync(error?'err':'ok');if(error&&!pushRemote.w){pushRemote.w=1;toast('Could not save to your account yet. We will try again.')}}
 async function saveNow(){await pushRemote();toast(SYNC.s=='ok'?'✅ Saved to your account':'Could not save. Check your internet.')}
 function logResult(mode,right,total){if(SB&&USER)SB.from('game_results').insert({mode,correct:right,total}).then(()=>{},()=>{})}
-async function authStart(){const{data}=await SB.auth.getSession();if(data&&data.session){USER=data.session.user;await loadRemote();quizGateLoad();maybeAcceptPendingInvite()}
- SB.auth.onAuthStateChange((ev,ses)=>{if(ev=='PASSWORD_RECOVERY'){USER=ses&&ses.user;recoverScreen()}})}
+async function authStart(){
+ // Attach listener BEFORE getSession() so PASSWORD_RECOVERY is never missed
+ SB.auth.onAuthStateChange((ev,ses)=>{
+  if(ev=='PASSWORD_RECOVERY'){RECOVERY_MODE=true;USER=(ses&&ses.user)||USER;recoverScreen()}
+ });
+ const{data}=await SB.auth.getSession();
+ if(data&&data.session){
+  USER=data.session.user;
+  if(RECOVERY_MODE)return;
+  await loadRemote();quizGateLoad();maybeAcceptPendingInvite();
+ }
+}
 async function loadRemote(){P.cur=USER.id;const old=P.list[USER.id];
  try{const{data,error}=await SB.from('profiles').select('progress,nickname,avatar,grade,xp').eq('id',USER.id).maybeSingle();if(error)throw error;
   if(data&&data.progress&&data.progress.st)S=P.list[USER.id]=norm(data.progress);
   else if(data)S=P.list[USER.id]=norm({name:data.nickname,av:data.avatar,grade:data.grade,xp:data.xp,st:{}});
   else S=P.list[USER.id]=old&&old.name?norm(old):fresh();setSync('ok')}
  catch(e){S=P.list[USER.id]=old?norm(old):fresh();setSync('err')}persist()}
-const nice=m=>/invalid login/i.test(m)?'That email or password is not right.':/already|exists/i.test(m)?'There is already an account with that email. Try logging in.':/rate|too many/i.test(m)?'Too many tries. Please wait a minute.':/network|fetch/i.test(m)?'No internet connection. Please try again.':m;
-function authScreen(mode='in',msg=''){if(typeof faceStopCam==='function')faceStopCam();const up=mode=='up',face=mode=='face';
+const nice=m=>/invalid login/i.test(m)?'That email or password is not right.':/already|exists/i.test(m)?'There is already an account with that email. Try logging in.':/rate|too many|over_email_send_rate_limit/i.test(m)?'Too many reset emails sent recently. Please wait a minute and try again.':/redirect/i.test(m)?'Password reset link could not redirect here. A grown-up should add this site URL under Supabase → Authentication → URL Configuration.':/expired|invalid.*link|otp_expired/i.test(m)?'That reset link expired or was already used. Request a fresh link.':/network|fetch/i.test(m)?'No internet connection. Please try again.':m;
+function authScreen(mode='in',msg='',prefill=''){if(typeof faceStopCam==='function')faceStopCam();
+ if(mode=='forgot'){
+  const emVal=esc(prefill||'');
+  app.innerHTML=`<span class="nc" hidden></span><div class="auth"><p class="eyebrow">LearnQuest</p><h1>Reset your password</h1>
+  <p class="lead">Enter your registered email address and we will send you a link to choose a new password.</p>
+  <form onsubmit="doForgot(event)" novalidate>
+   <label for="em">Registered email</label><input id="em" type="email" autocomplete="email" inputmode="email" value="${emVal}" placeholder="parent@example.com">
+   <p id="aerr" class="err" role="alert">${esc(msg)}</p>
+   <div id="aok" class="ok-box" role="status" hidden></div>
+   <button class="btn full" id="abtn" type="submit">Send reset link</button>
+  </form>
+  <p class="center" style="margin-top:16px"><a href="#" onclick="authScreen('in','',($('em')||{}).value||'');return false">← Back to Log in</a></p>
+  <p class="center" style="margin-top:12px"><small>Check your inbox (and spam/junk folder). The link opens LearnQuest so you can set a new password right away.</small></p>
+  <p class="center"><small>${APP_VER}</small></p></div>`;
+  setTimeout(()=>{const i=$('em');if(i&&!i.value)i.focus()},0);
+  return;
+ }
+ const up=mode=='up',face=mode=='face';
  const invCode=getInviteCodeFromUrl();
  const invBanner=invCode?`<div class="inv-banner">🎉 You were invited to LearnQuest with code <span class="inv-code">${esc(invCode)}</span>! ${up?'Create your account below to join the street.':'Log in or create an account to join your friend.'}</div>`:'';
  const tabs=up?'':`<div class="fl-tabs" role="tablist" aria-label="Login method"><button type="button" class="fl-tab" role="tab" aria-selected="${!face}" onclick="authScreen('in')">✉️ Email &amp; Password</button><button type="button" class="fl-tab" role="tab" aria-selected="${face}" onclick="authScreen('face')">😊 Face Login</button></div>`;
  const body=face?`<div id="flMount">${typeof faceLoginHTML==='function'?faceLoginHTML():'<p class="err">Face Login did not load.</p>'}</div>`
-  :`<form onsubmit="doAuth(event,'${mode}')" novalidate><label for="em">Email</label><input id="em" type="email" autocomplete="email" inputmode="email">
- <label for="pw">Password</label><div class="pwrow"><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}"><button type="button" class="btn ghost" onclick="togglePw(this)" aria-pressed="false">Show</button></div>
+  :`<form onsubmit="doAuth(event,'${mode}')" novalidate><label for="em">Email</label><input id="em" type="email" autocomplete="email" inputmode="email" value="${esc(prefill||'')}">
+ <label for="pw">Password</label><div class="pwrow"><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}"><button type="button" class="btn ghost" onclick="togglePw(this,'pw')" aria-pressed="false">Show</button></div>
  ${up?'':'<label class="sw" style="margin-top:10px"><input type="checkbox" id="setupFace"> 📸 Set up Face Login (4-digit PIN) after logging in</label>'}
  <p id="aerr" class="err" role="alert">${msg}</p><button class="btn full" id="abtn" type="submit">${up?'Create account':'Log in'}</button></form>`;
  app.innerHTML=`<span class="nc" hidden></span><div class="auth"><p class="eyebrow">LearnQuest</p><h1>${up?'Create your account':face?'Face Login':'Welcome back'}</h1>
  <p class="lead">${up?'Use your email to make an account and start playing right away.':face?'Scan your face and enter your 4-digit PIN to jump right in.':'Log in to keep learning where you left off.'}</p>
  ${invBanner}${CLOUD&&!face?'<p id="diag" class="diag" role="status">Checking connection…</p>':''}
  ${tabs}${body}
- <p class="center" style="margin-top:16px">${up?'Already have an account?':'New here?'} <a href="#" onclick="authScreen('${up?'in':'up'}');return false">${up?'Log in':'Create an account'}</a></p>
- ${up||face?'':'<p class="center" style="margin-top:8px"><a href="#" onclick="forgot();return false">Forgot your password?</a></p>'}
+ ${up||face?'':'<p class="center" style="margin-top:12px"><a href="#" onclick="forgot();return false"><b>Forgot your password?</b></a></p>'}
+ <p class="center" style="margin-top:14px">${up?'Already have an account?':'New here?'} <a href="#" onclick="authScreen('${up?'in':'up'}');return false">${up?'Log in':'Create an account'}</a></p>
  <p class="center" style="margin-top:16px"><small>Kids under 13: a parent or guardian should create the account.</small></p><p class="center"><small>${APP_VER}</small></p></div>`;
  if(CLOUD&&!face)setTimeout(diag,0);
  if(face&&typeof faceMountLogin==='function')setTimeout(faceMountLogin,0)}
-function togglePw(b){const i=$('pw'),s=i.type=='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-pressed',s)}
+function togglePw(b,id){const i=$(id||'pw');if(!i)return;const s=i.type=='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-pressed',s)}
 async function doAuth(e,mode){e.preventDefault();if(!SB)return;const em=$('em').value.trim(),pw=$('pw').value,er=$('aerr'),b=$('abtn');er.textContent='';
  if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Please enter a valid email address.';$('em').focus();return}
  if(pw.length<6){er.textContent='Your password needs at least 6 characters.';$('pw').focus();return}
  b.disabled=true;b.textContent='One moment…';let r;
  try{r=mode=='up'?await SB.auth.signUp({email:em,password:pw}):await SB.auth.signInWithPassword({email:em,password:pw})}catch(x){r={error:{message:'network'}}}
- b.disabled=false;b.textContent=mode=='up'?'Create account':'Log in';if(r.error){er.textContent=nice(r.error.message);return}
+ b.disabled=false;b.textContent=mode=='up'?'Create account':'Log in';
+ if(r.error){
+  if(mode!='up'&&/invalid login/i.test(r.error.message||'')){er.innerHTML='That email or password is not right. <a href="#" onclick="forgot();return false">Forgot your password?</a>';return}
+  er.textContent=nice(r.error.message);return
+ }
  let ses=r.data&&r.data.session;
  if(!ses&&mode=='up'){const l=await SB.auth.signInWithPassword({email:em,password:pw});ses=l.data&&l.data.session;
   if(!ses){er.textContent='Your account was created, but Supabase still asks for email confirmation. A grown-up must turn off "Confirm email" in Supabase (Authentication, Sign In / Providers, Email).';return}}
  if(!ses){er.textContent='Could not log in. Please try again.';return}
  const wantFace=!!($('setupFace')&&$('setupFace').checked);USER=ses.user;quizGateReset();await loadRemote();maybeAcceptPendingInvite();history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home();if(wantFace&&typeof faceOpenEnroll==='function')setTimeout(()=>faceOpenEnroll(pw),150)}
-async function forgot(){const em=($('em')||{}).value;if(!/^\S+@\S+\.\S+$/.test(em||'')){$('aerr').textContent='Type your email above first, then tap Forgot password.';return}
- const{error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('aerr').textContent=error?nice(error.message):'Check your email for a link to choose a new password.'}
-function recoverScreen(){app.innerHTML=`<span class="nc" hidden></span><div class="auth"><h1>Choose a new password</h1><form onsubmit="doRecover(event)" novalidate><label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password"><p id="aerr" class="err" role="alert"></p><button class="btn full" type="submit">Save new password</button></form></div>`}
-async function doRecover(e){e.preventDefault();const pw=$('pw').value;if(pw.length<6){$('aerr').textContent='Your password needs at least 6 characters.';return}
- const{error}=await SB.auth.updateUser({password:pw});if(error){$('aerr').textContent=nice(error.message);return}quizGateReset();await loadRemote();history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home();toast('✅ Password changed')}
+function forgot(){const em=(($('em')||{}).value||'').trim();authScreen('forgot','',em)}
+async function doForgot(e){e.preventDefault();if(!SB){$('aerr').textContent='Password reset requires an internet connection to Supabase.';return}
+ const em=(($('em')||{}).value||'').trim(),er=$('aerr'),ok=$('aok'),b=$('abtn');er.textContent='';ok.hidden=true;
+ if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Please enter a valid registered email address.';const i=$('em');if(i)i.focus();return}
+ b.disabled=true;b.textContent='Sending reset link…';
+ let error=null;
+ try{const res=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});error=res&&res.error}catch(x){error={message:'network'}}
+ b.disabled=false;
+ if(error){b.textContent='Send reset link';er.textContent=nice(error.message);return}
+ b.textContent='Resend reset link';
+ ok.innerHTML=`✅ Reset link sent! If <b>${esc(em)}</b> is registered, check your inbox (and spam or junk folder) and click the link to choose a new password.`;
+ ok.hidden=false;
+}
+function recoverScreen(msg=''){
+ const mail=(USER&&USER.email)?`<p class="auth-hint" style="margin-bottom:10px">Account: <b>${esc(USER.email)}</b></p>`:'';
+ app.innerHTML=`<span class="nc" hidden></span><div class="auth"><p class="eyebrow">LearnQuest</p><h1>Choose a new password</h1>
+ <p class="lead">Enter a new password for your account (at least 6 characters).</p>${mail}
+ <form onsubmit="doRecover(event)" novalidate>
+  <label for="pw">New password</label><div class="pwrow"><input id="pw" type="password" autocomplete="new-password" minlength="6"><button type="button" class="btn ghost" onclick="togglePw(this,'pw')" aria-pressed="false">Show</button></div>
+  <label for="pw2">Confirm new password</label><div class="pwrow"><input id="pw2" type="password" autocomplete="new-password" minlength="6"><button type="button" class="btn ghost" onclick="togglePw(this,'pw2')" aria-pressed="false">Show</button></div>
+  <p id="aerr" class="err" role="alert">${esc(msg)}</p>
+  <button class="btn full" id="abtn" type="submit">Save new password</button>
+ </form>
+ <p class="center" style="margin-top:16px"><a href="#" onclick="cancelRecover();return false">Cancel and back to Log in</a></p></div>`;
+ setTimeout(()=>{const i=$('pw');if(i)i.focus()},0);
+}
+async function doRecover(e){e.preventDefault();if(!SB)return;
+ const pw=($('pw')||{}).value||'',pw2=($('pw2')||{}).value||'',er=$('aerr'),b=$('abtn');er.textContent='';
+ if(pw.length<6){er.textContent='Your new password needs at least 6 characters.';$('pw').focus();return}
+ if(pw!==pw2){er.textContent='Both passwords need to match.';$('pw2').focus();return}
+ b.disabled=true;b.textContent='Saving…';
+ let error=null;
+ try{const res=await SB.auth.updateUser({password:pw});error=res&&res.error}catch(x){error={message:'network'}}
+ b.disabled=false;b.textContent='Save new password';
+ if(error){er.textContent=nice(error.message);return}
+ RECOVERY_MODE=false;RECOVERY_ERR='';RECOVERY_URL=false;
+ quizGateReset();await loadRemote();maybeAcceptPendingInvite();
+ history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';home();toast('✅ Password updated! You are logged in.')}
+async function cancelRecover(){
+ RECOVERY_MODE=false;RECOVERY_ERR='';RECOVERY_URL=false;
+ if(SB){try{await SB.auth.signOut()}catch(e){}}
+ USER=null;P={cur:null,list:{}};S=fresh();persist();SYNC={s:'off'};
+ history.replaceState({n:'home',a:[],d:0},'','#home');CUR='home';authScreen('in');
+}
 async function logout(){if(typeof faceStopCam==='function')faceStopCam();if(await ask('Log out?',USER?'Your progress is saved to your account.':'Your progress stays on this device.',[['Log out'],['Stay logged in','ghost']])!==0)return;
  if(G&&G.active)savePaused();
  quizGateReset();
@@ -1854,7 +1941,7 @@ async function discardPaused(){if(await ask('Start a new game?','Your paused gam
 async function pause(){if($('dlg').open)return;const i=await ask('Game paused ⏸️','Save your spot and come back any time, or keep playing.',[['▶ Keep playing'],['💾 Save and exit','alt'],['🔄 Restart','ghost']]);
  if(i==1){savePaused();toast('Game saved. Resume it from Home.');nav('home')}else if(i==2)start(G.mode,G.topic)}
 /* ----- home ----- */
-function home(){window.speechSynthesis&&speechSynthesis.cancel();if(!P.cur)return CLOUD?authScreen():Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();
+function home(){window.speechSynthesis&&speechSynthesis.cancel();if(RECOVERY_MODE)return recoverScreen();if(!P.cur)return CLOUD?authScreen():Object.keys(P.list).length?players():setup();if(!S.name||S.grade==null)return setup();
  const ks=AV(),strong=ks.filter(k=>status(k)=='strong'),weak=weakest().filter(k=>status(k)=='weak'),nx=weakest()[0],xp=S.xp||0,lv=Math.floor(xp/100)+1,
   n=S.day&&S.day.d==ymd(0)?S.day.n:0,pz=S.paused&&Array.isArray(S.paused.queue)?S.paused:null,uOpen=quizGateDone();
  const main=pz?`<section class="card resume" aria-labelledby="rh"><p class="eyebrow">Paused game</p><h2 id="rh" style="font-size:1.3rem">${MODE[pz.mode]||'Mission'}${pz.topic?' · '+T[pz.topic].n:''}</h2><p>Question ${pz.i+1} of ${pz.queue.length} · ${pz.right} right so far</p><div class="bar" style="margin:8px 0 14px"><i style="width:${pz.i/pz.queue.length*100}%"></i></div><div class="row"><button class="btn alt" onclick="resumeGame()">▶ Resume game</button><button class="btn ghost" onclick="discardPaused()">Start a new game</button></div></section>`
@@ -2023,13 +2110,16 @@ async function board(f){if(f)BF=f;const mine=BF=='grade';
  if(tot<2)h+='<p class="lead">You are the first player so far. Invite friends to join the race!</p>';
  el.innerHTML=h;const m=$('lbme');if(m&&m.scrollIntoView)m.scrollIntoView({block:'nearest'})}
 
-async function init(){sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
- history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
+async function init(){captureAuthUrl();sbInit();applySet();new MutationObserver(afterRender).observe(app,{childList:true});
+ if(!RECOVERY_URL)history.replaceState({n:'home',a:[],d:0},'','#home');addEventListener('popstate',e=>draw(e.state||{n:'home',a:[]}));addEventListener('keydown',keys);
  addEventListener('offline',()=>toast('You are offline. Progress is saved on this device.'));addEventListener('online',()=>{if(P.cur)cloudSync()});
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e});
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
  $('side').onclick=e=>{const b=e.target.closest('.side-i[data-r]');if(b){tab(b.dataset.r);closeSide(true)}};addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open'))closeSide()});
  if(SB){try{await authStart()}catch(e){}}
+ if(RECOVERY_MODE)return recoverScreen();
+ if(RECOVERY_ERR){const em=RECOVERY_ERR;RECOVERY_ERR='';RECOVERY_URL=false;history.replaceState({n:'home',a:[],d:0},'','#home');return authScreen('forgot',em)}
+ if(RECOVERY_URL){RECOVERY_URL=false;history.replaceState({n:'home',a:[],d:0},'','#home')}
  draw({n:'home',a:[]})}
 function hint(){const o=[...app.querySelectorAll('.opt')].filter(b=>!b.disabled&&b.textContent!==G.q.ans);if(o.length<2||G.hinted)return toast('No more hints for this question.');
  G.hinted=1;G.tries++;shuf(o).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add('no');b.textContent='✗ '+b.textContent});toast('💡 Two wrong answers are crossed out!')}
