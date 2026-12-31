@@ -165,6 +165,15 @@ input[type=checkbox]{width:26px;height:26px;min-height:0;padding:0;accent-color:
 .pet-actions{display:flex;gap:8px;flex-wrap:wrap}
 .pet-actions .btn{padding:8px 13px;min-height:40px;font-size:.88rem}
 .pet-note{margin:10px 0 0;color:#665e54}
+/* Live Room Avatar Activity Dock */
+.av-dock{max-width:740px;margin:10px auto 0;padding:10px 12px;border-radius:16px;background:#fffcf6;border:1.5px solid #dfd3c0;box-shadow:0 4px 14px rgba(54,44,34,.05)}
+.av-dock-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.88rem;font-weight:700;color:#2f3c33}
+.av-status-dot{width:9px;height:9px;border-radius:50%;background:#4fa36b;box-shadow:0 0 0 3px rgba(79,163,107,.2);flex:none}
+.av-dock-btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.av-dock-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed #e5dac9}
+.av-act-chip{font:inherit;font-size:.77rem;font-weight:700;color:#3a352e;background:#f7f1e6;border:1px solid #d9cbb6;border-radius:999px;padding:4px 10px;cursor:pointer;transition:transform .12s,background .15s,border-color .15s}
+.av-act-chip:hover{background:#efe5d4;border-color:#b89f80;transform:translateY(-1px)}
+.av-act-chip.on{background:#e4f2e8;border-color:#5b9e70;color:#1e4d2e}
 /* Sunny Park distant camera playground */
 .pk-stage{padding:0;overflow:hidden;border:2px solid #d6cbb8;background:#cfe6f5;border-radius:20px;margin-top:10px}
 .pk-svg{display:block;width:100%;height:auto;max-height:540px;cursor:pointer;user-select:none}
@@ -840,6 +849,7 @@ html[data-theme="dark"] .bk-tx-amt.neg{color:#f0a386}
 <script src="face.js"></script>
 <script src="universe.js"></script>
 <script src="pets.js"></script>
+<script src="avatar.js"></script>
 <script src="park.js"></script>
 <script src="street.js"></script>
 <script src="bank.js"></script>

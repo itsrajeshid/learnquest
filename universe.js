@@ -199,7 +199,7 @@ function uUnstackChildren(h,hostId){const host=h.placed.find(q=>q.i===hostId);h.
 const getUView=()=>'exploded';
 const setUViewPref=()=>{};
 let UW=null,UA_cat='fuzzy';
-function uStop(){if(UW)UW.on=false;if(typeof stStopWeather==='function')stStopWeather();if(typeof petStopRoom==='function')petStopRoom();if(typeof parkStop==='function')parkStop()}
+function uStop(){if(UW)UW.on=false;if(typeof stStopWeather==='function')stStopWeather();if(typeof petStopRoom==='function')petStopRoom();if(typeof avatarStopRoom==='function')avatarStopRoom();if(typeof parkStop==='function')parkStop()}
 function uViewToggleHTML(){return ''}
 function uSetView(){if(!UW)return;UW.view='exploded';if(UW.mode==='edit')uEditRender();else if(UW.inside)uWalkPage()}
 function roomTheme(h,ri){
@@ -1040,7 +1040,7 @@ function explodedRoomSVG(h,ri,sel,edit,owner){
  const dyn=rm3dRenderDynamic(h,ri,sel,edit);
  s+=`<g id="rm3d-items">${dyn.itemsSVG}</g>`;
  s+=`<g id="rm3d-mess"></g>`;
- s+=`<g id="rm3d-pets"></g>`;
+ s+=`<g id="rm3d-actors"><g id="rm3d-avatar"></g><g id="rm3d-pets"></g></g>`;
  s+=`<g id="rm3d-gizmo">${dyn.gizmoSVG}</g>`;
 
  // 4) HANGING PENDANT LAMP FROM TOP CENTER EDGE + SOFT GOLDEN POOL
@@ -1204,7 +1204,7 @@ function isoUpdateDynamic(showAng){
  ig.innerHTML=d.itemsSVG;
  gz.innerHTML=d.gizmoSVG;
 }
-function isoRefresh(){const el=$('iso');if(!el||!UW)return;if(UW.mode!=='edit'&&!UW.inside)return;el.classList.add('is-exp');el.innerHTML=explodedRoomSVG(UW.h,UW.ri,UW.sel,UW.mode==='edit',UW.owner);if(UW.mode==='edit'){if(typeof petStopRoom==='function')petStopRoom();isoBind(el)}else{el.onclick=isoTapWalk;if(typeof petMountRoom==='function'&&UW.mode!=='visit')petMountRoom(UW.ri)}}
+function isoRefresh(){const el=$('iso');if(!el||!UW)return;if(UW.mode!=='edit'&&!UW.inside)return;el.classList.add('is-exp');el.innerHTML=explodedRoomSVG(UW.h,UW.ri,UW.sel,UW.mode==='edit',UW.owner);if(UW.mode==='edit'){if(typeof petStopRoom==='function')petStopRoom();if(typeof avatarStopRoom==='function')avatarStopRoom();isoBind(el)}else{el.onclick=isoTapWalk;if(typeof avatarMountRoom==='function')avatarMountRoom(UW.ri);if(typeof petMountRoom==='function'&&UW.mode!=='visit')petMountRoom(UW.ri)}}
 function isoBind(el){let drag=null;
  const svgEl=()=>el.querySelector('svg');
  const pt=e=>{const svg=svgEl();if(!svg)return[.5,.5];const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*RM3D.W,(e.clientY-r.top)/r.height*RM3D.H]};
@@ -1285,7 +1285,26 @@ function isoBind(el){let drag=null;
   if(wasRot)isoUpdateDynamic(false);
   if(UW.sel)uSelBar();
  }}
-function isoTapWalk(e){const g=e.target.closest&&e.target.closest('[data-i]');if(!g||!UW)return;const p=UW.h.placed.find(q=>q.i===g.dataset.i);if(p)uInfo(p)}
+function isoTapWalk(e){
+ if(!UW)return;
+ const g=e.target.closest&&e.target.closest('[data-i]');
+ if(g){
+  const p=UW.h.placed.find(q=>q.i===g.dataset.i);
+  if(p){
+   uInfo(p);
+   if(typeof avatarGoItem==='function')avatarGoItem(p.i);
+  }
+  return;
+ }
+ if(e.target.closest&&e.target.closest('.live-pet-grp,.live-av-grp,.pet-mess'))return;
+ const svg=e.currentTarget&&e.currentTarget.querySelector('svg');
+ if(svg&&typeof avatarWalkToSVG==='function'){
+  const r=svg.getBoundingClientRect();
+  const sx=(e.clientX-r.left)/r.width*RM3D.W;
+  const sy=(e.clientY-r.top)/r.height*RM3D.H;
+  if(sy>=RM3D.byB-12&&sy<=RM3D.fyB+12)avatarWalkToSVG(sx,sy);
+ }
+}
 
 /* --- shared helpers for navigation, walk, decorate, shop & visiting --- */
 function uRoomTabs(){return `<div class="uroombar" role="group" aria-label="Choose a room">${ROOMS.map((r,i)=>`<button class="btn ${i===UW.ri?'':'ghost'}" aria-pressed="${i===UW.ri}" onclick="uRoomTab(${i})">${r.e} ${r.n}</button>`).join('')}</div>`}
@@ -1304,7 +1323,8 @@ function uWalkPage(){if(!UW)return;const h=UW.h;UW.inside=true;UW.view='exploded
  app.innerHTML=`<div class="row between"><h2 style="font-size:1.35rem">${esc(hName(h,UW.owner))}</h2>${houseInteriorChipHTML(h)}</div>
  <div class="utool">${uRoomTabs()}</div>
  <div class="isowrap" id="iso"></div>
- <p class="ustage-cap">Cozy watercolor 3D room matched to the house outside. Tap any item to inspect it!</p>
+ <p class="ustage-cap">Tap any item to walk over &amp; use it, or tap the floor to stroll around! Your avatar &amp; pet live here together.</p>
+ ${typeof avatarBarHTML==='function'?avatarBarHTML():''}
  <div class="row center" style="margin-top:10px"><button class="btn ghost" onclick="uRoomTab((UW.ri+3)%4)">⏮ Prev room</button><button class="btn ghost" onclick="uRoomTab((UW.ri+1)%4)">Next room ⏭</button>${UW.mode==='visit'?'':'<button class="btn alt" onclick="nav(\'uedit\')">✏️ Decorate</button><button class="btn ghost" onclick="nav(\'park\')">🛝 Sunny Park</button>'}</div>
  ${UW.mode==='visit'?'':(typeof petsBarHTML==='function'?petsBarHTML():'')}
  <div id="uinfocard" aria-live="polite"></div>${uTour(h)}
