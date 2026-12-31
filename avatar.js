@@ -276,12 +276,18 @@
     AV_UI.status = `Walking to ${AV_UI.targetItemName}…`;
     if (!fromAuto) {
       AV_UI.mode = 'auto';
+      AV_UI.petting = false;
+      AV_UI.lapWait = false;
+      if (typeof window._petNotifyAvatarAction === 'function') window._petNotifyAvatarAction();
       say(`Heading to ${tgt.act.chip.toLowerCase()}!`, 1400);
     }
     updateStatusPill();
   }
 
   function avatarWalkTo(u, v, label) {
+    AV_UI.petting = false;
+    AV_UI.lapWait = false;
+    if (typeof window._petNotifyAvatarAction === 'function') window._petNotifyAvatarAction();
     const cu = _clamp(u, 0.08, 0.92);
     const cv = _clamp(v, 0.08, 0.93);
     AV_UI.tu = cu;
@@ -308,6 +314,11 @@
   }
 
   function avatarWave() {
+    if (AV_UI.petting) {
+      say('Good buddy! *pet pet* 🥰', 2200);
+      AV_UI.hopUntil = Date.now() + 300;
+      return;
+    }
     AV_UI.state = 'act';
     AV_UI.pose = 'cheer';
     AV_UI.vfx = 'sparkle';
@@ -318,12 +329,95 @@
     updateStatusPill();
   }
 
+  function avatarPrepareLap() {
+    AV_UI.mode = 'lap';
+    AV_UI.lapWait = true;
+    AV_UI.petting = false;
+    // Stay cozy if already seated on sofa/chair, otherwise head straight to a sofa/chair if present!
+    if (AV_UI.state === 'act' && (AV_UI.pose === 'sit' || AV_UI.pose === 'rug_read')) {
+      AV_UI.status = 'Calling your pet onto your lap…';
+      say('Come sit on my lap! 🥰', 2600);
+      updateStatusPill();
+      return;
+    }
+    if (typeof UW !== 'undefined' && UW && UW.h) {
+      const seat = UW.h.placed.find(q => q.r === UW.ri && (q.k === 'sofa' || q.k === 'chair'));
+      if (seat) {
+        const tgt = computeItemTarget(seat);
+        AV_UI.tu = tgt.u;
+        AV_UI.tv = tgt.v;
+        const dxy = floorToXY(tgt.u, tgt.v);
+        AV_UI.tx = dxy.x;
+        AV_UI.ty = dxy.y;
+        AV_UI.targetItemId = seat.i;
+        AV_UI.targetItemName = tgt.it ? tgt.it.n : 'seat';
+        AV_UI.targetAnchor = tgt.anchor;
+        AV_UI.pendingAct = { pose: 'sit', verb: 'Calling your pet onto your lap…', bubble: 'Come sit on my lap! 🥰', vfx: 'cozy', dur: 99999 };
+        AV_UI.pendingFacing = tgt.facing;
+        AV_UI.state = 'walk';
+        AV_UI.pose = 'walk';
+        AV_UI.vfx = '';
+        AV_UI.status = `Sitting on ${AV_UI.targetItemName} for cuddles!`;
+        say('Come sit on my lap! 🥰', 2600);
+        updateStatusPill();
+        return;
+      }
+    }
+    // No sofa/chair in this room — sit down right where you are!
+    AV_UI.state = 'act';
+    AV_UI.pose = 'sit';
+    AV_UI.vfx = 'cozy';
+    AV_UI.targetAnchor = null;
+    AV_UI.status = 'Calling your pet onto your lap…';
+    say('Come sit on my lap! 🥰', 2600);
+    updateStatusPill();
+  }
+
+  function startPetting() {
+    const ap = (typeof petActive === 'function') ? petActive() : null;
+    AV_UI.mode = 'lap';
+    AV_UI.lapWait = false;
+    AV_UI.petting = true;
+    AV_UI.state = 'act';
+    AV_UI.pose = 'petting';
+    AV_UI.vfx = 'hearts';
+    AV_UI.stateUntil = Date.now() + 999999;
+    const nm = ap ? (ap.rec.name || ap.def.n) : 'your pet';
+    const petWord = ap && ap.key === 'kitten' ? 'Good kitty!' : (ap && ap.key === 'puppy' ? 'Good puppy!' : 'Sweet buddy!');
+    AV_UI.status = `Petting ${nm} on your lap! 🥰`;
+    say(`${petWord} *pet pet*`, 3200);
+    updateStatusPill();
+  }
+
+  function stopPetting() {
+    AV_UI.petting = false;
+    AV_UI.lapWait = false;
+    if (AV_UI.mode === 'lap') {
+      AV_UI.mode = 'auto';
+      AV_UI.stateUntil = Date.now() + 1800;
+      if (AV_UI.pose === 'petting') AV_UI.pose = 'sit';
+    }
+    updateStatusPill();
+  }
+
+  function getLapAnchor() {
+    const px = (AV_UI.state === 'act' && AV_UI.targetAnchor) ? AV_UI.targetAnchor.x : AV_UI.x;
+    const py = (AV_UI.state === 'act' && AV_UI.targetAnchor) ? AV_UI.targetAnchor.y : AV_UI.y;
+    const sc = (AV_UI.state === 'act' && AV_UI.targetAnchor && AV_UI.targetAnchor.scale) ? AV_UI.targetAnchor.scale : (AV_UI.scale || 1);
+    const f = AV_UI.facing >= 0 ? 1 : -1;
+    // Nestled right on the owner's lap, slightly forward so pet & petting hand shine clearly!
+    return { x: px + f * 6 * sc, y: py - 6 * sc, scale: sc * 0.94, facing: f };
+  }
+
   function avatarPlayWithPet() {
     const ps = window._petGetState ? window._petGetState() : null;
     if (!ps || !ps.active) {
       avatarWave();
       return;
     }
+    AV_UI.petting = false;
+    AV_UI.lapWait = false;
+    if (typeof window._petNotifyAvatarAction === 'function') window._petNotifyAvatarAction();
     // Meet partway & call the pet over with excitement!
     const meetU = _clamp(0.32 + Math.random() * 0.36, 0.20, 0.80);
     const meetV = _clamp(0.45 + Math.random() * 0.34, 0.35, 0.82);
@@ -549,12 +643,17 @@
       bob = -Math.abs(Math.sin(now / 85)) * 22;
       rot = Math.sin(now / 70) * 8;
     } else if (isMoving) {
-      bob = -Math.abs(Math.sin(AV_UI.stepPhase)) * 7.5;
-      rot = Math.sin(AV_UI.stepPhase) * 6.5;
-      sy = 0.96 + Math.abs(Math.sin(AV_UI.stepPhase)) * 0.06;
+      bob = -Math.abs(Math.sin(AV_UI.stepPhase)) * 8.5;
+      rot = Math.sin(AV_UI.stepPhase) * 7.2 + (AV_UI.facing >= 0 ? 2 : -2);
+      sy = 0.94 + Math.abs(Math.sin(AV_UI.stepPhase)) * 0.08;
     } else if (AV_UI.pose === 'lie') {
       rot = -78 * (AV_UI.facing >= 0 ? 1 : -1); // lying down on pillow!
       bob = Math.sin(now / 720) * 1.8;
+    } else if (AV_UI.pose === 'petting') {
+      // Gentle loving nod/lean while stroking the pet on lap!
+      bob = -Math.abs(Math.sin(now / 260)) * 2.5;
+      rot = (AV_UI.facing >= 0 ? 4.5 : -4.5) + Math.sin(now / 240) * 3.5;
+      sy = 0.89;
     } else if (AV_UI.pose === 'sit' || AV_UI.pose === 'rug_read') {
       bob = Math.sin(now / 520) * 1.6;
       rot = Math.sin(now / 780) * 2.2;
@@ -586,8 +685,8 @@
 
     const sx = (AV_UI.facing >= 0 ? 1 : -1) * sxMul;
     const showBubble = Date.now() < AV_UI.bubbleUntil && AV_UI.bubble;
-    const bubbleY = isBed ? -68 : (isSeat ? -90 : -sz - 4);
-    const bubbleW = Math.max(88, Math.min(168, (AV_UI.bubble || '').length * 7.2 + 24));
+    const bubbleY = isBed ? -68 : (isSeat || AV_UI.pose === 'petting' ? -96 : -sz - 4);
+    const bubbleW = Math.max(88, Math.min(176, (AV_UI.bubble || '').length * 7.2 + 24));
 
     const bubbleHTML = showBubble
       ? `<g pointer-events="none" transform="translate(0,${(bubbleY + bob).toFixed(1)})">
@@ -598,8 +697,15 @@
         </g>`
       : '';
 
+    const walkDust = isMoving
+      ? `<g pointer-events="none" opacity=".62">
+          <circle cx="${((AV_UI.facing >= 0 ? -1 : 1) * 22).toFixed(1)}" cy="${(-5 - Math.abs(Math.sin(AV_UI.stepPhase)) * 5).toFixed(1)}" r="4" fill="#efe6d3"/>
+          <circle cx="${((AV_UI.facing >= 0 ? -1 : 1) * 32).toFixed(1)}" cy="${(-10 - Math.abs(Math.cos(AV_UI.stepPhase)) * 5).toFixed(1)}" r="2.8" fill="#e5d9c1"/>
+        </g>`
+      : '';
+
     const shadow = (!isBed && !isSeat)
-      ? `<ellipse cx="0" cy="-2" rx="22" ry="6" fill="rgba(54,44,34,.16)"/>`
+      ? `<ellipse cx="0" cy="-2" rx="${isMoving ? (19 + Math.abs(Math.sin(AV_UI.stepPhase)) * 4).toFixed(1) : 22}" ry="6" fill="rgba(54,44,34,.16)"/>`
       : '';
 
     const imgPivotY = isBed ? -28 : 0;
@@ -607,6 +713,7 @@
 
     ag.innerHTML = `<g class="live-av-grp" transform="translate(${px.toFixed(1)},${py.toFixed(1)}) scale(${sc.toFixed(3)})" onclick="event.stopPropagation();avatarWave()" role="button" tabindex="0" aria-label="${_esc(info.name)} (${_esc(AV_UI.status)}), tap to wave" style="cursor:pointer">
       ${shadow}
+      ${walkDust}
       <g transform="translate(0,${(bob + imgPivotY).toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${sx.toFixed(3)},${sy.toFixed(3)}) translate(0,${(-imgPivotY).toFixed(1)})">
         <image href="${_esc(info.src)}" x="${-sz / 2}" y="${imgY}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet"/>
       </g>
@@ -617,7 +724,7 @@
       </g>`}
       ${bubbleHTML}
     </g>`;
-    syncActorDepthOrder();
+    if (AV_UI.pose !== 'petting') syncActorDepthOrder();
   }
 
   /* ---------- Animation Loop ---------- */
@@ -686,6 +793,8 @@
     if (typeof UW !== 'undefined' && UW && UW.mode === 'edit') return;
     AV_UI.ri = ri || 0;
     AV_UI.mode = 'auto';
+    AV_UI.petting = false;
+    AV_UI.lapWait = false;
     AV_UI.u = 0.50;
     AV_UI.v = 0.72;
     const p = floorToXY(AV_UI.u, AV_UI.v);
@@ -743,8 +852,9 @@
         <span class="av-status-dot"></span>
         <span id="av-status-txt">${_esc(AV_UI.status)}</span>
         <div class="av-dock-btns">
-          <button type="button" class="av-act-chip" onclick="avatarWave()">👋 Wave</button>
+          ${livePet ? `<button type="button" class="av-act-chip av-lap-btn" onclick="petSitOnLap()">🥰 Sit on Lap</button>` : ''}
           ${livePet ? `<button type="button" class="av-act-chip" onclick="avatarPlayWithPet()">🐾 Play w/ Pet</button>` : ''}
+          <button type="button" class="av-act-chip" onclick="avatarWave()">👋 Wave</button>
           <button type="button" class="av-act-chip" onclick="avatarStroll()">🚶 Stroll</button>
         </div>
       </div>
@@ -768,7 +878,11 @@
   window.avatarWave = avatarWave;
   window.avatarStroll = avatarStroll;
   window.avatarPlayWithPet = avatarPlayWithPet;
+  window.avatarPrepareLap = avatarPrepareLap;
   window.avatarBarHTML = avatarBarHTML;
+  window._avStartPetting = startPetting;
+  window._avStopPetting = stopPetting;
+  window._avGetLapAnchor = getLapAnchor;
   window._avGetState = () => ({ u: AV_UI.u, v: AV_UI.v, x: AV_UI.x, y: AV_UI.y, pose: AV_UI.pose, state: AV_UI.state });
   window._avTest = { AV_UI, actionForItem, computeItemTarget, pickNextAutoAction, stepAvatarLoop };
 })(window);

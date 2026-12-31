@@ -17,12 +17,24 @@
 (function (window) {
   'use strict';
 
-  const _poses = k => ({
-    stand: `assets/pets/${k}-stand.webp`,
-    walk1: `assets/pets/${k}-walk1.webp`,
-    walk2: `assets/pets/${k}-walk2.webp`,
-    sit:   `assets/pets/${k}-sit.webp`
-  });
+  const _poses = k => {
+    const base = {
+      stand: `assets/pets/${k}-stand.webp`,
+      walk1: `assets/pets/${k}-walk1.webp`,
+      walk2: `assets/pets/${k}-walk2.webp`,
+      sit:   `assets/pets/${k}-sit.webp`,
+      nap:   `assets/pets/${k}-nap.webp`,
+      bow:   `assets/pets/${k}-bow.webp`
+    };
+    if (k === 'kitten' || k === 'puppy' || k === 'duck') {
+      base.walk3 = `assets/pets/${k}-walk3.webp`;
+      base.walk4 = `assets/pets/${k}-walk4.webp`;
+    }
+    if (k === 'kitten' || k === 'puppy' || k === 'bunny') {
+      base.sit2 = `assets/pets/${k}-sit2.webp`;
+    }
+    return base;
+  };
 
   const PET_DEFS = {
     puppy:  { k: 'puppy',  n: 'Puppy',  e: '🐕', img: 'assets/items/puppy.webp',  poses: _poses('puppy'),  treat: 'Crunchy Bones',  sound: 'Woof!',  verb: 'wags its tail',    messE: '🐾' },
@@ -321,9 +333,40 @@
     if (mood) sayBubble(mood, 2000);
   }
 
+  function petSitOnLap() {
+    const ap = getActivePet();
+    if (!ap) return;
+    PET_UI.mode = 'lap_run';
+    PET_UI.onLap = false;
+    PET_UI.pose = 'zoomies';
+    PET_UI.wpU = PET_UI.wpV = null;
+    PET_UI.hopUntil = Date.now() + 340;
+    if (typeof avatarPrepareLap === 'function') avatarPrepareLap();
+    const av = window._avGetState ? window._avGetState() : null;
+    if (av) {
+      PET_UI.tu = av.u;
+      PET_UI.tv = av.v;
+    }
+    ap.rec.happy = _clamp(ap.rec.happy + 10, 0, 100);
+    ap.rec.lastTick = Date.now();
+    sayBubble(`${ap.def.sound} Coming!`, 2200);
+    if (typeof save === 'function') save();
+    if (typeof cloudSync === 'function') cloudSync();
+    refreshPanel();
+    renderPetLayer();
+    if (typeof toast === 'function') toast(`${ap.rec.name || ap.def.n} is hopping onto your lap! 🥰`);
+  }
+
   function petCommand(cmd) {
     const ap = getActivePet();
     if (!ap) return;
+    if (cmd === 'lap') {
+      petSitOnLap();
+      return;
+    }
+    const wasLap = PET_UI.mode === 'lap' || PET_UI.mode === 'lap_run';
+    PET_UI.onLap = false;
+    if (wasLap && typeof window._avStopPetting === 'function') window._avStopPetting();
     if (cmd === 'sit') {
       PET_UI.mode = 'sit';
       PET_UI.pose = 'sit';
@@ -340,6 +383,7 @@
       sayBubble('Standing tall! ✨', 2200);
     } else {
       PET_UI.mode = 'auto';
+      if (wasLap) PET_UI.hopUntil = Date.now() + 360;
       pickNewTarget(false);
       sayBubble(`${ap.def.sound} Explore!`, 2000);
     }
@@ -356,6 +400,7 @@
   function petMoodText(ap) {
     if (Date.now() < PET_UI.bubbleUntil && PET_UI.bubble) return PET_UI.bubble;
     if (!ap) return '';
+    if (PET_UI.mode === 'lap' && PET_UI.onLap) return ap.key === 'kitten' ? 'Purrr… ❤️' : (ap.key === 'puppy' ? 'So cozy! ❤️' : 'Happy cuddles! ❤️');
     if (PET_UI.pose === 'nap') return 'Zzz… 💤';
     if (ap.rec.hunger < 38) return '🍽️ Hungry!';
     if ((ap.rec.messes || 0) > 0 || ap.rec.clean < 45) return '🧹 Clean up!';
@@ -383,18 +428,23 @@
   }
 
   function tailWagSVG(key, pose, now) {
+    // Only show subtle motion accents for bow/zoomies — sit & walk now use REAL painted wagging tails!
+    if (pose !== 'playbow' && pose !== 'zoomies') return '';
     const tp = TAIL_POS[key] || TAIL_POS.puppy;
-    const freq = pose === 'nap' ? 320 : (pose === 'sit' ? 145 : (pose === 'zoomies' || pose === 'playbow' ? 68 : 95));
-    const wag = Math.sin(now / freq);
-    const amp = pose === 'nap' ? 6 : (pose === 'playbow' || pose === 'zoomies' ? 20 : 14);
-    const yOff = (pose === 'sit' || pose === 'nap') ? tp.y + 8 : tp.y;
-    const xOff = (pose === 'sit' || pose === 'nap') ? tp.x + 2 : tp.x;
-    const op1 = wag > 0.15 ? 0.88 : 0.18;
-    const op2 = wag < -0.15 ? 0.88 : 0.18;
-    return `<g pointer-events="none" transform="translate(${xOff},${yOff}) rotate(${(wag * amp).toFixed(1)})">
-      <path d="M-2,-10 Q-11,-3 -5,6" fill="none" stroke="${tp.c}" stroke-width="2.1" stroke-linecap="round" opacity="${op1.toFixed(2)}"/>
-      <path d="M-9,-13 Q-19,-3 -11,9" fill="none" stroke="${tp.c}" stroke-width="1.6" stroke-linecap="round" opacity="${op2.toFixed(2)}"/>
+    const wag = Math.sin(now / 72);
+    const op1 = wag > 0.15 ? 0.88 : 0.15;
+    const op2 = wag < -0.15 ? 0.88 : 0.15;
+    return `<g pointer-events="none" transform="translate(${tp.x},${tp.y - 6}) rotate(${(wag * 18).toFixed(1)})">
+      <path d="M-2,-10 Q-11,-3 -5,6" fill="none" stroke="${tp.c}" stroke-width="2" stroke-linecap="round" opacity="${op1.toFixed(2)}"/>
+      <path d="M-9,-13 Q-19,-3 -11,9" fill="none" stroke="${tp.c}" stroke-width="1.5" stroke-linecap="round" opacity="${op2.toFixed(2)}"/>
     </g>`;
+  }
+
+  function pickWalkFrame(def, strideIdx) {
+    const seq = (def.poses && def.poses.walk3 && def.poses.walk4)
+      ? ['walk1', 'walk2', 'walk3', 'walk4']
+      : ['walk1', 'walk2'];
+    return seq[strideIdx % seq.length];
   }
 
   function renderPetLayer() {
@@ -403,58 +453,93 @@
     const ap = getActivePet();
     if (!ap) { pg.innerHTML = ''; return; }
     if (typeof UW !== 'undefined' && UW && UW.mode === 'visit') { pg.innerHTML = ''; return; }
-    const sz = 86;
     const now = Date.now();
-    const px = PET_UI.x, py = PET_UI.y;
-    const dScale = PET_UI.scale || 1;
+    const onLap = PET_UI.mode === 'lap' && PET_UI.onLap;
+    const lapAnchor = (onLap && window._avGetLapAnchor) ? window._avGetLapAnchor() : null;
+    const sz = onLap ? 62 : 88;
+    const px = lapAnchor ? lapAnchor.x : PET_UI.x;
+    const py = lapAnchor ? lapAnchor.y : PET_UI.y;
+    const dScale = lapAnchor ? (lapAnchor.scale || 1) : (PET_UI.scale || 1);
     const hopping = now < PET_UI.hopUntil;
-    const isMoving = (PET_UI.pose === 'walk' || PET_UI.pose === 'zoomies') && (Math.hypot(PET_UI.tx - px, PET_UI.ty - py) > 3 || PET_UI.wpU != null);
-    const isZoom = PET_UI.pose === 'zoomies';
+    const isMoving = !onLap && (PET_UI.pose === 'walk' || PET_UI.pose === 'zoomies' || PET_UI.mode === 'lap_run') && (Math.hypot(PET_UI.tx - px, PET_UI.ty - py) > 3 || PET_UI.wpU != null);
+    const isZoom = PET_UI.pose === 'zoomies' || PET_UI.mode === 'lap_run';
 
-    // Pick REAL pose frame: walk1/walk2 when moving, sit when resting/napping, stand when sniffing/play-bowing
+    // Select REAL hand-painted animation frame!
     let frame = 'stand';
-    if (hopping) frame = (Math.floor(now / 100) % 2 === 0) ? 'walk1' : 'stand';
-    else if (isMoving) frame = PET_UI.strideFrame === 0 ? 'walk1' : 'walk2';
-    else if (PET_UI.pose === 'sit' || PET_UI.pose === 'nap') frame = 'sit';
-    else frame = 'stand';
+    if (onLap) {
+      // Alternate sit (bright eyes, tail low/left) ↔ sit2 (squinted happy purr grin, tail high/right)!
+      frame = (ap.def.poses && ap.def.poses.sit2 && Math.floor(now / 460) % 2 === 1) ? 'sit2' : 'sit';
+    } else if (hopping) {
+      frame = (ap.def.poses && ap.def.poses.bow) ? 'bow' : 'walk1';
+    } else if (isMoving) {
+      frame = pickWalkFrame(ap.def, PET_UI.strideFrame);
+    } else if (PET_UI.pose === 'nap') {
+      frame = (ap.def.poses && ap.def.poses.nap) ? 'nap' : 'sit';
+    } else if (PET_UI.pose === 'playbow') {
+      frame = (ap.def.poses && ap.def.poses.bow) ? 'bow' : 'stand';
+    } else if (PET_UI.pose === 'sit') {
+      frame = (ap.def.poses && ap.def.poses.sit2 && Math.floor(now / 520) % 2 === 1) ? 'sit2' : 'sit';
+    } else {
+      frame = 'stand';
+    }
 
     const src = petPoseSrc(ap.key, frame);
-    const wagOsc = Math.sin(now / (PET_UI.pose === 'nap' ? 300 : (PET_UI.pose === 'sit' ? 145 : 95)));
     let bob = 0, wiggleRot = 0, breathY = 1, sxMul = 1;
-    if (hopping) {
-      bob = -Math.abs(Math.sin(now / 80)) * 20;
+    if (onLap) {
+      // Cozy gentle purring bounce while owner pets!
+      bob = -Math.abs(Math.sin(now / 260)) * 2.4;
+      breathY = 0.98 + Math.sin(now / 260) * 0.035;
+      wiggleRot = Math.sin(now / 320) * 2.6;
+    } else if (hopping) {
+      bob = -Math.abs(Math.sin(now / 80)) * 22;
       wiggleRot = Math.sin(now / 68) * 7;
     } else if (isZoom) {
-      bob = -Math.abs(Math.sin(PET_UI.stepPhase * 1.4)) * 9;
-      wiggleRot = Math.sin(PET_UI.stepPhase * 1.2) * 5;
+      bob = -Math.abs(Math.sin(PET_UI.stepPhase * 1.35)) * 8.5;
+      wiggleRot = Math.sin(PET_UI.stepPhase * 1.2) * 4.5;
+      breathY = 0.96 + Math.abs(Math.sin(PET_UI.stepPhase * 1.35)) * 0.06;
     } else if (isMoving) {
-      bob = -Math.abs(Math.sin(PET_UI.stepPhase)) * 4.5;
-      wiggleRot = Math.sin(PET_UI.stepPhase) * 2.4;
+      // Realistic footstep cadence: gentle body dip on passing/contact stride + natural forward lean!
+      bob = -Math.abs(Math.sin(PET_UI.stepPhase)) * 5.2;
+      wiggleRot = Math.sin(PET_UI.stepPhase) * 2.6 + (PET_UI.facing >= 0 ? 1.5 : -1.5);
+      breathY = 0.97 + Math.abs(Math.sin(PET_UI.stepPhase)) * 0.05;
     } else if (PET_UI.pose === 'sniff') {
-      bob = Math.abs(Math.sin(now / 130)) * 2.2;
-      wiggleRot = 7 + Math.sin(now / 110) * 3.5; // nose tilted down sniffing!
+      bob = Math.abs(Math.sin(now / 130)) * 2.4;
+      wiggleRot = 7 + Math.sin(now / 110) * 3.5;
     } else if (PET_UI.pose === 'playbow') {
-      bob = -Math.abs(Math.sin(now / 150)) * 6;
-      wiggleRot = 11 + Math.sin(now / 120) * 4;
-      breathY = 0.94 + Math.abs(Math.sin(now / 180)) * 0.06;
+      bob = -Math.abs(Math.sin(now / 180)) * 4.5;
+      wiggleRot = Math.sin(now / 150) * 3.5;
     } else if (PET_UI.pose === 'nap') {
-      bob = 2;
-      breathY = 0.88 + Math.sin(now / 700) * 0.04;
-      sxMul = 1.07; // curled cozy silhouette
-      wiggleRot = Math.sin(now / 900) * 1.5;
-    } else {
-      bob = -Math.abs(Math.sin(now / 480)) * 1.8;
-      wiggleRot = wagOsc * (PET_UI.pose === 'sit' ? 2.4 : 3.2);
+      bob = 1.5;
+      breathY = 0.95 + Math.sin(now / 740) * 0.045;
+    } else if (PET_UI.pose === 'sit') {
+      bob = -Math.abs(Math.sin(now / 360)) * 1.6;
+      wiggleRot = Math.sin(now / 420) * 2.1;
       breathY = 1 + Math.sin(now / 360) * 0.025;
+    } else {
+      bob = -Math.abs(Math.sin(now / 480)) * 1.6;
+      breathY = 1 + Math.sin(now / 380) * 0.025;
     }
-    const sx = (PET_UI.facing >= 0 ? 1 : -1) * sxMul;
+    const sx = (onLap ? ((lapAnchor && lapAnchor.facing) || 1) : (PET_UI.facing >= 0 ? 1 : -1)) * sxMul;
     const mood = petMoodText(ap);
     const nameLbl = _esc(ap.rec.name || ap.def.n);
-    const showWag = !isMoving || isZoom || hopping;
 
-    // Extra cute live VFX (sniff puffs, zoomie dust, floating Zzz during nap)
+    // Extra cute live VFX: lap hearts + animated petting hand stroking the pet!
     let vfx = '';
-    if (PET_UI.pose === 'sniff') {
+    if (onLap) {
+      const h1 = (now % 1300) / 1300;
+      const h2 = ((now + 650) % 1300) / 1300;
+      const hx = Math.sin(now / 240) * 10;
+      const hy = -44 + Math.cos(now / 240) * 2.5;
+      vfx = `<g pointer-events="none">
+        <!-- Gentle animated hand stroking back & forth across the pet's head! -->
+        <g transform="translate(${hx.toFixed(1)},${hy.toFixed(1)}) rotate(${(Math.sin(now / 240) * 14).toFixed(1)})">
+          <ellipse cx="0" cy="0" rx="10" ry="6.5" fill="#f5d2b3" stroke="#8a5e3e" stroke-width="1.3"/>
+          <path d="M-7,1 L-11,5 M-3,2 L-5,7 M2,2 L1,7" stroke="#8a5e3e" stroke-width="1.1" stroke-linecap="round"/>
+        </g>
+        <text x="${(-18 + Math.sin(now / 210) * 4).toFixed(1)}" y="${(-58 - h1 * 24).toFixed(1)}" font-size="13" opacity="${(1 - h1 * 0.85).toFixed(2)}">❤️</text>
+        <text x="${(16 + Math.cos(now / 230) * 4).toFixed(1)}" y="${(-54 - h2 * 26).toFixed(1)}" font-size="12" opacity="${(1 - h2 * 0.85).toFixed(2)}">💖</text>
+      </g>`;
+    } else if (PET_UI.pose === 'sniff') {
       const sp = (now % 900) / 900;
       vfx = `<g pointer-events="none" opacity="${(1 - sp).toFixed(2)}" transform="translate(${(34 * (PET_UI.facing >= 0 ? 1 : -1))},${(-18 - sp * 10).toFixed(1)})">
         <circle cx="0" cy="0" r="${(2.5 + sp * 3).toFixed(1)}" fill="none" stroke="#8e7a64" stroke-width="1.2"/>
@@ -463,19 +548,21 @@
     } else if (PET_UI.pose === 'nap') {
       const zp = (now % 1800) / 1800;
       vfx = `<g pointer-events="none" font-weight="800" fill="#5e7fa0" opacity="${(1 - zp * 0.7).toFixed(2)}">
-        <text x="18" y="${(-52 - zp * 22).toFixed(1)}" font-size="${(10 + zp * 4).toFixed(1)}">z</text>
-        <text x="28" y="${(-64 - ((zp + 0.45) % 1) * 18).toFixed(1)}" font-size="13">Z</text>
+        <text x="18" y="${(-44 - zp * 22).toFixed(1)}" font-size="${(10 + zp * 4).toFixed(1)}">z</text>
+        <text x="28" y="${(-56 - ((zp + 0.45) % 1) * 18).toFixed(1)}" font-size="13">Z</text>
       </g>`;
     } else if (isZoom) {
       const side = PET_UI.facing >= 0 ? -1 : 1;
-      vfx = `<g pointer-events="none" opacity=".7">
+      vfx = `<g pointer-events="none" opacity=".72">
         <circle cx="${(side * 34).toFixed(1)}" cy="${(-8 - Math.sin(now / 70) * 4).toFixed(1)}" r="4.5" fill="#f3ebd8"/>
         <circle cx="${(side * 46).toFixed(1)}" cy="${(-14 - Math.cos(now / 65) * 4).toFixed(1)}" r="3.2" fill="#e8dcc4"/>
       </g>`;
     }
 
+    const avSt = (!onLap && window._avGetState) ? window._avGetState() : null;
+    const bubOffX = (avSt && Math.abs(avSt.x - px) < 120) ? (px <= avSt.x ? -26 : 26) : 0;
     const bubbleHTML = mood
-      ? `<g transform="translate(0,${(-sz - 6 + bob).toFixed(1)})">
+      ? `<g transform="translate(${bubOffX},${(-sz - (onLap ? 24 : 6) + bob).toFixed(1)})">
           <rect x="-48" y="-22" width="96" height="24" rx="12" fill="#fffdf8" stroke="#7d6a58" stroke-width="1.3"/>
           <polygon points="-5,2 5,2 0,8" fill="#fffdf8" stroke="#7d6a58" stroke-width="1.1"/>
           <line x1="-4" y1="2" x2="4" y2="2" stroke="#fffdf8" stroke-width="2"/>
@@ -483,20 +570,28 @@
         </g>`
       : '';
 
-    pg.innerHTML = `<g class="live-pet-grp" transform="translate(${px.toFixed(1)},${py.toFixed(1)}) scale(${dScale.toFixed(3)})" onclick="event.stopPropagation();petTap()" role="button" tabindex="0" aria-label="${nameLbl} (${PET_UI.pose}), tap to pet" style="cursor:pointer">
-      <ellipse cx="0" cy="-2" rx="${(PET_UI.pose === 'sit' || PET_UI.pose === 'nap') ? 26 : 31}" ry="7" fill="rgba(54,44,34,.18)"/>
+    const groundShadow = onLap ? '' : `<ellipse cx="0" cy="-2" rx="${(PET_UI.pose === 'sit' || PET_UI.pose === 'nap') ? 26 : 31}" ry="7" fill="rgba(54,44,34,.18)"/>`;
+
+    pg.innerHTML = `<g class="live-pet-grp" transform="translate(${px.toFixed(1)},${py.toFixed(1)}) scale(${dScale.toFixed(3)})" onclick="event.stopPropagation();petTap()" role="button" tabindex="0" aria-label="${nameLbl} (${onLap ? 'lap' : PET_UI.pose}), tap to pet" style="cursor:pointer">
+      ${groundShadow}
       <g transform="translate(0,${bob.toFixed(1)}) scale(${sx.toFixed(3)},${breathY.toFixed(3)}) rotate(${wiggleRot.toFixed(1)})">
-        ${showWag ? tailWagSVG(ap.key, PET_UI.pose, now) : ''}
+        ${tailWagSVG(ap.key, PET_UI.pose, now)}
         <image href="${_esc(src)}" x="${-sz / 2}" y="${-sz + 6}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMax meet"/>
       </g>
       ${vfx}
-      <g transform="translate(0,12)">
+      ${onLap ? '' : `<g transform="translate(0,12)">
         <rect x="-36" y="-9" width="72" height="16" rx="8" fill="rgba(255,253,248,.92)" stroke="#b8a894" stroke-width="1"/>
         <text x="0" y="3" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3a322a">${nameLbl}</text>
-      </g>
+      </g>`}
       ${bubbleHTML}
     </g>`;
-    syncActorDepthOrder();
+    // When on lap, ALWAYS render the pet in front of the avatar!
+    if (onLap) {
+      const actors = document.getElementById('rm3d-actors');
+      if (actors && actors.lastElementChild !== pg) actors.appendChild(pg);
+    } else {
+      syncActorDepthOrder();
+    }
   }
 
   function stepPetLoop() {
@@ -508,6 +603,59 @@
     const now = Date.now();
     const dt = PET_UI.lastFrameAt ? Math.min(0.08, Math.max(0.008, (now - PET_UI.lastFrameAt) / 1000)) : 0.016;
     PET_UI.lastFrameAt = now;
+
+    // Special Lap Modes!
+    if (PET_UI.mode === 'lap_run') {
+      const av = window._avGetState ? window._avGetState() : null;
+      if (av) {
+        PET_UI.tu = av.u;
+        PET_UI.tv = av.v;
+      }
+      const duL = PET_UI.tu - PET_UI.u, dvL = PET_UI.tv - PET_UI.v;
+      const distL = Math.hypot(duL, dvL);
+      const goalL = floorToXY(PET_UI.tu, PET_UI.tv);
+      if (distL > 0.048) {
+        const step = Math.min(distL, 0.42 * dt);
+        PET_UI.u += (duL / distL) * step;
+        PET_UI.v += (dvL / distL) * step;
+        const cur = floorToXY(PET_UI.u, PET_UI.v);
+        PET_UI.x = cur.x;
+        PET_UI.y = cur.y;
+        PET_UI.scale = cur.s;
+        if (Math.abs(goalL.x - PET_UI.x) > 1.2) PET_UI.facing = goalL.x >= PET_UI.x ? 1 : -1;
+        PET_UI.stepPhase += dt * 21;
+        if (now - PET_UI.lastStrideAt > 88) {
+          PET_UI.strideFrame = (PET_UI.strideFrame + 1) % 4;
+          PET_UI.lastStrideAt = now;
+        }
+      } else {
+        // Hop right onto the owner's lap — avatar begins petting!
+        PET_UI.mode = 'lap';
+        PET_UI.onLap = true;
+        PET_UI.pose = 'lap';
+        PET_UI.hopUntil = now + 260;
+        if (typeof window._avStartPetting === 'function') window._avStartPetting();
+        const ap = getActivePet();
+        sayBubble(ap && ap.key === 'kitten' ? 'Purrr… ❤️' : 'So cozy! ❤️', 2800);
+        refreshPanel();
+      }
+      renderPetLayer();
+      PET_UI.timer = requestAnimationFrame(stepPetLoop);
+      return;
+    }
+
+    if (PET_UI.mode === 'lap' && PET_UI.onLap) {
+      const av = window._avGetState ? window._avGetState() : null;
+      if (av) {
+        PET_UI.u = av.u;
+        PET_UI.v = av.v;
+        PET_UI.x = av.x;
+        PET_UI.y = av.y;
+      }
+      renderPetLayer();
+      PET_UI.timer = requestAnimationFrame(stepPetLoop);
+      return;
+    }
 
     // Steer toward curved waypoint first if present, then final destination!
     const steerU = PET_UI.wpU != null ? PET_UI.wpU : PET_UI.tu;
@@ -527,7 +675,6 @@
       }
     } else if ((PET_UI.pose === 'walk' || PET_UI.pose === 'zoomies') && distUV > 0.018) {
       const isZoom = PET_UI.pose === 'zoomies';
-      // Move smoothly in 2D floor space (u, v) so diagonal & front-to-back motion looks natural!
       const spdUV = isZoom ? 0.44 : 0.25;
       const step = Math.min(distUV, spdUV * dt);
       PET_UI.u += (du / distUV) * step;
@@ -538,8 +685,8 @@
       PET_UI.scale = cur.s;
       if (Math.abs(dxScreen) > 1.2) PET_UI.facing = dxScreen >= 0 ? 1 : -1;
       PET_UI.stepPhase += dt * (isZoom ? 22 : 16);
-      if (now - PET_UI.lastStrideAt > (isZoom ? 115 : 168)) {
-        PET_UI.strideFrame = 1 - PET_UI.strideFrame;
+      if (now - PET_UI.lastStrideAt > (isZoom ? 82 : 128)) {
+        PET_UI.strideFrame = (PET_UI.strideFrame + 1) % 4;
         PET_UI.lastStrideAt = now;
       }
       if (PET_UI.wpU != null && Math.hypot(PET_UI.wpU - PET_UI.u, PET_UI.wpV - PET_UI.v) < 0.035) {
@@ -833,9 +980,10 @@
       </div>
       <div class="pet-actions" style="margin-top:8px">
         <span style="font-size:.78rem;font-weight:800;color:#6c6256;text-transform:uppercase;letter-spacing:.05em;align-self:center;margin-right:2px">Tricks:</span>
-        <button type="button" class="btn ${PET_UI.mode === 'auto' ? '' : 'ghost'}" onclick="petCommand('walk')">🚶 Walk</button>
+        <button type="button" class="btn ${PET_UI.mode === 'auto' ? '' : 'ghost'}" onclick="petCommand('walk')">🚶 Explore</button>
         <button type="button" class="btn ${PET_UI.mode === 'stand' ? '' : 'ghost'}" onclick="petCommand('stand')">🐾 Stand</button>
         <button type="button" class="btn ${PET_UI.mode === 'sit' ? '' : 'ghost'}" onclick="petCommand('sit')">🪑 Sit</button>
+        <button type="button" class="btn ${(PET_UI.mode === 'lap' || PET_UI.mode === 'lap_run') ? 'alt' : 'ghost'}" onclick="petSitOnLap()">🥰 Sit on Lap</button>
       </div>
       <p class="pet-note"><small>Earn coins from quizzes, chess, sudoku &amp; languages to buy <b>${_esc(ap.def.treat)}</b> every month (🪙 ${coins} available). Tap messes on the floor to clean up too!</small></p>
     </section>`;
@@ -851,6 +999,7 @@
   window.petActive = getActivePet;
   window.petPoseSrc = petPoseSrc;
   window.petCommand = petCommand;
+  window.petSitOnLap = petSitOnLap;
   window.petMountRoom = petMountRoom;
   window.petStopRoom = petStopRoom;
   window.petTap = petTap;
@@ -863,6 +1012,15 @@
   window.petIsMonthlyPaid = isMonthlyPaid;
   window.petCallTo = petCallTo;
   window.petSayBubble = sayBubble;
-  window._petGetState = () => ({ u: PET_UI.u, v: PET_UI.v, x: PET_UI.x, y: PET_UI.y, pose: PET_UI.pose, active: !!getActivePet() });
+  window._petNotifyAvatarAction = () => {
+    if (PET_UI.mode === 'lap' || PET_UI.mode === 'lap_run') {
+      PET_UI.mode = 'auto';
+      PET_UI.onLap = false;
+      PET_UI.hopUntil = Date.now() + 360;
+      pickNewTarget(false);
+      refreshPanel();
+    }
+  };
+  window._petGetState = () => ({ u: PET_UI.u, v: PET_UI.v, x: PET_UI.x, y: PET_UI.y, pose: PET_UI.pose, mode: PET_UI.mode, onLap: !!PET_UI.onLap, active: !!getActivePet() });
   window._petsTest = { ensureStore, applyDecay, ymKey, PACK_MONTHLY, PACK_MINI, PET_UI };
 })(window);
